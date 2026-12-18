@@ -4,24 +4,30 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn, spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 
 const moduleUrl = new URL('../index.js', import.meta.url).href;
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const valid = { suite: 'tickets', caseId: 'refund-01', scorer: 'correctness', score: 1 };
 
+// Async, so a slow child never blocks the worker the other intents share.
+function exec(command, args, options) {
+  const child = spawn(command, args, options);
+  return new Promise((resolve, reject) => {
+    let stdout = '', stderr = '';
+    child.stdout.setEncoding('utf8').on('data', chunk => { stdout += chunk; });
+    child.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
+    child.on('error', reject);
+    child.on('close', status => resolve({ status, stdout, stderr }));
+  });
+}
+
 async function run(t, code, enabled = true, runId = '') {
   const dir = mkdtempSync(join(tmpdir(), 'unnoise-emit-'));
   t.cleanup(() => rmSync(dir, { recursive: true, force: true }));
-  const processChild = spawn(process.execPath, ['--input-type=module', '-e',
+  const child = await exec(process.execPath, ['--input-type=module', '-e',
     `import { record } from ${JSON.stringify(moduleUrl)}; ${code}`], {
     env: { ...process.env, UNNOISE_OUT: enabled ? dir : '', UNNOISE_RUN_ID: runId },
-  });
-  const child = await new Promise((resolve, reject) => {
-    let stderr = '';
-    processChild.stderr.setEncoding('utf8').on('data', chunk => { stderr += chunk; });
-    processChild.on('error', reject);
-    processChild.on('close', status => resolve({ status, stderr }));
   });
   const files = readdirSync(dir);
   return { child, dir, files, records: files.flatMap(f => readFileSync(join(dir, f), 'utf8').trim().split('\n').map(JSON.parse)) };
@@ -35,7 +41,8 @@ intent.concurrent('unset output is a no-op, including validation')
     assert.deepEqual(files, []);
   });
 
-intent.concurrent('appends with defaults and maps fields; CLI accepts the directory')
+// The CLI step compiles unnoise with go run: seconds on a cold build cache.
+intent.concurrent('appends with defaults and maps fields; CLI accepts the directory', { timeout: 120_000 })
   .given('two record calls with mapped fields and defaults', () => {
     const first = { ...valid, trial: 2, outputId: 'output', pass: true, tags: ['category:refunds'], costUsd: 0.01,
       latencyMs: 12, tokens: 42, model: 'model', configHash: 'cfg', commit: 'abc' };
@@ -52,9 +59,9 @@ intent.concurrent('appends with defaults and maps fields; CLI accepts the direct
     assert.equal(records[1].score, 0);
     assert.equal(records[1].output_id, 'second/0');
   })
-  .and('the CLI accepts the directory as two records', ({ dir }) => {
-    const cli = spawnSync('go', ['run', '-buildvcs=false', './cmd/unnoise', 'ingest', dir], {
-      cwd: root, encoding: 'utf8', env: { ...process.env, GOCACHE: resolve(root, '.cache/go-build') },
+  .and('the CLI accepts the directory as two records', async ({ dir }) => {
+    const cli = await exec('go', ['run', '-buildvcs=false', './cmd/unnoise', 'ingest', dir], {
+      cwd: root, env: { ...process.env, GOCACHE: resolve(root, '.cache/go-build') },
     });
     assert.equal(cli.status, 0, cli.stderr);
     assert.equal(cli.stdout.trim().split('\n').length, 2);
