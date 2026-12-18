@@ -75,7 +75,10 @@ VARIANT=head npx intended --reporter ndjson=out/head.ndjson
 ```
 
 `ingest`, `compare`, and `gate` detect each file from its first non-empty line:
-`{"v":1,"type":"run:start",...}` selects the Intended v1 adapter.
+`{"v":1,"type":"run:start",...}` with no `schema` field selects the Intended v1
+adapter. Every run must end with `run:end`, and every started intent must reach a
+final `intent:end`: a stream cut off mid-run is exit 2, not a comparison that
+silently lacks cases.
 
 | Intended value | unnoise value |
 | --- | --- |
@@ -84,7 +87,7 @@ VARIANT=head npx intended --reporter ndjson=out/head.ndjson
 | `tags` | `tags`, including `category:refunds` slices |
 | Status `passed` or `flaky` | Pass-only scorer `pass`, passing |
 | Status `failed` | Pass-only scorer `pass`, failing |
-| Metric `score.<name>` | Scorer `<name>`, score in [0, 1] |
+| Metric `score.<name>` | Scorer `<name>`, score in [0, 1]; `score.pass` is reserved (exit 2) |
 | Metric `cost_usd` | `cost_usd` on each emitted scorer record |
 | Metric `tokens` | `tokens` on each emitted scorer record |
 | `durationMs` | `latency_ms` on each emitted scorer record |
