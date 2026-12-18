@@ -37,4 +37,4 @@ Each task lists its check. Tick it only after the check passes. See `docs/PLAN.m
 - [x] T24. `gate` command: requires a policy file (exit 2 with how-to), compact by default, `--markdown-out`. Check: CLI tests for missing policy, a pass, a fail, and the markdown file being written.
 - [x] T25. `action.yml` (composite) + `docs/github-action.md`. Check: `actionlint` clean (if installable) and a local dry run of the shell steps with `act` or by script where feasible.
 - [x] T26. `.github/workflows/{ci,demo-base,demo-gate}.yml`; push, then open a throwaway PR. Check: CI green; demo-gate same-job: scenario 1 exit 0, scenario 2 exit 1; cached-base: downloads the main artifact and gates; PR comment appears once and is updated (not duplicated) on a second push; missing base exits 2. PR closed afterwards.
-- [ ] T27. Review gate: vet, staticcheck, Codex adversarial review, techdebt, PRD/PLAN updates, commit and push. Check: all clean.
+- [x] T27. Review gate: vet, staticcheck, Codex adversarial review, techdebt, PRD/PLAN updates, commit and push. Check: all clean.

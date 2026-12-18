@@ -214,3 +214,23 @@ Changes made during review:
   - `demo-gate.yml`: on PR, runs the Action in both modes on the demo data and asserts the outputs. Scenario 1 must exit 0 with a warning. Scenario 2 must exit 1, so that step uses `continue-on-error` and a follow-up step checks the exit code.
   
   I open a throwaway PR to prove it, then close it.
+
+### M2 results
+
+- `gate`, the strict `.unnoise.yaml` policy (`go.yaml.in/yaml/v3`, the only non-stdlib dependency), and the compact and markdown formats are done, along with the `model_changed` and `stale_base` warnings.
+- `action.yml` was verified on real GitHub runners through throwaway PRs #1 and #2, both closed:
+  - same-job: scenario 1 exits 0 with a warning, scenario 2 exits 1;
+  - cached-base: the base is downloaded from the `demo-base` push run and the base age is shown;
+  - a missing base artifact exits 2 with `result=error`;
+  - a second push edits the PR comment instead of adding another.
+- Security hardening:
+  - the base comes only from `push`, `schedule` or `workflow_dispatch` runs of this repository, so a fork cannot plant a base artifact;
+  - the comment is updated only when the bot wrote it;
+  - run data in markdown cannot @mention people or create links.
+- Codex review fixed six findings:
+  - action outputs on errors;
+  - base-run and artifact lookups that missed results beyond the first API page;
+  - fork-PR comment failures;
+  - mentions in markdown;
+  - cost rounding at the limit.
+- Deferred to M5: release binaries, so the Action skips the Go build, and the `unnoise.dev` go-get meta tag.
