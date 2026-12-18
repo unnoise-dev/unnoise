@@ -83,7 +83,7 @@ Exit codes: 0 pass, 1 a gated finding failed, 2 usage or input error.
 - **Any runner:** write `unnoise/v1` JSONL ([schema](docs/schema.md)).
 - **Go:** `emit.Record(t, emit.Result{Scorer: "correctness", Score: s})` in your tests ([emit](docs/emit.md)).
 - **[Intended](https://intendedjs.com):** `intended --reporter ndjson=run.ndjson`, then point unnoise at the file. Scores come from `t.metric('score.correctness', s)` ([emit](docs/emit.md#intended)).
-- **JavaScript runners:** `@unnoise/emit` ([emit](docs/emit.md)).
+- **JavaScript runners:** `@unnoise/unnoise` ([emit](docs/emit.md)).
 - **GitHub Actions:** gate pull requests with a PR comment, in same-job or cached-base mode ([action](docs/github-action.md)).
 
 ## Docs

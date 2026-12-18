@@ -42,11 +42,11 @@ variables before tests start. Use a fresh directory for each run and
 
 ## JavaScript
 
-`packages/emit` is the zero dependency ESM package `@unnoise/emit` for Node 22+.
-It has no build step and is not published in M3.
+`packages/unnoise` is the zero dependency ESM package `@unnoise/unnoise` for Node 22+.
+It has no build step. Install it with `npm i -D @unnoise/unnoise`.
 
 ```js
-import { record } from '@unnoise/emit';
+import { record } from '@unnoise/unnoise';
 
 record({
   suite: 'tickets', caseId: 'refund-01', scorer: 'correctness', score: 1,

@@ -46,8 +46,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: "@unnoise/emit tests"
-        working-directory: packages/emit
+      - name: "@unnoise/unnoise tests"
+        working-directory: packages/unnoise
         run: |
           npm ci
           npm test

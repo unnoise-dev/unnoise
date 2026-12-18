@@ -257,7 +257,7 @@ Changes made during review:
   - Output: when `$UNNOISE_OUT` names a directory, each test process appends to its own `<binary>-<pid>.jsonl` there. With it unset, `Record` does nothing, so eval suites run as normal tests. One file per process avoids interleaved writes when `go test` runs packages in parallel, on every OS.
   - An invalid record (score outside [0, 1], missing scorer) calls `t.Errorf`.
 - **Run directories:** an input path that is a directory means every `*.jsonl` and `*.ndjson` file in it, in sorted order. This is how `emit` output gets read.
-- **`@unnoise/emit`** (`packages/emit`):
+- **`@unnoise/unnoise`** (`packages/unnoise`):
   - Plain JavaScript with a hand-written `.d.ts` and no build step. Node 22+, zero dependencies.
   - `record({suite, caseId, scorer, score, ...})` has the same `$UNNOISE_OUT` / `$UNNOISE_RUN_ID` semantics, using synchronous appends. It's for Evalite, vitest-evals and custom runners.
   - Tested with `node:test`. **Not published to npm in M3**: publishing needs the `@unnoise` scope and your go-ahead.
@@ -268,7 +268,7 @@ Changes made during review:
 
 ### M3 results
 
-- unnoise now reads Intended's `ndjson` event stream directly (PRD OQ1 resolved), alongside the Go `emit` package, `@unnoise/emit` (built and tested, not published) and directory inputs.
+- unnoise now reads Intended's `ndjson` event stream directly (PRD OQ1 resolved), alongside the Go `emit` package, `@unnoise/unnoise` (built and tested, not published) and directory inputs.
 - `examples/e2e.sh` runs the ticket-routing eval as a Go suite and as an Intended project. For each, a base-vs-head gate exits 1 with refunds regressed, and base vs a second base run exits 0. The new `e2e` CI job runs it on every push.
 - The Codex review found four problems, all fixed:
   - Truncated Intended streams were accepted silently. Now every run needs `run:end`, and every started intent needs a final `intent:end`.
@@ -353,7 +353,7 @@ Changes made during review:
   - push the `v0.1.0` tag;
   - make the repo public;
   - point `unnoise.dev` at a page carrying the `go-import` meta tag, which `go install unnoise.dev/cmd/unnoise@latest` needs (I'll write the page; DNS is yours);
-  - publish `@unnoise/emit`;
+  - publish `@unnoise/unnoise`;
   - post the launch.
 
 ### M5 results
@@ -376,4 +376,4 @@ Changes made during review:
   - an overstated "at or below 5%" calibration claim (it's 0.4% to 5.9% against a nominal 5%);
   - `pass^k` precision at huge counts;
   - a doc claim about the `inconclusive` hint.
-- **Still open for release (your steps):** push the `v0.1.0` tag, make the repo public, point the `unnoise.dev` DNS at `site/index.html`, publish `@unnoise/emit`, post the launch.
+- **Still open for release (your steps):** push the `v0.1.0` tag, make the repo public, point the `unnoise.dev` DNS at `site/index.html`, publish `@unnoise/unnoise`, post the launch.

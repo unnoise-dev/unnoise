@@ -44,7 +44,7 @@ Each task lists its check. Tick it only after the check passes. See `docs/PLAN.m
 - [x] T28. Run directories: an input dir expands to its sorted `*.jsonl`/`*.ndjson` files. Check: ingest test with a dir of two files; empty dir is exit 2.
 - [x] T29. Intended adapter in `internal/ingest`: format detection, mapping per PLAN (pass scorer, `score.*`, resources, errors for timeout/crashed, skip skipped/todo/blocked, run boundaries). Check: unit tests per rule using hand-written event streams; out-of-range `score.*` is exit 2 naming the intent.
 - [x] T30. `emit` Go package. Check: tests for defaults from test names, `$UNNOISE_OUT` unset is a no-op, parallel subtests produce valid non-interleaved JSONL, invalid record fails the test, output validates with `schema`.
-- [x] T31. `packages/emit` (`@unnoise/emit`). Check: `node --test` covers no-op, append, validation; output validates with `unnoise ingest`.
+- [x] T31. `packages/unnoise` (`@unnoise/unnoise`). Check: `node --test` covers no-op, append, validation; output validates with `unnoise ingest`.
 - [x] T32. `examples/goeval` + `examples/intended` (deps installed by me; lockfile committed) and an Intended golden stream under `testdata/intended/`. Check: both examples gate locally with the expected exit codes; golden ingest test passes.
 - [x] T33. `e2e` CI job; push and confirm green. Check: CI run shows both examples gating with asserted exit codes.
 - [x] T34. Review gate: vet, staticcheck, Codex review, PRD §6.7/OQ1 and docs (`docs/emit.md`), commit and push. Check: all clean.

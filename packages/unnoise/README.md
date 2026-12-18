@@ -1,9 +1,13 @@
-# @unnoise/emit
+# @unnoise/unnoise
 
-Zero dependency ESM emitter for Node 22+. No build step. Not published in M3.
+Zero dependency ESM emitter for Node 22+. No build step.
+
+```sh
+npm i -D @unnoise/unnoise
+```
 
 ```js
-import { record } from '@unnoise/emit';
+import { record } from '@unnoise/unnoise';
 
 record({
   suite: 'tickets', caseId: 'refund-01', scorer: 'correctness', score: 1,
