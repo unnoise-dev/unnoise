@@ -34,6 +34,7 @@ func near(t *testing.T, got, want float64) {
 }
 
 func TestFlakyTrialRules(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name     string
 		rs       []schema.Record
@@ -48,6 +49,7 @@ func TestFlakyTrialRules(t *testing.T) {
 		{"SD flags without mixed passes", []schema.Record{record("c", 0, "a", 0.6), record("c", 1, "b", 1)}, math.Sqrt(0.08), 1, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			r, err := Flaky(input(t, tc.rs...), policy.Default(), 20, 0.1, 0)
 			if err != nil {
 				t.Fatal(err)
@@ -88,6 +90,7 @@ func TestFlakyTrialRules(t *testing.T) {
 }
 
 func TestFlakyErrorsAndNamespaces(t *testing.T) {
+	t.Parallel()
 	a, b := record("c", 0, "a", 0.8), record("c", 1, "b", 1)
 	b.Error = "crash"
 	b.Pass = new(true)
@@ -126,6 +129,7 @@ func TestFlakyErrorsAndNamespaces(t *testing.T) {
 }
 
 func TestFlakyRankingAndSummary(t *testing.T) {
+	t.Parallel()
 	var rs []schema.Record
 	for _, id := range []string{"z", "a", "mixed"} {
 		for trial := range 2 {
@@ -150,6 +154,7 @@ func TestFlakyRankingAndSummary(t *testing.T) {
 }
 
 func TestJudgeUnitsAndAgreement(t *testing.T) {
+	t.Parallel()
 	// Shared output IDs connect judgments across case and trial labels.
 	rs := []schema.Record{record("a", 0, "x", 0), record("b", 0, "x", 1), record("a", 1, "y", 1), record("b", 1, "y", 1), record("c", 1, "y", 0), record("single", 0, "single", 0.2)}
 	r, err := JudgeCheck(input(t, rs...), policy.Default())
@@ -177,6 +182,7 @@ func TestJudgeUnitsAndAgreement(t *testing.T) {
 }
 
 func TestJudgeErrorsVariationAndGate(t *testing.T) {
+	t.Parallel()
 	a, b, c := record("a", 0, "x", 1), record("b", 0, "x", 1), record("c", 0, "x", 1)
 	c.Error = "failed"
 	for _, mode := range []string{"as_zero", "exclude"} {
@@ -225,6 +231,7 @@ func TestJudgeErrorsVariationAndGate(t *testing.T) {
 }
 
 func TestJudgeDeterminism(t *testing.T) {
+	t.Parallel()
 	rs := []schema.Record{}
 	for i := range 12 {
 		for j := range 3 {
@@ -267,6 +274,7 @@ func TestJudgeDeterminism(t *testing.T) {
 }
 
 func TestSimulatedJudgeGroundTruth(t *testing.T) {
+	t.Parallel()
 	for _, seed := range []uint64{7, 17, 47} {
 		rng := rand.New(rand.NewPCG(seed, 0))
 		rs := []schema.Record{}
@@ -293,6 +301,7 @@ func TestSimulatedJudgeGroundTruth(t *testing.T) {
 }
 
 func TestSimulatedFlakyGroundTruth(t *testing.T) {
+	t.Parallel()
 	for _, seed := range []uint64{7, 17, 47} {
 		rng := rand.New(rand.NewPCG(seed, 0))
 		rs := []schema.Record{}
@@ -330,6 +339,7 @@ func TestSimulatedFlakyGroundTruth(t *testing.T) {
 }
 
 func TestFlakyErrorDoesNotSwitchPassRule(t *testing.T) {
+	t.Parallel()
 	e := record("c", 0, "c/0", 0)
 	e.Score, e.Error = nil, "timeout"
 	rs := []schema.Record{record("c", 0, "c/0", 0.6), record("c", 0, "c/0", 0.6), e, record("c", 1, "c/1", 0.4)}
@@ -344,6 +354,7 @@ func TestFlakyErrorDoesNotSwitchPassRule(t *testing.T) {
 }
 
 func TestFlakyOrderInvariant(t *testing.T) {
+	t.Parallel()
 	rs := []schema.Record{record("c", 0, "c/0", 0.97), record("c", 0, "c/0", 0.12), record("c", 0, "c/0", 0.41), record("c", 1, "c/1", 0.4)}
 	rs[1].Judgment, rs[2].Judgment = 1, 2
 	a, err := Flaky(input(t, rs...), policy.Default(), 20, 0.1, 0)
@@ -357,6 +368,7 @@ func TestFlakyOrderInvariant(t *testing.T) {
 }
 
 func TestFlakyPassMetrics(t *testing.T) {
+	t.Parallel()
 	var rs []schema.Record
 	for i, xs := range [][]float64{{0, 1}, {1, 1, 0}, {0, 0, 0, 0}} {
 		for trial, x := range xs {

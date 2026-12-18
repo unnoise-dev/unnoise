@@ -13,6 +13,7 @@ import (
 )
 
 func TestRunMetadataAndModelWarnings(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name       string
 		base, head []string
@@ -26,6 +27,7 @@ func TestRunMetadataAndModelWarnings(t *testing.T) {
 		{"both unset", nil, nil, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			var base, head []schema.Record
 			for i := range 3 {
 				b, h := scored(string(rune('a'+i)), .5), scored(string(rune('a'+i)), .5)
@@ -70,6 +72,7 @@ func hasWarning(r Report, kind string) bool {
 }
 
 func TestBaseAgeWarnings(t *testing.T) {
+	t.Parallel()
 	pairs := pair.Build(selected(t, "base", []schema.Record{scored("a", .5)}), selected(t, "head", []schema.Record{scored("a", .5)}), "as_zero")
 	for _, tc := range []struct {
 		limit string
@@ -101,6 +104,7 @@ func TestBaseAgeWarnings(t *testing.T) {
 }
 
 func TestReportSlices(t *testing.T) {
+	t.Parallel()
 	base, head := sample()
 	for i := range base {
 		base[i].Tags = append(base[i].Tags, "difficulty:hard")

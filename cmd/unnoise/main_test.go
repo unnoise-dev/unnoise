@@ -341,7 +341,7 @@ func TestCompareSpeed(t *testing.T) {
 		t.Fatal(stderr.String())
 	}
 	t.Logf("5,000 records per run, including ingest, pairing, analysis and text: %s", elapsed)
-	if elapsed >= 2*time.Second {
+	if elapsed >= 2*time.Second && !raceEnabled {
 		t.Fatalf("compare took %s, limit 2s", elapsed)
 	}
 }

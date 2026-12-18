@@ -24,6 +24,7 @@ func pilot(cs ...pair.Case) pair.Result {
 }
 
 func TestVarianceSplit(t *testing.T) {
+	t.Parallel()
 	cs := []pair.Case{
 		{Base: []float64{.2, .4}, Head: []float64{.3, .7}, BaseTrials: []int{0, 1}, HeadTrials: []int{0, 1}},
 		{Base: []float64{.3, .5}, Head: []float64{.1, .3}, BaseTrials: []int{0, 1}, HeadTrials: []int{0, 1}},
@@ -58,6 +59,7 @@ func TestVarianceSplit(t *testing.T) {
 }
 
 func TestTrialVariance(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name     string
 		c        pair.Case
@@ -70,6 +72,7 @@ func TestTrialVariance(t *testing.T) {
 		{"ambiguous labels", pair.Case{Base: []float64{0, .2}, Head: []float64{0, .2}}, math.NaN(), math.NaN()},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			w, n := trialVariance(tc.c)
 			if math.IsNaN(tc.w) {
 				if !math.IsNaN(w) || !math.IsNaN(n) {
@@ -84,6 +87,7 @@ func TestTrialVariance(t *testing.T) {
 }
 
 func TestSparseAndClampedVariance(t *testing.T) {
+	t.Parallel()
 	c := pair.Case{Base: []float64{0, 1}, Head: []float64{1, 0}, BaseTrials: []int{0, 1}, HeadTrials: []int{0, 1}}
 	r, err := Analyze(pilot(c, c), policy.Default())
 	if err != nil {
@@ -122,6 +126,7 @@ func TestSparseAndClampedVariance(t *testing.T) {
 }
 
 func TestRowSelectionMatchesCompare(t *testing.T) {
+	t.Parallel()
 	cs := make([]pair.Case, 60)
 	for i := range cs {
 		cs[i] = pair.Case{Base: []float64{.5}, Head: []float64{.05 + float64(i%7)*.15}, Slices: []pair.Slice{{Dimension: "category", Value: "a"}, {Dimension: "tag", Value: "x"}}}
@@ -162,6 +167,7 @@ func TestRowSelectionMatchesCompare(t *testing.T) {
 }
 
 func TestInvalidPolicyAndNames(t *testing.T) {
+	t.Parallel()
 	p := policy.Default()
 	p.Confidence = 1
 	if _, err := Analyze(pair.Result{}, p); err == nil {
@@ -175,6 +181,7 @@ func TestInvalidPolicyAndNames(t *testing.T) {
 }
 
 func TestSingleTrialSignFlipHintParity(t *testing.T) {
+	t.Parallel()
 	cs := make([]pair.Case, 12)
 	for i := range cs {
 		cs[i] = pair.Case{Base: []float64{.5}, Head: []float64{.05 + float64(i%7)*.15}}
@@ -194,6 +201,7 @@ func TestSingleTrialSignFlipHintParity(t *testing.T) {
 }
 
 func TestPlanningBudgetsUseVarianceNotEffect(t *testing.T) {
+	t.Parallel()
 	cs := []pair.Case{{Base: []float64{.5}, Head: []float64{.2}}, {Base: []float64{.5}, Head: []float64{.8}}}
 	p := policy.Default()
 	first, err := Analyze(pilot(cs...), p)

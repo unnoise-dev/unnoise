@@ -32,6 +32,7 @@ func copyCases(cs []PairedCase) []PairedCase {
 }
 
 func TestSamplingProperties(t *testing.T) {
+	t.Parallel()
 	for _, n := range []int{8, 16, 23, 40} {
 		cs := sampleCases(n)
 		before := copyCases(cs)
@@ -54,6 +55,7 @@ func TestSamplingProperties(t *testing.T) {
 			}},
 		} {
 			t.Run(method.name+"/n="+strconv.Itoa(n), func(t *testing.T) {
+				t.Parallel()
 				iv := method.fn(cs, cfg)
 				if iv != method.fn(cs, cfg) || iv != method.fn(reversed, cfg) {
 					t.Fatal("interval depends on input order or is nondeterministic")
@@ -92,6 +94,7 @@ func TestSamplingProperties(t *testing.T) {
 }
 
 func TestSymmetricRuns(t *testing.T) {
+	t.Parallel()
 	cs := sampleCases(10)
 	for _, c := range copyCases(cs) {
 		cs = append(cs, PairedCase{Base: c.Head, Head: c.Base})
@@ -121,6 +124,7 @@ func clusteredInterval(cs []PairedCase, critical float64) Interval {
 }
 
 func TestBootstrapAnalyticAgreement(t *testing.T) {
+	t.Parallel()
 	ref := loadReferences(t).PairedT
 	cs := make([]PairedCase, len(ref.Base))
 	for i := range cs {
@@ -137,6 +141,7 @@ func TestBootstrapAnalyticAgreement(t *testing.T) {
 }
 
 func TestBootstrapUsesCaseMeans(t *testing.T) {
+	t.Parallel()
 	// With one case, resampling cases always redraws the same case mean. Any
 	// spread would mean trials are being resampled within the case.
 	cs := []PairedCase{{Base: []float64{0, 1}, Head: []float64{0, 0.5, 1}}}
@@ -150,6 +155,7 @@ func TestBootstrapUsesCaseMeans(t *testing.T) {
 }
 
 func TestSignFlipInversion(t *testing.T) {
+	t.Parallel()
 	for _, n := range []int{1, 5} {
 		p, iv := SignFlip(casesFromDeltas(slices.Repeat([]float64{0.25}, n)), Config{})
 		if !(p > 0.05) || !math.IsInf(iv.Lo, -1) || !math.IsInf(iv.Hi, 1) {
@@ -204,6 +210,7 @@ func exactShiftP(ds []float64, shift float64) float64 {
 }
 
 func TestCompare(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		n      int
 		method string
@@ -230,6 +237,7 @@ func TestCompare(t *testing.T) {
 // Discrete scores put subset means exactly at 0, so an interval endpoint found
 // by bisection used to land an ulp past 0 and report a spurious direction.
 func TestSignFlipIntervalAgreesWithTest(t *testing.T) {
+	t.Parallel()
 	cs := casesFromDeltas([]float64{0.5, 0.5, 0.5, 0.5, 0, 0, 0, 0})
 	if p, iv := SignFlip(cs, Config{}); iv.Lo > 0 || iv.Lo < -1e-9 || p < 0.05 {
 		t.Fatalf("p=%g interval %+v, want lower bound at 0", p, iv)

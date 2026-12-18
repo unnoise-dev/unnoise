@@ -9,6 +9,7 @@ import (
 )
 
 func TestSharedRouter(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../tickets/cases.json")
 	if err != nil {
 		t.Fatal(err)

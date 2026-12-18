@@ -10,6 +10,7 @@ import (
 )
 
 func TestJSONSchemaFields(t *testing.T) {
+	t.Parallel()
 	var document struct {
 		Properties map[string]struct {
 			Type string `json:"type"`
@@ -64,6 +65,7 @@ func TestJSONSchemaFields(t *testing.T) {
 }
 
 func TestPublishedJSONSchema(t *testing.T) {
+	t.Parallel()
 	file, err := os.ReadFile("schema.json")
 	if err != nil {
 		t.Fatal(err)
@@ -86,8 +88,10 @@ func TestPublishedJSONSchema(t *testing.T) {
 }
 
 func TestNullFieldsRejected(t *testing.T) {
+	t.Parallel()
 	for _, field := range recordFields {
 		t.Run(field, func(t *testing.T) {
+			t.Parallel()
 			var fields map[string]json.RawMessage
 			if err := json.Unmarshal([]byte(validLine), &fields); err != nil {
 				t.Fatal(err)

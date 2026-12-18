@@ -37,6 +37,7 @@ type references struct {
 }
 
 func TestKrippendorffReferences(t *testing.T) {
+	t.Parallel()
 	refs := loadReferences(t).Krippendorff.Cases
 	if len(refs) == 0 {
 		t.Fatal("missing Krippendorff references")
@@ -51,6 +52,7 @@ func TestKrippendorffReferences(t *testing.T) {
 }
 
 func TestKrippendorffEdges(t *testing.T) {
+	t.Parallel()
 	for _, units := range [][][]float64{nil, {{}, {1}, {2}}, {{3, 3}, {3, 3, 3}, {99}}} {
 		if _, ok := KrippendorffInterval(units); ok {
 			t.Fatalf("expected undefined alpha for %v", units)
@@ -102,6 +104,7 @@ func casesFromDeltas(ds []float64) []PairedCase {
 }
 
 func TestMcNemarReferences(t *testing.T) {
+	t.Parallel()
 	for _, ref := range loadReferences(t).McNemar {
 		closeFloat(t, McNemarExact(ref.B, ref.C), ref.P, 1e-12)
 		closeFloat(t, McNemarExact(ref.C, ref.B), ref.P, 1e-12)
@@ -109,6 +112,7 @@ func TestMcNemarReferences(t *testing.T) {
 }
 
 func TestHolmReferences(t *testing.T) {
+	t.Parallel()
 	for _, ref := range loadReferences(t).Holm {
 		original := slices.Clone(ref.P)
 		got := Holm(ref.P)
@@ -133,6 +137,7 @@ func TestHolmReferences(t *testing.T) {
 }
 
 func TestCohenReferences(t *testing.T) {
+	t.Parallel()
 	for _, ref := range loadReferences(t).Cohen {
 		closeFloat(t, CohenDz(ref.Deltas), ref.Dz, 1e-12)
 	}
@@ -157,6 +162,7 @@ func TestCohenReferences(t *testing.T) {
 }
 
 func TestSignFlipReferences(t *testing.T) {
+	t.Parallel()
 	for _, ref := range loadReferences(t).SignFlip {
 		p, iv := SignFlip(casesFromDeltas(ref.Deltas), Config{})
 		closeFloat(t, p, ref.P, 1e-12)

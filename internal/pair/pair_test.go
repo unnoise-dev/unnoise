@@ -26,6 +26,7 @@ func run(t *testing.T, id string, records []schema.Record) ingest.Run {
 }
 
 func TestBuildRules(t *testing.T) {
+	t.Parallel()
 	judgments := []schema.Record{record("a", 0), record("a", 1), record("a", 1), record("a", 0)}
 	for i := range judgments {
 		judgments[i].Trial = i
@@ -99,6 +100,7 @@ func TestBuildRules(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			base := run(t, "base", slices.Clone(tc.base))
 			head := run(t, "head", slices.Clone(tc.head))
 			r := Build(base, head, tc.mode)
@@ -140,6 +142,7 @@ func TestBuildRules(t *testing.T) {
 }
 
 func TestSymmetryAndNoMutation(t *testing.T) {
+	t.Parallel()
 	a, b := record("a", .25), record("a", .75)
 	a.Tags, b.Tags = []string{"z", "a:b"}, []string{"x:y"}
 	base := run(t, "b", []schema.Record{a, record("missing", 1)})
@@ -167,6 +170,7 @@ func TestSymmetryAndNoMutation(t *testing.T) {
 }
 
 func TestExcludedJudgmentsDoNotDropScoredGeneration(t *testing.T) {
+	t.Parallel()
 	b := []schema.Record{record("a", 1), record("a", 1)}
 	b[1].Trial, b[1].OutputID, b[1].Error = 1, "a/0", "timeout"
 	b[1].Tags = []string{"source:failed"}
@@ -183,6 +187,7 @@ func TestExcludedJudgmentsDoNotDropScoredGeneration(t *testing.T) {
 }
 
 func TestGenerationTrialLabels(t *testing.T) {
+	t.Parallel()
 	rs := []schema.Record{record("a", .2), record("a", .3), record("a", .4)}
 	for i := range rs {
 		rs[i].Trial = []int{10, 2, 3}[i]

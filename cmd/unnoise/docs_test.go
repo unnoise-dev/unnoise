@@ -70,6 +70,7 @@ func TestDocsOutput(t *testing.T) {
 
 // TestQuickstartData keeps the shipped sample files identical to the demo data.
 func TestQuickstartData(t *testing.T) {
+	t.Parallel()
 	for dir, scenario := range map[string]string{"noise": "scenario1", "regression": "scenario2"} {
 		for _, side := range []string{"base.jsonl", "head.jsonl"} {
 			a, errA := os.ReadFile(filepath.Join("..", "..", "examples", "quickstart", dir, side))
@@ -124,6 +125,7 @@ func TestReadmeFixedGateNumbers(t *testing.T) {
 // macOS and Windows they are the same file, so writing one silently replaces
 // the other (docs/plan.md once overwrote docs/PLAN.md this way).
 func TestNoCaseCollisions(t *testing.T) {
+	t.Parallel()
 	seen := map[string]string{}
 	root := filepath.Join("..", "..")
 	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {

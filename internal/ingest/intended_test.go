@@ -16,6 +16,7 @@ func end(id, status, metrics string) string {
 }
 
 func TestDirectory(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	for name, data := range map[string]string{"z.ndjson": strings.ReplaceAll(line, `"c"`, `"z"`), "a.jsonl": line, "ignored.txt": "bad"} {
 		if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0600); err != nil {
@@ -35,8 +36,10 @@ func TestDirectory(t *testing.T) {
 }
 
 func TestIntendedMapping(t *testing.T) {
+	t.Parallel()
 	for _, status := range []string{"passed", "flaky", "failed"} {
 		t.Run(status, func(t *testing.T) {
+			t.Parallel()
 			stream := "\n  \n" + start + `{"v":1,"type":"step:end","status":"failed"}` + "\n" + end("case", status, `{"score.correctness":0.7,"score.safety":0,"cost_usd":0.01,"tokens":42,"latencyMs":999}`) + stop
 			r, err := Read([]string{file(t, stream)}, "")
 			if err != nil {
@@ -58,6 +61,7 @@ func TestIntendedMapping(t *testing.T) {
 }
 
 func TestIntendedFinalAndSkipped(t *testing.T) {
+	t.Parallel()
 	stream := start + strings.Replace(end("retry", "failed", `{"score.old":9}`), `"final":true`, `"final":false`, 1)
 	for _, status := range []string{"skipped", "todo", "blocked"} {
 		stream += end(status, status, `{"score.unused":2}`)
@@ -70,6 +74,7 @@ func TestIntendedFinalAndSkipped(t *testing.T) {
 }
 
 func TestIntendedCrashes(t *testing.T) {
+	t.Parallel()
 	for _, status := range []string{"timeout", "crashed"} {
 		stream := start + end("broken", status, `{}`) + end("healthy", "passed", `{"score.correctness":1,"score.safety":0.5}`) + stop
 		r, err := Read([]string{file(t, stream)}, "")
@@ -85,6 +90,7 @@ func TestIntendedCrashes(t *testing.T) {
 }
 
 func TestIntendedRunsAndErrors(t *testing.T) {
+	t.Parallel()
 	stream := start + end("a", "passed", `{"score.old":1}`) + stop + strings.ReplaceAll(start, `"r"`, `"s"`) + end("b", "crashed", `{}`) + stop
 	path := file(t, stream)
 	if _, err := Read([]string{path}, ""); err == nil || !strings.Contains(err.Error(), "r, s") {
@@ -115,6 +121,7 @@ func TestIntendedRunsAndErrors(t *testing.T) {
 }
 
 func TestIntendedEmptyRunBoundary(t *testing.T) {
+	t.Parallel()
 	stream := start + end("skipped", "skipped", `{}`) + stop + strings.ReplaceAll(start, `"r"`, `"s"`) + end("case", "passed", `{}`) + stop
 	path := file(t, stream)
 	if _, err := Read([]string{path}, ""); err == nil || !strings.Contains(err.Error(), "r, s") {
@@ -127,6 +134,7 @@ func TestIntendedEmptyRunBoundary(t *testing.T) {
 }
 
 func TestIntendedTruncated(t *testing.T) {
+	t.Parallel()
 	retry := strings.Replace(end("b", "failed", `{}`), `"final":true`, `"final":false`, 1)
 	for name, stream := range map[string]string{
 		"no run:end":       start + end("a", "passed", `{}`),
@@ -140,6 +148,7 @@ func TestIntendedTruncated(t *testing.T) {
 }
 
 func TestNativeRecordWithIntendedLikeFields(t *testing.T) {
+	t.Parallel()
 	native := `{"schema":"unnoise/v1","run_id":"native","suite":"s","case_id":"c","scorer":"q","score":1,"v":1,"type":"run:start","runId":"r"}` + "\n"
 	r, err := Read([]string{file(t, native)}, "")
 	if err != nil || len(r.Records) != 1 || r.Records[0].RunID != "native" {

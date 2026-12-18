@@ -12,6 +12,7 @@ import (
 )
 
 func TestResourceMeans(t *testing.T) {
+	t.Parallel()
 	a1, a2, a3, a4, b := scored("a", .5), scored("a", .5), scored("a", .5), scored("a", .5), scored("b", .5)
 	a1.OutputID, a2.OutputID, a3.OutputID, a4.OutputID = "one", "one", "one", "two"
 	a2.Trial, a3.Scorer, a4.Trial = 1, "r", 2
@@ -60,6 +61,7 @@ func TestResourceMeans(t *testing.T) {
 }
 
 func TestMissingAndExcludedCasesAreReported(t *testing.T) {
+	t.Parallel()
 	b, h := scored("ok", .5), scored("ok", .5)
 	failed := scored("failed", 1)
 	failed.Error = "timeout"

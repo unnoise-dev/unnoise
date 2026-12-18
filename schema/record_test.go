@@ -19,6 +19,7 @@ func validRecord() Record {
 }
 
 func TestDecodeValidFile(t *testing.T) {
+	t.Parallel()
 	rs, err := Decode(strings.NewReader(validLine + "\r\n\n" + strings.Replace(validLine, `"case"`, `"other"`, 1)))
 	if err != nil {
 		t.Fatal(err)
@@ -29,6 +30,7 @@ func TestDecodeValidFile(t *testing.T) {
 }
 
 func TestDecodeLineErrors(t *testing.T) {
+	t.Parallel()
 	for _, tt := range []struct{ name, line, field string }{
 		{"malformed", `{"score":`, "record"},
 		{"wrong type", strings.Replace(validLine, `0.75`, `"high"`, 1), "score"},
@@ -40,6 +42,7 @@ func TestDecodeLineErrors(t *testing.T) {
 		{"two objects", validLine + validLine, "record"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			_, err := Decode(strings.NewReader(validLine + "\n\n" + tt.line))
 			if err == nil || !strings.Contains(err.Error(), "line 3") || !strings.Contains(err.Error(), tt.field) {
 				t.Fatalf("got %v, want line 3 and %q", err, tt.field)
@@ -49,6 +52,7 @@ func TestDecodeLineErrors(t *testing.T) {
 }
 
 func TestUnknownFieldsRoundTrip(t *testing.T) {
+	t.Parallel()
 	input := strings.TrimSuffix(validLine, "}") + `,"vendor":{"id":9007199254740993,"nested":[true,null,"x"]},"note":"custom"}`
 	rs, err := Decode(strings.NewReader(input))
 	if err != nil {
@@ -85,6 +89,7 @@ func TestUnknownFieldsRoundTrip(t *testing.T) {
 }
 
 func TestOptionalFieldsRoundTrip(t *testing.T) {
+	t.Parallel()
 	input := strings.TrimSuffix(validLine, "}") + `,"trial":2,"output_id":"output","pass":false,"tags":["category:tools"],"cost_usd":0,"latency_ms":1.5,"tokens":42,"model":"model","config_hash":"hash","commit":"abc","error":"timeout"}`
 	rs, err := Decode(strings.NewReader(input))
 	if err != nil {
@@ -110,6 +115,7 @@ func TestOptionalFieldsRoundTrip(t *testing.T) {
 }
 
 func TestExtensionNamesAreCaseSensitive(t *testing.T) {
+	t.Parallel()
 	input := strings.TrimSuffix(validLine, "}") + `,"Score":0.1}`
 	rs, err := Decode(strings.NewReader(input))
 	if err != nil {
@@ -125,6 +131,7 @@ func TestExtensionNamesAreCaseSensitive(t *testing.T) {
 }
 
 func TestNullTagRejected(t *testing.T) {
+	t.Parallel()
 	input := strings.TrimSuffix(validLine, "}") + `,"tags":["tools",null]}`
 	_, err := Decode(strings.NewReader(input))
 	if err == nil || !strings.Contains(err.Error(), "tags") {
@@ -133,6 +140,7 @@ func TestNullTagRejected(t *testing.T) {
 }
 
 func TestValidate(t *testing.T) {
+	t.Parallel()
 	for _, tt := range []struct {
 		name  string
 		edit  func(*Record)
@@ -165,6 +173,7 @@ func TestValidate(t *testing.T) {
 		{"explicit output", func(r *Record) { r.OutputID = "custom" }, ""},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			r := validRecord()
 			tt.edit(&r)
 			rs := []Record{r}
@@ -195,6 +204,7 @@ func TestValidate(t *testing.T) {
 }
 
 func TestDuplicateKey(t *testing.T) {
+	t.Parallel()
 	for _, tt := range []struct {
 		name      string
 		edit      func(*Record)
@@ -210,6 +220,7 @@ func TestDuplicateKey(t *testing.T) {
 		{"scorer", func(r *Record) { r.Scorer = "other" }, false},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			other := validRecord()
 			tt.edit(&other)
 			err := Validate([]Record{validRecord(), other})
@@ -228,6 +239,7 @@ func TestDuplicateKey(t *testing.T) {
 }
 
 func TestDecodeLargeRecord(t *testing.T) {
+	t.Parallel()
 	input := strings.TrimSuffix(validLine, "}") + `,"large":"` + strings.Repeat("x", 100_000) + `"}`
 	if _, err := Decode(strings.NewReader(input)); err != nil {
 		t.Fatal(err)
@@ -241,6 +253,7 @@ var errRead = errors.New("read failed")
 func (failingReader) Read([]byte) (int, error) { return 0, errRead }
 
 func TestDecodeReadError(t *testing.T) {
+	t.Parallel()
 	_, err := Decode(io.MultiReader(strings.NewReader(validLine+"\n"), failingReader{}))
 	if !errors.Is(err, errRead) || !strings.Contains(err.Error(), "line 2") {
 		t.Fatalf("unexpected read error: %v", err)
@@ -248,6 +261,7 @@ func TestDecodeReadError(t *testing.T) {
 }
 
 func TestEmptyRecords(t *testing.T) {
+	t.Parallel()
 	if err := Validate(nil); err != nil {
 		t.Fatal(err)
 	}
@@ -258,6 +272,7 @@ func TestEmptyRecords(t *testing.T) {
 }
 
 func TestIntegralTrialNumbers(t *testing.T) {
+	t.Parallel()
 	for _, trial := range []string{"1", "1.0", "1e0"} {
 		rs, err := Decode(strings.NewReader(strings.TrimSuffix(validLine, "}") + `,"trial":` + trial + `}`))
 		if err != nil || rs[0].Trial != 1 {
@@ -270,6 +285,7 @@ func TestIntegralTrialNumbers(t *testing.T) {
 }
 
 func TestJudgmentParsedExactly(t *testing.T) {
+	t.Parallel()
 	line := func(j string) string {
 		return `{"schema":"unnoise/v1","run_id":"r","suite":"s","case_id":"c","scorer":"q","score":1,"judgment":` + j + "}\n"
 	}

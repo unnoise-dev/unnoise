@@ -9,6 +9,7 @@ import (
 )
 
 func TestPassReferences(t *testing.T) {
+	t.Parallel()
 	data, err := os.ReadFile("../testdata/reference/stats.json")
 	if err != nil {
 		t.Fatal(err)
@@ -36,6 +37,7 @@ func TestPassReferences(t *testing.T) {
 }
 
 func TestPassHugeCounts(t *testing.T) {
+	t.Parallel()
 	if strconv.IntSize < 64 {
 		t.Skip("counts require 64-bit ints")
 	}
@@ -53,6 +55,7 @@ func TestPassHugeCounts(t *testing.T) {
 }
 
 func TestPassEdges(t *testing.T) {
+	t.Parallel()
 	for _, f := range []func(int, int, int) float64{PassAtK, PassHatK} {
 		for _, args := range [][3]int{{0, 0, 1}, {-1, 0, 1}, {3, -1, 1}, {3, 4, 1}, {3, 1, 0}, {3, 1, -1}, {3, 1, 4}} {
 			func() {

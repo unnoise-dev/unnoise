@@ -6,6 +6,7 @@ import (
 )
 
 func TestClassify(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name string
 		iv   Interval
@@ -32,6 +33,7 @@ func TestClassify(t *testing.T) {
 		{"unbounded", Interval{math.Inf(-1), math.Inf(1)}, 0.1, Verdict{Inconclusive, false}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			if got := Classify(tc.iv, tc.m); got != tc.want {
 				t.Fatalf("got %+v, want %+v", got, tc.want)
 			}

@@ -22,14 +22,17 @@ type schemaNode struct {
 }
 
 func TestJSONSchemaParity(t *testing.T) {
+	t.Parallel()
 	checkSchemaParity(t, "compare.schema.json", JSONSchema, "unnoise/compare-v1", reflect.TypeFor[document]())
 }
 
 func TestPlanSchemaParity(t *testing.T) {
+	t.Parallel()
 	checkSchemaParity(t, "plan.schema.json", PlanJSONSchema, "unnoise/plan-v1", reflect.TypeFor[planDocument]())
 }
 
 func TestReliabilitySchemaParity(t *testing.T) {
+	t.Parallel()
 	checkSchemaParity(t, "flaky.schema.json", FlakyJSONSchema, "unnoise/flaky-v1", reflect.TypeFor[flakyDocument]())
 	checkSchemaParity(t, "judge-check.schema.json", JudgeJSONSchema, "unnoise/judge-check-v1", reflect.TypeFor[judgeDocument]())
 }

@@ -20,6 +20,7 @@ func file(t *testing.T, content string) string {
 }
 
 func TestRead(t *testing.T) {
+	t.Parallel()
 	a := file(t, line)
 	b := file(t, strings.ReplaceAll(line, `"a"`, `"b"`))
 	for _, tc := range []struct {
@@ -42,6 +43,7 @@ func TestRead(t *testing.T) {
 		{name: "merge same run", files: []string{a, file(t, strings.ReplaceAll(line, `"c"`, `"d"`))}, wantID: "a", ids: []string{"a"}, count: 2},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			r, err := Read(tc.files, tc.selectID)
 			if len(tc.wantErr) > 0 {
 				for _, part := range tc.wantErr {
@@ -67,6 +69,7 @@ func TestRead(t *testing.T) {
 }
 
 func TestDecodeErrorsNameFileAndLine(t *testing.T) {
+	t.Parallel()
 	for _, bad := range []string{"{", strings.ReplaceAll(line, `0.5`, `2`)} {
 		path := file(t, line+"\n\n"+bad)
 		_, err := Read([]string{path}, "")

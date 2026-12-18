@@ -48,8 +48,10 @@ func fixture() compare.Report {
 }
 
 func TestRenderGoldens(t *testing.T) {
+	t.Parallel()
 	for _, format := range []string{"txt", "json"} {
 		t.Run(format, func(t *testing.T) {
+			t.Parallel()
 			var out bytes.Buffer
 			var err error
 			if format == "txt" {
@@ -78,6 +80,7 @@ func TestRenderGoldens(t *testing.T) {
 }
 
 func TestRoundFloat(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct{ x, want float64 }{
 		{1.23456789, 1.23457}, {-1.23456789, -1.23457}, {1234567.89, 1234570},
 		{.00000123456789, .00000123457}, {9.999999, 10}, {0, 0}, {math.Copysign(0, -1), 0},
@@ -94,6 +97,7 @@ func TestRoundFloat(t *testing.T) {
 }
 
 func TestAllFloatsRoundedWithoutMutation(t *testing.T) {
+	t.Parallel()
 	r := fixture()
 	r.Policy.Confidence, r.Policy.MinEffect, r.Policy.PassThreshold = .95123456789, .03123456789, .5123456789
 	r.Policy.Gate.MaxCostIncrease = new(.123456789)
@@ -139,6 +143,7 @@ func TestAllFloatsRoundedWithoutMutation(t *testing.T) {
 }
 
 func TestOptionalSectionsAndExplanations(t *testing.T) {
+	t.Parallel()
 	r := fixture()
 	r.Unpaired, r.Means, r.Exit = compare.Unpaired{}, compare.Means{}, compare.Decision{}
 	r.Errors = pair.ErrorCounts{Base: []pair.ErrorCount{{Scorer: "q"}}}
@@ -179,6 +184,7 @@ type brokenWriter struct{}
 func (brokenWriter) Write([]byte) (int, error) { return 0, os.ErrPermission }
 
 func TestWriterErrors(t *testing.T) {
+	t.Parallel()
 	if err := Text(brokenWriter{}, fixture(), true); err == nil {
 		t.Fatal("lost text write error")
 	}
@@ -188,6 +194,7 @@ func TestWriterErrors(t *testing.T) {
 }
 
 func TestCasesNeededHint(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		n, needed float64
 		want      string

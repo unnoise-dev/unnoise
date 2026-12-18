@@ -31,7 +31,8 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26"
-      - run: go test ./...
+      # Tests run in parallel (added by unsuite --parallelize); race + shuffle keep them independent.
+      - run: go test -race -shuffle=on ./...
 
   e2e:
     runs-on: ubuntu-latest

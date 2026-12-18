@@ -76,6 +76,7 @@ func process(t *testing.T, mode, runID string) ([]schema.Record, []string, strin
 }
 
 func TestDefaults(t *testing.T) {
+	t.Parallel()
 	rs, files, out, err := process(t, "defaults", "")
 	if err != nil || len(rs) != 2 || len(files) != 1 {
 		t.Fatalf("%v %s: %v", err, out, files)
@@ -89,6 +90,7 @@ func TestDefaults(t *testing.T) {
 }
 
 func TestFields(t *testing.T) {
+	t.Parallel()
 	rs, _, out, err := process(t, "fields", "custom")
 	if err != nil || len(rs) != 2 {
 		t.Fatalf("%v %s", err, out)
@@ -103,12 +105,14 @@ func TestFields(t *testing.T) {
 }
 
 func TestNoopAndInvalid(t *testing.T) {
+	t.Parallel()
 	rs, files, out, err := process(t, "noop", "")
 	if err != nil || len(rs) != 0 || len(files) != 0 {
 		t.Fatalf("%v %s %v", err, out, files)
 	}
 	for _, field := range []string{"score", "scorer", "resource", "trial"} {
 		t.Run(field, func(t *testing.T) {
+			t.Parallel()
 			_, files, out, err := process(t, field, "")
 			if err == nil || !strings.Contains(out, "emit:") || len(files) != 0 {
 				t.Fatalf("%v %s %v", err, out, files)
@@ -118,6 +122,7 @@ func TestNoopAndInvalid(t *testing.T) {
 }
 
 func TestParallel(t *testing.T) {
+	t.Parallel()
 	rs, files, out, err := process(t, "parallel", "parallel")
 	if err != nil || len(rs) != 100 || len(files) != 1 {
 		t.Fatalf("%v %s: %d records %v", err, out, len(rs), files)

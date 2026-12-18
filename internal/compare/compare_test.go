@@ -61,6 +61,7 @@ func sample() (base, head []schema.Record) {
 }
 
 func TestFamilyAndExploratoryConfidence(t *testing.T) {
+	t.Parallel()
 	base, head := sample()
 	p := policy.Default()
 	p.Seed, p.Gate.Scorers, p.Gate.Slices = 42, []string{"q"}, []string{"category"}
@@ -104,6 +105,7 @@ func TestFamilyAndExploratoryConfidence(t *testing.T) {
 }
 
 func TestDeterminismAndIndependentRowSeeds(t *testing.T) {
+	t.Parallel()
 	base, head := sample()
 	p := policy.Default()
 	p.Seed = 817
@@ -143,6 +145,7 @@ func TestDeterminismAndIndependentRowSeeds(t *testing.T) {
 }
 
 func TestVerdictsAndDefaultExit(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name  string
 		head  float64
@@ -156,6 +159,7 @@ func TestVerdictsAndDefaultExit(t *testing.T) {
 		{"equivalence", .5, stats.NoMeaningfulChange, false, 0},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			var base, head []schema.Record
 			for i := range 60 {
 				base = append(base, scored(fmt.Sprint(i), .5))
@@ -177,6 +181,7 @@ func TestVerdictsAndDefaultExit(t *testing.T) {
 }
 
 func TestResolutionHint(t *testing.T) {
+	t.Parallel()
 	z95 := 1.959963984540054
 	// A 60-case pilot with SE=.04/z95 has variance n*SE^2.
 	v := 60 * math.Pow(.04/z95, 2)
@@ -207,6 +212,7 @@ func TestResolutionHint(t *testing.T) {
 }
 
 func TestResolutionFloorUsesRowConfidence(t *testing.T) {
+	t.Parallel()
 	base := []schema.Record{scored("a", .5), scored("b", .5)}
 	for i := range base {
 		base[i].Tags = []string{"category:a", "x"}
@@ -233,6 +239,7 @@ func TestResolutionFloorUsesRowConfidence(t *testing.T) {
 }
 
 func TestUnboundedIntervalsAreJSONSafe(t *testing.T) {
+	t.Parallel()
 	var base, head []schema.Record
 	for i := range 4 {
 		base = append(base, scored(fmt.Sprint(i), 0))
@@ -250,6 +257,7 @@ func TestUnboundedIntervalsAreJSONSafe(t *testing.T) {
 }
 
 func TestBinaryMcNemar(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name              string
 		multi, continuous bool
@@ -257,6 +265,7 @@ func TestBinaryMcNemar(t *testing.T) {
 		{name: "single trial"}, {name: "multiple trials", multi: true}, {name: "continuous", continuous: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			var base, head []schema.Record
 			for i := range 8 {
 				b, h := 1.0, 0.0
@@ -292,6 +301,7 @@ func TestBinaryMcNemar(t *testing.T) {
 }
 
 func TestIDsAndEmptyTagComponents(t *testing.T) {
+	t.Parallel()
 	b, h := scored("a", .5), scored("a", .6)
 	b.Tags = []string{":", ":x", "a:b=c", "a=b:c", "a/b:c", "a%2Fb:c"}
 	r := analyze(t, []schema.Record{b}, []schema.Record{h}, policy.Default())
@@ -311,6 +321,7 @@ func TestIDsAndEmptyTagComponents(t *testing.T) {
 }
 
 func TestFilesToReport(t *testing.T) {
+	t.Parallel()
 	// Exercise the user's native-file path without implementing the T17 CLI.
 	dir := t.TempDir()
 	var runs []ingest.Run
@@ -353,6 +364,7 @@ func TestFilesToReport(t *testing.T) {
 }
 
 func TestInvalidPolicy(t *testing.T) {
+	t.Parallel()
 	p := policy.Default()
 	p.Confidence = 1
 	if _, err := Analyze(pair.Result{}, p, nil); err == nil {
@@ -361,6 +373,7 @@ func TestInvalidPolicy(t *testing.T) {
 }
 
 func TestRequiredCasesFloorMatchesSignFlip(t *testing.T) {
+	t.Parallel()
 	for conf, want := range map[float64]float64{0.75: 4, 0.95: 6, 0.99: 8} {
 		if got := RequiredCases(0, conf, 0.03); got == nil || *got != want {
 			t.Errorf("confidence %g: floor %v, want %g", conf, got, want)

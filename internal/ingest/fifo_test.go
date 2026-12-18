@@ -10,6 +10,7 @@ import (
 )
 
 func TestDirectorySkipsNonRegularFiles(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	if err := syscall.Mkfifo(filepath.Join(dir, "live.jsonl"), 0600); err != nil {
 		t.Skip("no FIFOs here:", err)

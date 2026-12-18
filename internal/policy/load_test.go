@@ -19,6 +19,7 @@ func writePolicy(t *testing.T, name, data string) string {
 }
 
 func TestLoadFullPolicy(t *testing.T) {
+	t.Parallel()
 	path := writePolicy(t, "policy.yaml", `confidence: 0.9
 min_effect: 0.04
 pass_threshold: 0.7
@@ -51,11 +52,13 @@ report_slices: [difficulty]
 }
 
 func TestStrictPolicy(t *testing.T) {
+	t.Parallel()
 	for _, data := range []string{
 		"confidnce: 0.9", "gate: {on_regresion: fail}", "min_effect: [0.1]",
 		"seed: -1", "confidence: 0.9\nconfidence: 0.8", "{}\n---\n{}", "[confidence]",
 	} {
 		t.Run(data, func(t *testing.T) {
+			t.Parallel()
 			path := writePolicy(t, "bad.yaml", data)
 			if _, _, err := Load(path); err == nil || !strings.Contains(err.Error(), path) {
 				t.Fatalf("expected filename and strict decode error: %v", err)
@@ -92,6 +95,7 @@ func TestDiscoveryAndDefaults(t *testing.T) {
 }
 
 func TestBaseAgeDuration(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		text string
 		want time.Duration

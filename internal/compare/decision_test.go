@@ -9,6 +9,7 @@ import (
 )
 
 func TestExitDecisionRules(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name         string
 		set          func(*Report)
@@ -92,6 +93,7 @@ func TestExitDecisionRules(t *testing.T) {
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			r := Report{Policy: policy.Default()}
 			tc.set(&r)
 			d := decide(r)
@@ -110,6 +112,7 @@ func TestExitDecisionRules(t *testing.T) {
 }
 
 func TestWarningCannotClearFailure(t *testing.T) {
+	t.Parallel()
 	r := Report{Policy: policy.Default(), Rows: []Row{
 		{ID: "s/q/overall", Family: true, Verdict: stats.Regressed},
 		{ID: "s/r/overall", Family: true, Verdict: stats.Inconclusive},

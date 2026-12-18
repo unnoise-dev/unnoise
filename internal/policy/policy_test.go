@@ -8,6 +8,7 @@ import (
 )
 
 func TestDefaults(t *testing.T) {
+	t.Parallel()
 	p := Default()
 	want := Policy{Confidence: .95, MinEffect: .03, PassThreshold: .5, Errors: "as_zero", ReportSlices: []string{},
 		Gate: Gate{Scorers: []string{}, Slices: []string{}, MaxBaseAge: "7d", OnRegression: "fail", OnSmallRegression: "warn", OnInconclusive: "warn", OnMissingCases: "fail"}}
@@ -20,6 +21,7 @@ func TestDefaults(t *testing.T) {
 }
 
 func TestValidate(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name, field string
 		set         func(*Policy)
@@ -45,6 +47,7 @@ func TestValidate(t *testing.T) {
 		{"infinite cost", "gate.max_cost_increase", func(p *Policy) { p.Gate.MaxCostIncrease = new(math.Inf(1)) }},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			p := Default()
 			tc.set(&p)
 			if err := p.Validate(); err == nil || !strings.Contains(err.Error(), tc.field) {

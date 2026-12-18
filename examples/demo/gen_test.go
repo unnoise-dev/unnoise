@@ -9,6 +9,7 @@ import (
 )
 
 func TestRegeneration(t *testing.T) {
+	t.Parallel()
 	for scenario := 1; scenario <= 2; scenario++ {
 		base, head, err := generate(scenario)
 		if err != nil {

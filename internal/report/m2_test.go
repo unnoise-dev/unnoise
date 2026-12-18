@@ -10,6 +10,7 @@ import (
 )
 
 func TestCompactCleanAndFindings(t *testing.T) {
+	t.Parallel()
 	r := compare.Report{FamilySize: 1, Rows: make([]compare.Row, 3)}
 	var out bytes.Buffer
 	if err := Compact(&out, r); err != nil {
@@ -44,6 +45,7 @@ func TestCompactCleanAndFindings(t *testing.T) {
 }
 
 func TestMarkdownSectionsAndEscaping(t *testing.T) {
+	t.Parallel()
 	r := fixture()
 	r.BaseAgeSeconds = new(8 * 24 * 3600.0)
 	r.BaseMetadata = compare.Metadata{Models: []string{"a|b\n<script>"}, Commits: []string{"abc"}, ConfigHashes: []string{"hash"}}
@@ -91,6 +93,7 @@ func TestMarkdownSectionsAndEscaping(t *testing.T) {
 }
 
 func TestCompactMetadataStaysOnOneLine(t *testing.T) {
+	t.Parallel()
 	r := compare.Report{Policy: policy.Default(), BaseAgeSeconds: new(3600.0), BaseMetadata: compare.Metadata{Models: []string{"a\nb"}, Commits: []string{"abc"}}}
 	var out bytes.Buffer
 	if err := Compact(&out, r); err != nil {
@@ -102,6 +105,7 @@ func TestCompactMetadataStaysOnOneLine(t *testing.T) {
 }
 
 func TestNewRenderersReturnWriterErrors(t *testing.T) {
+	t.Parallel()
 	if err := Compact(brokenWriter{}, fixture()); err == nil {
 		t.Fatal("lost compact write error")
 	}
