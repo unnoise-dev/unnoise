@@ -2,7 +2,7 @@
 
 The action builds `unnoise`, runs `unnoise gate` on your base and head results, writes the markdown report to the job summary, and keeps one pull request comment up to date. The job fails exactly when the gate fails.
 
-It needs a policy file (`.unnoise.yaml` by default; see `prd.md` §6.4). Without one, `gate` refuses to run rather than gating on defaults.
+It needs a policy file (`.unnoise.yaml` by default; see the [policy file](cli.md#policy-file)). Without one, `gate` refuses to run rather than gating on defaults.
 
 ## Same-job mode (recommended)
 
@@ -27,7 +27,7 @@ jobs:
           git checkout -
       - name: Evals on head
         run: ./run-evals --out head.jsonl
-      - uses: unnoise-dev/unnoise@main
+      - uses: unnoise-dev/unnoise@v0.1.0
         with:
           base: base.jsonl
           head: head.jsonl
@@ -67,7 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: ./run-evals --out head.jsonl
-      - uses: unnoise-dev/unnoise@main
+      - uses: unnoise-dev/unnoise@v0.1.0
         with:
           mode: cached-base
           base-workflow: eval-base.yml

@@ -7,3 +7,5 @@ examples/intended/out/
 examples/intended/.intended/
 dist/
 packages/unnoise/.intended/
+_site/
+.playwright-mcp/

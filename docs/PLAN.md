@@ -377,3 +377,13 @@ Changes made during review:
   - `pass^k` precision at huge counts;
   - a doc claim about the `inconclusive` hint.
 - **Still open for release (your steps):** push the `v0.1.0` tag, make the repo public, point the `unnoise.dev` DNS at `site/index.html`, publish `@unnoise/unnoise`, post the launch.
+
+## Site: unnoise.dev
+
+**Done when:** `go -C tools/sitegen run . -root ../.. -out ../../_site` builds the whole site. That means a landing page, every user doc under `/docs/`, `go-import` pages for each public package, and a 404 page. It also fails on a broken link. The pages look right in light and dark themes at desktop and phone widths, and `pages.yml` deploys them.
+
+- **Look:** unsuite.dev's paper, ink and type (Bricolage Grotesque, Instrument Sans, IBM Plex Mono) with a blue accent (#2f55d4). The logo is option E, Bracket `[ • ]`, picked on 2026-12-18.
+- **Landing:** the hero question plus install; the two-scenario demo, with output read from `testdata/demo` goldens at build time; how it works (pairing, interval, verdicts); commands; integrations; and what it refuses to conclude.
+- **Docs:** `tools/sitegen` is adapted from unsuite's (goldmark, GFM) and is a separate module, so the main module stays dependency-light. It renders `README`-linked user docs, and leaves out PLAN, TASKS and launch.
+- **`go install unnoise.dev/...`:** the `go` tool fetches the exact package URL, so sitegen writes `cmd/unnoise/`, `emit/`, `stats/` and `schema/` stub pages with `go-import`/`go-source`. The 404 page carries them too.
+- **Deploy:** `pages.yml` on pushes to `main`. GitHub Pages on a private repo needs a paid plan, so it goes live when the repo is public.

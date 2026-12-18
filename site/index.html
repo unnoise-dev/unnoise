@@ -1,28 +1,238 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>unnoise: is that eval change real, or noise?</title>
-<meta name="description" content="Statistical interpretation of LLM eval results: paired comparisons, honest verdicts, and a CI gate that doesn't cry wolf.">
-<!-- Lets `go install unnoise.dev/cmd/unnoise@latest` find the source. -->
-<meta name="go-import" content="unnoise.dev git https://github.com/unnoise-dev/unnoise">
-<meta name="go-source" content="unnoise.dev https://github.com/unnoise-dev/unnoise https://github.com/unnoise-dev/unnoise/tree/main{/dir} https://github.com/unnoise-dev/unnoise/blob/main{/dir}/{file}#L{line}">
-<style>
-  :root { color-scheme: light dark; }
-  body { font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 42rem; margin: 4rem auto; padding: 0 1.25rem; }
-  h1 { font-size: 2rem; margin-bottom: .25rem; }
-  p.lede { font-size: 1.2rem; margin-top: 0; }
-  code, pre { font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  pre { padding: 1rem; overflow-x: auto; border-radius: 6px; background: color-mix(in srgb, currentColor 7%, transparent); }
-  a { color: inherit; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>unnoise: is that eval change real, or noise?</title>
+  <meta name="description" content="unnoise compares two LLM or agent eval runs with paired statistics, says whether a change is real, flags flaky cases and noisy judges, and gates CI on meaningful regressions instead of fixed thresholds.">
+  <link rel="canonical" href="https://unnoise.dev/">
+  <meta property="og:title" content="unnoise">
+  <meta property="og:description" content="Is that eval change real, or noise? Paired statistics and honest verdicts for LLM and agent evals.">
+  <meta property="og:url" content="https://unnoise.dev/">
+  <meta property="og:type" content="website">
+  <!-- head -->
 </head>
-<body>
-<h1>unnoise</h1>
-<p class="lede">Did my change make this LLM or agent system better, or is that noise?</p>
-<p>unnoise reads results from any eval runner, compares two runs with paired statistics, flags flaky cases and noisy judges, and gates CI on statistically meaningful regressions instead of fixed thresholds.</p>
-<pre>go install unnoise.dev/cmd/unnoise@latest</pre>
-<p><a href="https://github.com/unnoise-dev/unnoise">Source, docs and tutorial on GitHub</a></p>
+<body class="home">
+  <!-- header -->
+  <main id="content">
+    <div class="wrap">
+      <div class="hero">
+        <div class="hero-copy">
+          <p class="kicker">Statistics for LLM and agent evals</p>
+          <h1>Real change, <span>or noise?</span></h1>
+          <p class="lede">Every eval runner reports scores. Almost none tell you whether the difference between two runs is real. unnoise compares the runs case by case and gives an honest verdict, including “the suite is too small to tell”.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#demo">See two real cases <span aria-hidden="true">↓</span></a>
+            <a class="button button-text" href="/docs/tutorial/">Five-minute tutorial <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="note">One Go binary. Reads results from any runner. No network, no telemetry.</p>
+        </div>
+        <div class="hero-install">
+          <p class="kicker" id="install-label">01 / Install</p>
+          <pre class="install" tabindex="0" aria-labelledby="install-label"><code>go install unnoise.dev/cmd/unnoise@latest</code></pre>
+          <p class="note">Or download a binary for Linux, macOS or Windows from the <a href="https://github.com/unnoise-dev/unnoise/releases">releases</a>.</p>
+          <div class="preview-step">
+            <p class="kicker">02 / Compare two runs</p>
+            <code>unnoise compare base.jsonl head.jsonl</code>
+            <p class="note">One JSON line per score, from your runner, Go tests, JavaScript or Intended.</p>
+          </div>
+        </div>
+      </div>
+
+      <section id="demo">
+        <p class="section-label">01 / Why fixed thresholds fail</p>
+        <h2>They fail builds on noise, and pass real regressions.</h2>
+        <p class="prose">The usual gate says “the average must stay at or above 0.80”. Here is that gate and unnoise on the same two changes. The output is the real CLI’s, on the sample data in <a href="https://github.com/unnoise-dev/unnoise/tree/main/examples/quickstart">examples/quickstart</a>, and the test suite checks it on every commit.</p>
+        <div class="scenarios">
+          <article class="scenario">
+            <p class="kicker">Scenario 1 / Noise</p>
+            <h3>A prompt tweak moves the average from 0.816 to 0.786.</h3>
+            <div class="gates">
+              <div class="gate">
+                <p class="kicker">Fixed gate</p>
+                <strong class="wrong">Fails the build</strong>
+                <span>0.786 is below 0.80.</span>
+              </div>
+              <div class="gate">
+                <p class="kicker">unnoise</p>
+                <strong class="right">Inconclusive</strong>
+                <span>Passes with a warning, and says how many cases would settle it.</span>
+              </div>
+            </div>
+            <figure class="terminal">
+              <figcaption><code>unnoise compare noise/base.jsonl noise/head.jsonl</code><span>exit 0</span></figcaption>
+              <pre tabindex="0" aria-label="unnoise compare output for scenario 1"><code><!-- output: unnoise compare noise/base.jsonl noise/head.jsonl --></code></pre>
+            </figure>
+            <p>The change is somewhere between −0.071 and +0.010. That includes zero, and changes larger than the 0.03 you care about. With 60 cases nobody can tell, and a green fixed gate would have meant just as little.</p>
+          </article>
+          <article class="scenario">
+            <p class="kicker">Scenario 2 / A hidden regression</p>
+            <h3>A change breaks refunds. The average barely moves.</h3>
+            <div class="gates">
+              <div class="gate">
+                <p class="kicker">Fixed gate</p>
+                <strong class="wrong">Passes</strong>
+                <span>The average goes from 0.841 to 0.822.</span>
+              </div>
+              <div class="gate">
+                <p class="kicker">unnoise</p>
+                <strong class="right">Fails on refunds</strong>
+                <span>That 12-case category drops from 0.915 to 0.595.</span>
+              </div>
+            </div>
+            <figure class="terminal">
+              <figcaption><code>unnoise gate --policy policy.yaml regression/base.jsonl regression/head.jsonl</code><span>exit 1</span></figcaption>
+              <pre tabindex="0" aria-label="unnoise gate output for scenario 2"><code><!-- output: unnoise gate --policy policy.yaml regression/base.jsonl regression/head.jsonl --></code></pre>
+            </figure>
+            <p>The policy gates each category. unnoise corrects the confidence level for checking five things at once, so the extra checks cannot raise false alarms. Refunds regressed beyond doubt, and the build fails.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="how">
+        <p class="section-label">02 / How it works</p>
+        <h2>One interval, four verdicts.</h2>
+        <p class="prose">unnoise pairs every case in the base run with the same case in the head run, and estimates the change with an interval: a bootstrap from 60 cases, a sign-flip permutation interval below that. The interval and your <code>min_effect</code>, the smallest change worth caring about, decide the verdict.</p>
+        <div class="vchart" role="group" aria-label="The verdict rule">
+          <div class="vrow">
+            <div class="vrow-label"><span class="chip chip-regressed">regressed</span><code>hi &lt; 0</code><span>Head is worse, beyond reasonable doubt.</span></div>
+            <div class="track" aria-hidden="true"><div class="iv" style="left: 10%; width: 20%"><i style="left: 50%"></i></div></div>
+          </div>
+          <div class="vrow">
+            <div class="vrow-label"><span class="chip chip-improved">improved</span><code>lo &gt; 0</code><span>Head is better.</span></div>
+            <div class="track" aria-hidden="true"><div class="iv" style="left: 57.5%; width: 27.5%"><i style="left: 45%"></i></div></div>
+          </div>
+          <div class="vrow">
+            <div class="vrow-label"><span class="chip chip-no_meaningful_change">no_meaningful_change</span><code>−m &lt; lo, hi &lt; m</code><span>Any change is smaller than <code>m</code> either way. Evidence of no change, not a lack of evidence.</span></div>
+            <div class="track" aria-hidden="true"><div class="iv" style="left: 40%; width: 19%"><i style="left: 52%"></i></div></div>
+          </div>
+          <div class="vrow">
+            <div class="vrow-label"><span class="chip chip-inconclusive">inconclusive</span><code>otherwise</code><span>Too few cases or too much noise to tell. Says how many cases would settle it.</span></div>
+            <div class="track" aria-hidden="true"><div class="iv" style="left: 14.5%; width: 40.5%"><i style="left: 51%"></i></div></div>
+          </div>
+          <div class="axis" aria-hidden="true">
+            <span></span>
+            <div class="axis-scale"><span style="left: 35%">−m</span><span style="left: 50%">0</span><span style="left: 65%">+m</span></div>
+            <p class="axis-note">The shaded band is ±<code>min_effect</code>. The inconclusive row is scenario 1: [−0.071, +0.010] around −0.030.</p>
+          </div>
+        </div>
+        <div class="pillars">
+          <div>
+            <h3>Paired, case by case</h3>
+            <p>Each case is compared with itself, so the difficulty of individual cases cancels out. That makes a suite far more sensitive than comparing two averages.</p>
+          </div>
+          <div>
+            <h3>Corrected for many checks</h3>
+            <p>Gate on several categories and each check gets a stricter confidence level, so checking more slices cannot produce more false alarms.</p>
+          </div>
+          <div>
+            <h3>Never “re-run until green”</h3>
+            <p>An inconclusive result says how many cases would settle it. Add them and analyze everything together, instead of giving noise another chance to pass.</p>
+          </div>
+        </div>
+        <p class="prose">The full reasoning, including how unnoise’s choices compare with evalstats’, is in <a href="/docs/explanation/">How it works</a>.</p>
+      </section>
+
+      <section id="commands">
+        <p class="section-label">03 / Commands</p>
+        <h2>Compare, gate, plan, and check your instruments.</h2>
+        <dl class="commands">
+          <div>
+            <dt>unnoise compare BASE HEAD</dt>
+            <dd>The paired analysis, with a verdict for every scorer and slice. Text, JSON or markdown.</dd>
+          </div>
+          <div>
+            <dt>unnoise gate --policy .unnoise.yaml BASE HEAD</dt>
+            <dd>The same analysis for CI: compact output, and exit 1 when the policy says fail.</dd>
+          </div>
+          <div>
+            <dt>unnoise plan BASE HEAD</dt>
+            <dd>From a pilot pair of runs, how many cases you need at 1, 2, 3 or 5 trials each.</dd>
+          </div>
+          <div>
+            <dt>unnoise flaky RUN</dt>
+            <dd>Cases whose score changes from one trial to the next, with pass@k and pass^k.</dd>
+          </div>
+          <div>
+            <dt>unnoise judge-check RUN</dt>
+            <dd>Whether an LLM judge agrees with itself across repeated judgments (Krippendorff’s alpha).</dd>
+          </div>
+        </dl>
+        <p class="prose">Every flag, the policy file and the JSON documents are in the <a href="/docs/cli/">CLI reference</a>.</p>
+      </section>
+
+      <section id="integrations">
+        <p class="section-label">04 / Integrations</p>
+        <h2>Works with the runner you already have.</h2>
+        <p class="prose">unnoise reads one JSON line per score (<a href="/docs/schema/">the schema</a>). These emit it for you.</p>
+        <div class="integrations">
+          <div class="integration">
+            <h3>Go tests</h3>
+            <p>Record a score from any test. Does nothing unless <code>UNNOISE_OUT</code> is set.</p>
+<pre tabindex="0"><code>emit.Record(t, emit.Result{
+    Scorer: "correctness", Score: 1,
+})</code></pre>
+          </div>
+          <div class="integration">
+            <h3>JavaScript</h3>
+            <p><code>@unnoise/unnoise</code>, for Node 22+. Zero dependencies.</p>
+<pre tabindex="0"><code>import { record } from
+  '@unnoise/unnoise';
+record({ suite: 'tickets',
+  caseId: 'refund-01',
+  scorer: 'correctness',
+  score: 1 });</code></pre>
+          </div>
+          <div class="integration">
+            <h3>Intended</h3>
+            <p>Point unnoise at Intended’s event stream. Metrics named <code>score.*</code> become scorers.</p>
+<pre tabindex="0"><code>intended --reporter ndjson=run.ndjson
+unnoise compare base.ndjson run.ndjson</code></pre>
+          </div>
+          <div class="integration">
+            <h3>GitHub Action</h3>
+            <p>Gates the pull request, writes the job summary, and keeps one comment up to date.</p>
+<pre tabindex="0"><code>- uses: unnoise-dev/unnoise@v0.1.0
+  with:
+    base: base.jsonl
+    head: head.jsonl</code></pre>
+          </div>
+          <div class="integration">
+            <h3>Any runner</h3>
+            <p>Write the JSONL yourself, then check it with <code>unnoise ingest</code>.</p>
+<pre tabindex="0"><code>{"schema":"unnoise/v1","run_id":"base",
+ "suite":"tickets","case_id":"refund-01",
+ "scorer":"correctness","score":1}</code></pre>
+          </div>
+          <div class="integration">
+            <h3>Coding agents</h3>
+            <p>A section to paste into <code>AGENTS.md</code>, so agents read verdicts instead of averages.</p>
+<pre tabindex="0"><code>unnoise compare --json BASE HEAD</code></pre>
+          </div>
+        </div>
+        <p class="prose">Guides: <a href="/docs/emit/">emit results</a>, <a href="/docs/github-action/">gate pull requests</a>, <a href="/docs/agents/">agent instructions</a>.</p>
+      </section>
+
+      <section id="limits">
+        <p class="section-label">05 / What it refuses to conclude</p>
+        <h2>An honest answer, even when it’s “not sure”.</h2>
+        <ul class="limits">
+          <li>No pass from too few cases. A suite that cannot tell the difference says so, instead of turning noise into green.</li>
+          <li>No re-running until green. It suggests adding cases and analyzing them together.</li>
+          <li>No fishing across slices. Slices you don’t gate on are shown as exploratory, never as failures.</li>
+          <li>No hiding errors. Errored cases count as zero by default; excluding them is a flag, and the report says so.</li>
+          <li>No trust in a judge it hasn’t checked. <code>judge-check</code> tells you whether the judge agrees with itself.</li>
+        </ul>
+        <p class="prose">The methods are checked against SciPy, statsmodels and the <code>krippendorff</code> package. Simulations on data with no real difference run nightly and check that the false-alarm rate stays at its nominal 5%, within simulation error.</p>
+      </section>
+
+      <section class="cta">
+        <h2>Try it on the sample data.</h2>
+        <pre>go install unnoise.dev/cmd/unnoise@latest</pre>
+        <a class="button button-primary" href="/docs/tutorial/">Start the tutorial <span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+  </main>
+  <!-- footer -->
 </body>
 </html>

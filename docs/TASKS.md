@@ -67,3 +67,12 @@ Each task lists its check. Tick it only after the check passes. See `docs/PLAN.m
 - [x] T45. `docs/launch.md` draft. Check: numbers match goldens.
 - [x] T46. Review gate: Codex review of M5, full calibration rerun, techdebt sweep, PRD status update. Check: all clean, CI green.
 - [ ] T47. v0.1.0: after your go-ahead, push the tag and watch the release workflow. Check: release has 6 binaries + checksums; `unnoise --version` (via ldflags) reports v0.1.0.
+
+## Site
+
+- [x] S1. Logo E as `site/favicon.svg` and the header mark. Check: renders at 16 and 32 px in light and dark.
+- [x] S2. `tools/sitegen` (own module) renders docs into `/docs/<name>/` with a sidebar and outline, rewrites `.md` links, fails on a broken link. Check: unit test plus a full build.
+- [x] S3. Landing `site/index.html` + `styles.css` + `theme.js`; demo blocks injected from goldens. Check: the demo text equals `testdata/demo` output.
+- [x] S4. `go-import` stubs per public package plus the 404 page. Check: each stub page has the meta (sitegen test). `go install unnoise.dev/cmd/unnoise@latest` can only be verified once DNS points at the site.
+- [x] S5. `pages.yml`, `site/CNAME`. Check: actionlint.
+- [x] S6. Browser pass in light and dark at 1440 and 390 px on landing and two docs pages; fix every visual defect. Then commit and push with CI green.
