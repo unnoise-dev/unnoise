@@ -1,0 +1,119 @@
+# unnoise/v1 result schema
+
+Emit newline-delimited JSON (JSONL), one scored observation per line. Scores are
+normalized to [0, 1], with higher always better. Emitters invert metrics where
+lower is better before writing them.
+
+For example, a minimal scored record is:
+
+```jsonl
+{"schema":"unnoise/v1","run_id":"head","suite":"support","case_id":"refund-1","scorer":"correctness","score":0.9}
+```
+
+## Fields
+
+| Field | JSON type | Required | Meaning |
+| --- | --- | --- | --- |
+| `schema` | string | yes | Exactly `"unnoise/v1"`. |
+| `run_id` | string | yes | Groups observations into one execution. |
+| `suite` | string | yes | Namespace for cases. |
+| `case_id` | string | yes | Stable across runs, allowing paired comparisons. |
+| `trial` | integer | no | Fresh generation number, 0 or greater; defaults to 0. |
+| `output_id` | string | no | Identifies the output being judged; defaults to `case_id/trial`. |
+| `scorer` | string | yes | Scoring criterion. |
+| `score` | number | conditional | In [0, 1]; required unless a nonempty `error` or a `pass` is supplied. |
+| `pass` | boolean | no | If `score` is omitted, supplies score 1 for true or 0 for false. |
+| `tags` | array of strings | no | Slice labels, such as category, tool, or difficulty. |
+| `cost_usd` | number | no | Cost in US dollars. |
+| `latency_ms` | number | no | Latency in milliseconds. |
+| `tokens` | number | no | Token usage. |
+| `model` | string | no | Evaluated model identifier. |
+| `config_hash` | string | no | Evaluated configuration identifier. |
+| `commit` | string | no | Evaluated code revision. |
+| `error` | string | no | Failure description; keeps errored observations visible. |
+
+Required strings must be nonempty. Known fields use the listed types and do not
+accept JSON null. Field names are case-sensitive. Unknown fields accept any JSON
+value and are preserved across
+decoding and re-encoding, including numbers without conversion to floating point.
+Changes to this contract require a schema version bump.
+
+## Validation and normalization
+
+`schema.Decode(io.Reader)` reads JSONL and returns validated, normalized records.
+It ignores blank lines, accepts CRLF and a final line without a newline, and
+reports errors with the physical line number and offending field. Malformed JSON
+or a non-object line is identified as a `record` error. There is no fixed line
+size limit.
+
+`schema.Validate([]schema.Record)` applies the same validation to records built
+in Go. It fills defaults in the supplied slice and reports errors with a
+one-based record number. Normalization can modify records before a later error;
+callers should use the results only after validation succeeds.
+
+- An omitted `trial` is 0. An omitted or empty `output_id` becomes the case ID,
+  a slash, and the decimal trial number, such as `refund-1/0`.
+- An omitted score is filled from `pass` when present. An explicit score is
+  retained even if `pass` disagrees. Every supplied score must be finite and in
+  [0, 1], including scores accompanying an error.
+- A nonempty `error` permits an omitted score. Errors remain in the data;
+  statistical treatment (`as_zero` or `exclude`) belongs to policy.
+- Repeated `(run_id, suite, case_id, trial, output_id, scorer)` tuples are errors
+  after defaults are applied. They are never silently averaged. This check spans
+  all records passed to one call; validate combined records when merging files.
+- Missing `pass` stays missing. Deriving it from a policy's `pass_threshold` is
+  deferred to M2.
+
+In Go, optional numeric fields and `Pass` are pointers so that omission is
+distinct from zero or false. `Extra` holds unknown fields as
+`map[string]json.RawMessage`. Known fields always take precedence over matching
+keys manually added to `Extra`.
+
+Pairing across runs uses `(suite, case_id, scorer)`. The duplicate key is more
+specific because it distinguishes observations within a run. Repeated judgments
+share an output identity and scorer; because duplicate records are forbidden,
+separate judgment runs can use different `run_id` values while retaining the
+same case, trial, and output identity.
+
+## JSON Schema
+
+The following Draft 2020-12 schema is also available in
+[`schema/schema.json`](../schema/schema.json) and embedded in Go as
+`schema.JSONSchema`. It describes one record, rather than the JSONL container.
+Cross-record duplicate detection and normalization are performed by the Go
+package; JSON Schema defaults are annotations and do not fill values.
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unnoise.dev/schema/unnoise-v1.json",
+  "title": "unnoise/v1 record",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema", "run_id", "suite", "case_id", "scorer"],
+  "properties": {
+    "schema": {"type": "string", "const": "unnoise/v1"},
+    "run_id": {"type": "string", "minLength": 1},
+    "suite": {"type": "string", "minLength": 1},
+    "case_id": {"type": "string", "minLength": 1},
+    "trial": {"type": "integer", "minimum": 0, "default": 0},
+    "output_id": {"type": "string", "description": "Defaults to case_id/trial when omitted or empty."},
+    "scorer": {"type": "string", "minLength": 1},
+    "score": {"type": "number", "minimum": 0, "maximum": 1},
+    "pass": {"type": "boolean"},
+    "tags": {"type": "array", "items": {"type": "string"}},
+    "cost_usd": {"type": "number"},
+    "latency_ms": {"type": "number"},
+    "tokens": {"type": "number"},
+    "model": {"type": "string"},
+    "config_hash": {"type": "string"},
+    "commit": {"type": "string"},
+    "error": {"type": "string"}
+  },
+  "anyOf": [
+    {"required": ["score"]},
+    {"required": ["pass"]},
+    {"required": ["error"], "properties": {"error": {"minLength": 1}}}
+  ]
+}
+```

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unnoise.dev/schema/unnoise-v1.json",
+  "title": "unnoise/v1 record",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema", "run_id", "suite", "case_id", "scorer"],
+  "properties": {
+    "schema": {"type": "string", "const": "unnoise/v1"},
+    "run_id": {"type": "string", "minLength": 1},
+    "suite": {"type": "string", "minLength": 1},
+    "case_id": {"type": "string", "minLength": 1},
+    "trial": {"type": "integer", "minimum": 0, "default": 0},
+    "output_id": {"type": "string", "description": "Defaults to case_id/trial when omitted or empty."},
+    "scorer": {"type": "string", "minLength": 1},
+    "score": {"type": "number", "minimum": 0, "maximum": 1},
+    "pass": {"type": "boolean"},
+    "tags": {"type": "array", "items": {"type": "string"}},
+    "cost_usd": {"type": "number"},
+    "latency_ms": {"type": "number"},
+    "tokens": {"type": "number"},
+    "model": {"type": "string"},
+    "config_hash": {"type": "string"},
+    "commit": {"type": "string"},
+    "error": {"type": "string"}
+  },
+  "anyOf": [
+    {"required": ["score"]},
+    {"required": ["pass"]},
+    {"required": ["error"], "properties": {"error": {"minLength": 1}}}
+  ]
+}
