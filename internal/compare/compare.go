@@ -285,7 +285,9 @@ func decide(r Report) Decision {
 	}
 	if limit := r.Policy.Gate.MaxCostIncrease; limit != nil && r.Means.Base.CostUSD != nil && r.Means.Head.CostUSD != nil {
 		base, head := *r.Means.Base.CostUSD, *r.Means.Head.CostUSD
-		if head > base+float64(base*(*limit)) {
+		// The tolerance keeps an increase of exactly the limit (0.009 to
+		// 0.0108 at 20%) from failing on float rounding.
+		if head-base > base*(*limit)+1e-9*math.Abs(head) {
 			add(Reason{Kind: "cost_increase", Action: "fail"})
 		}
 	}

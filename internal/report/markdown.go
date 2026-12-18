@@ -102,5 +102,7 @@ func markdownTable(w io.Writer, r compare.Report, family bool) {
 }
 
 func markdownEscape(s string) string {
-	return strings.NewReplacer("\\", "\\\\", "|", "\\|", "`", "\\`", "*", "\\*", "_", "\\_", "[", "\\[", "]", "\\]", "\r", " ", "\n", "<br>", "\t", " ").Replace(html.EscapeString(s))
+	// A word joiner (U+2060) after "@" and inside "://" and "www." keeps text
+	// from run data from notifying people or becoming links in a PR comment.
+	return strings.NewReplacer("@", "@\u2060", "://", ":\u2060//", "www.", "www\u2060.", "\\", "\\\\", "|", "\\|", "`", "\\`", "*", "\\*", "_", "\\_", "[", "\\[", "]", "\\]", "\r", " ", "\n", "<br>", "\t", " ").Replace(html.EscapeString(s))
 }

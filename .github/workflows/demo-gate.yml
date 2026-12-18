@@ -63,7 +63,9 @@ jobs:
       - name: Assert outcomes
         env:
           CACHED: ${{ steps.cached.outputs.exit-code }}
+          MISSING: ${{ steps.missing.outputs.exit-code }}
+          MISSING_RESULT: ${{ steps.missing.outputs.result }}
           MISSING_OUTCOME: ${{ steps.missing.outcome }}
         run: |
-          echo "cached=$CACHED missing=$MISSING_OUTCOME"
-          [ "$CACHED" = 0 ] && [ "$MISSING_OUTCOME" = failure ]
+          echo "cached=$CACHED missing=$MISSING/$MISSING_RESULT ($MISSING_OUTCOME)"
+          [ "$CACHED" = 0 ] && [ "$MISSING" = 2 ] && [ "$MISSING_RESULT" = error ] && [ "$MISSING_OUTCOME" = failure ]

@@ -47,7 +47,7 @@ func TestMarkdownSectionsAndEscaping(t *testing.T) {
 	r := fixture()
 	r.BaseAgeSeconds = new(8 * 24 * 3600.0)
 	r.BaseMetadata = compare.Metadata{Models: []string{"a|b\n<script>"}, Commits: []string{"abc"}, ConfigHashes: []string{"hash"}}
-	r.HeadMetadata = compare.Metadata{Models: []string{"`head`"}}
+	r.HeadMetadata = compare.Metadata{Models: []string{"`head`"}, Commits: []string{"ping @someone see https://evil.example and www.evil.example"}}
 	r.Rows[0].ID = "s/q/unsafe|<b>\nnext"
 	r.Exit.Reasons = append(r.Exit.Reasons, compare.Reason{Kind: "model_changed", Action: "warn"}, compare.Reason{Kind: "stale_base", Action: "warn"}, compare.Reason{Kind: "missing_cases", Action: "fail"})
 	var out bytes.Buffer
@@ -68,6 +68,11 @@ func TestMarkdownSectionsAndEscaping(t *testing.T) {
 	// finding without a row.
 	if failures := text[strings.Index(text, "### Failures"):strings.Index(text, "### Warnings")]; strings.Contains(failures, "unsafe") || !strings.Contains(failures, "missing") {
 		t.Fatalf("Failures section should list only row-less findings:\n%s", failures)
+	}
+	for _, bad := range []string{"@someone", "https://evil", "www.evil"} {
+		if strings.Contains(text, bad) {
+			t.Errorf("run data %q can notify or link in a PR comment", bad)
+		}
 	}
 	if !strings.HasPrefix(text, "<!-- unnoise -->\n") || strings.Contains(text, "<script>") || strings.Contains(text, "s/q/improved") || strings.Contains(text, "s/q/no_meaningful_change") {
 		t.Fatal("unsafe data or unwanted exploratory rows", text)

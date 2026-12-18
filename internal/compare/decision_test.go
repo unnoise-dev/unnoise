@@ -60,6 +60,10 @@ func TestExitDecisionRules(t *testing.T) {
 			r.Policy.Gate.MaxCostIncrease = new(.2)
 			r.Means = Means{Base: ResourceMeans{CostUSD: new(10.0)}, Head: ResourceMeans{CostUSD: new(12.0)}}
 		}},
+		{name: "cost at limit after rounding", set: func(r *Report) {
+			r.Policy.Gate.MaxCostIncrease = new(.2)
+			r.Means = Means{Base: ResourceMeans{CostUSD: new(0.009)}, Head: ResourceMeans{CostUSD: new(0.0108)}}
+		}},
 		{name: "cost zero base", set: func(r *Report) {
 			r.Policy.Gate.MaxCostIncrease = new(.2)
 			r.Means = Means{Base: ResourceMeans{CostUSD: new(0.0)}, Head: ResourceMeans{CostUSD: new(.01)}}

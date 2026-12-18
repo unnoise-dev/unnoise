@@ -45,10 +45,10 @@ inputs:
 outputs:
   exit-code:
     description: "unnoise exit code: 0 pass, 1 fail, 2 usage or input error."
-    value: ${{ steps.result.outputs.exit-code }}
+    value: ${{ steps.result.outputs.exit-code || steps.base.outputs.exit-code }}
   result:
     description: pass, fail or error.
-    value: ${{ steps.result.outputs.result }}
+    value: ${{ steps.result.outputs.result || steps.base.outputs.result }}
 
 runs:
   using: composite
@@ -77,22 +77,28 @@ runs:
         fail() {
           echo "::error title=unnoise: no base run::$1"
           echo "exit-code=2" >> "$GITHUB_OUTPUT"
+          echo "result=error" >> "$GITHUB_OUTPUT"
           exit 2
         }
         [ -n "$BASE_WORKFLOW" ] || fail "cached-base mode needs base-workflow: the workflow that uploads '$BASE_ARTIFACT' on $BASE_BRANCH."
-        # Trust only runs this repository started itself. Matching on the branch
-        # name alone would accept a fork's pull request from a branch named
-        # like the default branch, letting it plant a poisoned base artifact.
-        run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$BASE_WORKFLOW/runs?branch=$BASE_BRANCH&status=success&per_page=50" \
-          --jq "[.workflow_runs[] | select((.event == \"push\" or .event == \"schedule\" or .event == \"workflow_dispatch\") and .head_repository.full_name == \"$GITHUB_REPOSITORY\")][0].id // empty") \
-          || fail "could not list runs of $BASE_WORKFLOW."
+        # Trust only runs this repository started itself: push, schedule and
+        # manual runs. Forks cannot trigger these events here, so a fork's pull
+        # request from a branch named like the default branch can never supply
+        # the base. One query per event avoids paging through filtered-out runs.
+        run_id=""; newest=""
+        for event in push schedule workflow_dispatch; do
+          line=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$BASE_WORKFLOW/runs?branch=$BASE_BRANCH&event=$event&status=success&per_page=1" \
+            --jq ".workflow_runs[] | select(.head_repository.full_name == \"$GITHUB_REPOSITORY\") | \"\\(.created_at) \\(.id)\"") \
+            || fail "could not list runs of $BASE_WORKFLOW."
+          if [ -n "$line" ] && [[ "$line" > "$newest" ]]; then newest=$line; run_id=${line#* }; fi
+        done
         [ -n "$run_id" ] || fail "no successful push, schedule or manual run of $BASE_WORKFLOW on $BASE_BRANCH. Run it once on $BASE_BRANCH so it uploads '$BASE_ARTIFACT'."
         dir="$RUNNER_TEMP/unnoise-base"
         gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$BASE_ARTIFACT" --dir "$dir" \
           || fail "run $run_id of $BASE_WORKFLOW has no artifact named '$BASE_ARTIFACT'."
         [ -f "$dir/$BASE_FILE" ] || fail "artifact '$BASE_ARTIFACT' has no file '$BASE_FILE'."
-        created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
-          --jq ".artifacts[] | select(.name == \"$BASE_ARTIFACT\") | .created_at" | head -n 1)
+        created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts?name=$BASE_ARTIFACT" \
+          --jq '.artifacts[0].created_at // empty')
         {
           echo "path=$dir/$BASE_FILE"
           echo "created=$created"
@@ -144,11 +150,16 @@ runs:
         # Update the comment this action posted before, so pushes do not stack
         # comments. Match the author too: anyone can write the marker.
         id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
-          --jq ".[] | select(.user.login == \"$AUTHOR\" and (.body | startswith(\"<!-- unnoise -->\"))) | .id" | head -n 1)
+          --jq ".[] | select(.user.login == \"$AUTHOR\" and (.body | startswith(\"<!-- unnoise -->\"))) | .id" | head -n 1) || id=""
+        # A fork's pull request gets a read-only token: a failed comment must
+        # not turn a passing gate red, so it is only a warning.
         if [ -n "$id" ]; then
-          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F "body=@$body" > /dev/null
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F "body=@$body" > /dev/null || posted=no
         else
-          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$body" > /dev/null
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$body" > /dev/null || posted=no
+        fi
+        if [ "${posted:-yes}" = no ]; then
+          echo "::warning title=unnoise::could not comment on the pull request (fork pull requests get a read-only token); the report is in the job summary."
         fi
 
     - name: Exit with the gate result
