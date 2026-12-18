@@ -1,0 +1,80 @@
+{
+  "schema": "unnoise/compare-v1",
+  "base_run_id": "scenario1-base",
+  "head_run_id": "scenario1-head",
+  "policy": {
+    "confidence": 0.95,
+    "min_effect": 0.03,
+    "pass_threshold": 0.5,
+    "errors": "as_zero",
+    "seed": 0,
+    "gate": {
+      "scorers": [],
+      "slices": [],
+      "on_regression": "fail",
+      "on_small_regression": "warn",
+      "on_inconclusive": "warn",
+      "on_missing_cases": "fail"
+    },
+    "report_slices": []
+  },
+  "seed": 0,
+  "family_size": 1,
+  "family_member_ids": [
+    "demo/correctness/overall"
+  ],
+  "rows": [
+    {
+      "id": "demo/correctness/overall",
+      "suite": "demo",
+      "scorer": "correctness",
+      "slice": null,
+      "family": true,
+      "confidence": 0.95,
+      "n": 60,
+      "method": "bootstrap",
+      "delta": -0.0303333,
+      "interval": {
+        "lo": -0.0713333,
+        "hi": 0.00950417
+      },
+      "cohen_dz": -0.187002,
+      "verdict": "inconclusive",
+      "below_min_effect": false,
+      "cases_needed": 223,
+      "too_few_for_interval": false
+    }
+  ],
+  "unpaired": {
+    "base_only": [],
+    "head_only": []
+  },
+  "errors": {
+    "base": [
+      {
+        "scorer": "correctness",
+        "count": 0
+      }
+    ],
+    "head": [
+      {
+        "scorer": "correctness",
+        "count": 0
+      }
+    ]
+  },
+  "means": {
+    "base": {},
+    "head": {}
+  },
+  "exit": {
+    "code": 0,
+    "reasons": [
+      {
+        "kind": "inconclusive",
+        "action": "warn",
+        "row_id": "demo/correctness/overall"
+      }
+    ]
+  }
+}

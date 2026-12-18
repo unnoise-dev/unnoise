@@ -16,3 +16,15 @@ Each task lists its check. Tick it only after the check passes. See `docs/PLAN.m
 - [x] T9. `stats.Compare` (method switch at `SmallN`, d_z, method name in result). Check: n=SmallN-1 uses sign-flip and n=SmallN uses bootstrap; result fields filled.
 - [x] T10. Null calibration simulation behind `-tags calibration`. Check: passes on the full grid; table printed; `SmallN` confirmed or raised (update PRD open question 8).
 - [x] T11. Review gate: `go vet`, `gofmt -l` empty, `staticcheck` if available, code review, techdebt sweep. Check: all clean; M0 done-when met.
+
+## M1: `compare`
+
+- [x] T12. `internal/policy`: `Policy` struct, PRD §6.4 defaults, `Validate`. Check: defaults test; invalid confidence/min_effect/errors rejected.
+- [x] T13. `internal/ingest`: read one side from files, merge, run selection (`--base-run`), clear errors for zero or multiple run ids. Check: tests for single run, multi-run without selection (error lists run ids), selection, decode error carries file and line.
+- [x] T14. `internal/pair`: grouping by (suite, scorer), judgment-then-trial averaging, `as_zero`/`exclude`, unpaired lists both ways, error counts, slices from tags (`key:value`, bare tag, union). Check: one table test per rule; output deterministically sorted.
+- [x] T15. `internal/compare`: per-scorer overall and per-slice rows, Bonferroni family confidence, verdicts, `below_min_effect`, resolution hint formula, McNemar for binary single-trial, cost/latency/token means, exit decision. Check: tests for family-size math, hint (`n=60, hw=0.04, m=0.03` gives about 218), exit decision per rule, exploratory rows unadjusted.
+- [x] T16. `internal/report`: text and JSON renderers, 6-significant-digit rounding, `--explain` paragraphs per verdict, `compare.schema.json` + parity test. Check: golden text and JSON for a fixed small report; schema parity test.
+- [x] T17. `cmd/unnoise`: `compare` and `ingest`, stdlib flags, exit codes 0/1/2, errors to stderr. Check: tests run the CLI's `run(args, stdout, stderr) int` for each exit code; the binary builds; `go run ./cmd/unnoise compare` works end to end on demo data.
+- [x] T18. `examples/demo/gen.go` + `testdata/demo/` + golden tests. Check: scenario 1 gives `inconclusive`, delta ≈ −0.03, interval ≈ [−0.07, +0.01], about 220 cases needed, exit 0; scenario 2 gives `regressed` on `category=refunds` in the gating family with overall average ≥ 0.80, exit 1. Regeneration is byte-identical.
+- [x] T19. Determinism and speed: running the same compare twice gives byte-identical output; 5,000 records compare in < 2 s (test, skipped under `-short`). Check: both tests pass.
+- [x] T20. PRD updates (Bonferroni, planning formula, tags, compare exit codes) + review gate: vet, staticcheck, Codex adversarial review, techdebt. Check: all clean; findings fixed or recorded.

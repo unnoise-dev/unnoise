@@ -1,0 +1,213 @@
+{
+  "schema": "unnoise/compare-v1",
+  "base_run_id": "base",
+  "head_run_id": "head",
+  "policy": {
+    "confidence": 0.95,
+    "min_effect": 0.03,
+    "pass_threshold": 0.5,
+    "errors": "as_zero",
+    "seed": 42,
+    "gate": {
+      "scorers": [],
+      "slices": [],
+      "on_regression": "fail",
+      "on_small_regression": "warn",
+      "on_inconclusive": "warn",
+      "on_missing_cases": "fail"
+    },
+    "report_slices": []
+  },
+  "seed": 42,
+  "family_size": 1,
+  "family_member_ids": [
+    "s/q/overall"
+  ],
+  "rows": [
+    {
+      "id": "s/q/overall",
+      "suite": "s",
+      "scorer": "q",
+      "slice": null,
+      "family": true,
+      "confidence": 0.95,
+      "n": 60,
+      "method": "bootstrap",
+      "delta": -0.123457,
+      "interval": {
+        "lo": -0.234568,
+        "hi": 0.0123457
+      },
+      "cohen_dz": -0.123457,
+      "verdict": "regressed",
+      "below_min_effect": false,
+      "too_few_for_interval": false
+    },
+    {
+      "id": "s/q/improved",
+      "suite": "s",
+      "scorer": "q",
+      "slice": {
+        "dimension": "tag",
+        "value": "improved"
+      },
+      "family": false,
+      "confidence": 0.95,
+      "n": 60,
+      "method": "bootstrap",
+      "delta": -0.123457,
+      "interval": {
+        "lo": -0.234568,
+        "hi": 0.0123457
+      },
+      "cohen_dz": -0.123457,
+      "verdict": "improved",
+      "below_min_effect": false,
+      "too_few_for_interval": false
+    },
+    {
+      "id": "s/q/no_meaningful_change",
+      "suite": "s",
+      "scorer": "q",
+      "slice": {
+        "dimension": "tag",
+        "value": "no_meaningful_change"
+      },
+      "family": false,
+      "confidence": 0.95,
+      "n": 60,
+      "method": "bootstrap",
+      "delta": -0.123457,
+      "interval": {
+        "lo": -0.234568,
+        "hi": 0.0123457
+      },
+      "cohen_dz": -0.123457,
+      "verdict": "no_meaningful_change",
+      "below_min_effect": false,
+      "too_few_for_interval": false
+    },
+    {
+      "id": "s/q/inconclusive",
+      "suite": "s",
+      "scorer": "q",
+      "slice": {
+        "dimension": "tag",
+        "value": "inconclusive"
+      },
+      "family": false,
+      "confidence": 0.95,
+      "n": 60,
+      "method": "bootstrap",
+      "delta": -0.123457,
+      "interval": {
+        "lo": -0.234568,
+        "hi": 0.0123457
+      },
+      "cohen_dz": -0.123457,
+      "verdict": "inconclusive",
+      "below_min_effect": false,
+      "cases_needed": 218,
+      "too_few_for_interval": false
+    },
+    {
+      "id": "s/q/regressed",
+      "suite": "s",
+      "scorer": "q",
+      "slice": {
+        "dimension": "tag",
+        "value": "regressed"
+      },
+      "family": false,
+      "confidence": 0.95,
+      "n": 60,
+      "method": "bootstrap",
+      "delta": -0.123457,
+      "interval": {
+        "lo": -0.234568,
+        "hi": 0.0123457
+      },
+      "cohen_dz": -0.123457,
+      "verdict": "regressed",
+      "below_min_effect": true,
+      "too_few_for_interval": false,
+      "mcnemar_p": 0.0123457
+    },
+    {
+      "id": "s/q/inconclusive",
+      "suite": "s",
+      "scorer": "q",
+      "slice": {
+        "dimension": "tag",
+        "value": "inconclusive"
+      },
+      "family": false,
+      "confidence": 0.95,
+      "n": 4,
+      "method": "sign_flip",
+      "delta": -0.123457,
+      "interval": {
+        "lo": null,
+        "hi": null
+      },
+      "cohen_dz": null,
+      "verdict": "inconclusive",
+      "below_min_effect": false,
+      "too_few_for_interval": true
+    }
+  ],
+  "unpaired": {
+    "base_only": [
+      {
+        "suite": "s",
+        "scorer": "q",
+        "case_id": "missing"
+      }
+    ],
+    "head_only": [
+      {
+        "suite": "s",
+        "scorer": "q",
+        "case_id": "new"
+      }
+    ]
+  },
+  "errors": {
+    "base": [
+      {
+        "scorer": "q",
+        "count": 1
+      }
+    ],
+    "head": [
+      {
+        "scorer": "q",
+        "count": 2
+      }
+    ]
+  },
+  "means": {
+    "base": {
+      "cost_usd": 0.0123457,
+      "tokens": 0
+    },
+    "head": {
+      "latency_ms": 123.457
+    }
+  },
+  "exit": {
+    "code": 1,
+    "reasons": [
+      {
+        "kind": "regression",
+        "action": "fail",
+        "row_id": "s/q/overall"
+      },
+      {
+        "kind": "errors_increased",
+        "action": "warn",
+        "scorer": "q"
+      }
+    ]
+  }
+}

@@ -89,3 +89,82 @@ Changes the calibration forced, all recorded in the PRD:
 - BCa intervals, to fix the bootstrap's slight excess at n=60-200.
 - Holm-adjusted *intervals* for the gating family (M1/M2: Holm currently adjusts p-values only, and verdicts come from intervals).
 - A CI workflow running calibration nightly and the cross-platform determinism check (M5).
+
+## M1: `compare`
+
+**Done when:** both demo scenarios (PRD §10) reproduce from `examples/demo/gen.go`, with golden-tested output (PRD §11).
+
+### Decisions
+
+- **Multiple comparisons: Bonferroni-adjusted intervals, not Holm.**
+  - Verdicts come from intervals (PRD §6.3), but Holm adjusts p-values and has no matching intervals. A Holm verdict can say `regressed` while the displayed interval includes 0.
+  - Family members therefore get intervals at confidence `1 - (1-c)/k`, where k is the family size; the verdict rule is unchanged. Holm's step-down advantage is small for families of 2 to 10.
+  - `stats.Holm` stays for M4/M5 p-value reporting. PRD §6.3 is updated.
+- **Resolution hint for `inconclusive`:** `cases_needed = ceil(n · (SE / (m/2.8))²)`, with `SE = half-width / z`.
+  - SE ≤ m/2.8 gives 80% power to detect a change of m, and also 80% power to reach `no_meaningful_change` when the true change is 0.
+  - This uses the observed *variance*, not the observed effect, so it is sample-size planning, not post-hoc power.
+  - PRD §10 scenario 1 ("about 220 total") matches this. PRD §6.3 "Planning" said half-width ≤ m/2 and is corrected.
+- **Policy without YAML.** M1 defines `policy.Policy` with PRD §6.4 defaults and fills it from flags:
+  - `--min-effect` (0.03, provisional until OQ6)
+  - `--confidence` (0.95)
+  - `--seed` (0)
+  - `--errors` (`as_zero`)
+  - `--scorers` (gating scorers; default all)
+  - `--slices` (gating slice dimensions; default none, so only overall)
+  
+  M2 loads `.unnoise.yaml` into the same struct. No YAML dependency in M1.
+- **Exit codes for `compare`:** the default policy decides.
+  - 1 if any gating-family member is `regressed` without `below_min_effect`, or if cases are missing from head.
+  - 2 on any input error.
+  - 0 otherwise, including `inconclusive`, which is a warning.
+  
+  This keeps unsuite's "1 = look at this". M2's `gate` makes each rule configurable.
+- **Tags:** `key:value` gives slice dimension `key`, value `value`. A bare tag `x` gives dimension `tag`, value `x`. A case's slices are the union of its tags in base and head. Every dimension is reported; only `--slices` dimensions are in the gating family.
+- **Case score:** first the mean over judgments of each `output_id`, then the mean over trials. This matches the M0 flakiness note that judge noise is averaged out per output first.
+- **Errors:**
+  - `as_zero`: an errored record scores 0.
+  - `exclude`: errored records are dropped; a case with no scored records left becomes unpaired.
+  - Error counts per run and scorer are always reported.
+- **Binary scorers:** if every score is 0 or 1 and each case has exactly one trial, the row also carries an exact McNemar p-value (informational; the verdict still comes from the interval).
+- **CLI uses stdlib `flag`.** It stops at the first non-flag argument, which is exactly PRD §6.2's "flags go before arguments". No Cobra.
+- **Commands in M1:**
+  - `unnoise compare [flags] BASE HEAD`, where `BASE`/`HEAD` are each a file or a comma-separated list of files, plus `--base-run`/`--head-run`.
+  - `unnoise ingest FILE...` validates and writes normalized JSONL to stdout.
+  
+  Native `unnoise/v1` JSONL is the only format in M1; adapters are M3+.
+- **Output:**
+  - Text by default; `--json` gives JSON with a published schema (`internal/report/compare.schema.json`, parity-tested like `schema/`).
+  - All floats are rounded to 6 significant digits in both formats (PRD §6.3 determinism).
+  - Every row has a stable `id`, `scorer/overall` or `scorer/dim=value` (PRD §6.8).
+  - Compact and markdown output are M2.
+
+### Packages
+
+| Package | Role |
+|---|---|
+| `internal/ingest` | Read the files for one side (`schema.Decode`), merge, select the run, report run ids |
+| `internal/pair` | Records to `[]Group{Suite, Scorer, Cases []Case{ID, Slices, Base, Head []float64}}`, plus unpaired and error counts. Pure function |
+| `internal/policy` | `Policy` struct + defaults + validation |
+| `internal/compare` | Pairs + policy to a `Report`: per scorer, overall and per slice value, using `stats.Compare` (family-adjusted confidence) and `stats.Classify`; resolution hint; cost/latency means; McNemar for binary scorers; exit decision |
+| `internal/report` | Text and JSON renderers, `--explain` text, output JSON Schema |
+| `cmd/unnoise` | Flags, commands, exit codes, stderr errors |
+| `examples/demo` | `gen.go` writes the two scenarios' base/head JSONL (fixed seed) to `testdata/demo/` |
+
+### M1 results (2026-12-17)
+
+**Done.** All tasks T12-T20 are ticked. All 9 packages pass `go test`; `gofmt`, `go vet` and `staticcheck` are clean. 5,000 records compare in about 0.6 s.
+
+**Demo (real CLI output, golden-tested, with story assertions run before any golden can be rewritten):**
+- **Scenario 1:** 60 cases, average 0.82 → 0.79. The fixed gate fails. unnoise reports `inconclusive`, delta −0.030, interval [−0.071, +0.010], about 223 cases needed. Exit 0 with a warning.
+- **Scenario 2:** 200 cases, average 0.84 → 0.82. The fixed gate passes. unnoise reports overall `inconclusive` and `category=refunds` `regressed` at −0.320, interval [−0.363, −0.278], at Bonferroni confidence 0.99 across 5 family members. Exit 1.
+
+Changes made during review:
+1. **Honest demo generator.** The demo generator was rewritten: each case has its own difficulty, base and head get independent noise, and head adds a fixed shift. Only the seeds were searched. The first version used identical head scores and mirrored noise.
+2. **Readable text output.** Text shows 3 decimals for scores and 2 for d_z; JSON keeps 6 significant digits.
+3. **Honest hint past the planned size.** An `inconclusive` row already past the planned size now says the change is likely between 0 and min_effect, instead of "need N cases" with N smaller than what you have.
+4. **`cases_needed` per row confidence.** It uses the row's own z (the Bonferroni-adjusted one for family rows).
+5. **Missing vs errored** (Codex review). Missing-case detection uses raw record presence, so cases are no longer lost under `errors: exclude`.
+6. **Unknown gate names exit 2** (Codex review). Unknown `--scorers` / `--slices` names now exit 2 instead of silently gating nothing.
+7. **JSON empty lists.** Empty policy lists render as `[]`, never `null`.
+
+**Deferred:** a resource mean that overflows float64 (about 1.8e308 cost per case) becomes null. Not a realistic input.

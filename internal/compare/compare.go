@@ -1,0 +1,315 @@
+// Package compare turns paired cases into a deterministic, renderer-independent report.
+package compare
+
+import (
+	"cmp"
+	"fmt"
+	"hash/fnv"
+	"maps"
+	"math"
+	"net/url"
+	"slices"
+	"strings"
+
+	"unnoise.dev/internal/ingest"
+	"unnoise.dev/internal/pair"
+	"unnoise.dev/internal/policy"
+	"unnoise.dev/stats"
+)
+
+// Interval uses null for an unbounded endpoint, preserving valid JSON.
+type Interval struct {
+	Lo *float64 `json:"lo"`
+	Hi *float64 `json:"hi"`
+}
+
+// Row keeps the confidence actually used beside the resulting verdict.
+// Slice is null for overall rows, distinguishing tags with empty components.
+// CohenDz is null for an infinite effect size (constant nonzero deltas).
+type Row struct {
+	ID             string      `json:"id"`
+	Suite          string      `json:"suite"`
+	Scorer         string      `json:"scorer"`
+	Slice          *pair.Slice `json:"slice"`
+	Family         bool        `json:"family"`
+	Confidence     float64     `json:"confidence"`
+	N              int         `json:"n"`
+	Method         string      `json:"method"`
+	Delta          float64     `json:"delta"`
+	Interval       Interval    `json:"interval"`
+	CohenDz        *float64    `json:"cohen_dz"`
+	Verdict        string      `json:"verdict"`
+	BelowMinEffect bool        `json:"below_min_effect"`
+	// CasesNeeded is an integral float so large finite planning counts fit.
+	CasesNeeded       *float64 `json:"cases_needed,omitempty"`
+	TooFewForInterval bool     `json:"too_few_for_interval"`
+	McNemarP          *float64 `json:"mcnemar_p,omitempty"`
+}
+
+// Unpaired retains both directions; only base-only cases trigger missing-case policy.
+type Unpaired struct {
+	BaseOnly []pair.CaseRef `json:"base_only"`
+	HeadOnly []pair.CaseRef `json:"head_only"`
+}
+
+// Reason gives renderers a stable finding and the action that determines exit status.
+type Reason struct {
+	Kind   string `json:"kind"`
+	Action string `json:"action"`
+	RowID  string `json:"row_id,omitempty"`
+	Scorer string `json:"scorer,omitempty"`
+}
+
+// Decision separates policy failures from warnings without losing either finding.
+type Decision struct {
+	Code    int      `json:"code"`
+	Reasons []Reason `json:"reasons"`
+}
+
+// Report preserves field order for the text and JSON renderers added in T16.
+type Report struct {
+	BaseRunID       string           `json:"base_run_id"`
+	HeadRunID       string           `json:"head_run_id"`
+	Policy          policy.Policy    `json:"policy"`
+	Seed            uint64           `json:"seed"`
+	FamilySize      int              `json:"family_size"`
+	FamilyMemberIDs []string         `json:"family_member_ids"`
+	Rows            []Row            `json:"rows"`
+	Unpaired        Unpaired         `json:"unpaired"`
+	Errors          pair.ErrorCounts `json:"errors"`
+	Means           Means            `json:"means"`
+	Exit            Decision         `json:"exit"`
+}
+
+type rowCases struct {
+	row   Row
+	cases []stats.PairedCase
+}
+
+// Analyze expects Build's sorted pairing result. Every observed slice is
+// reported; ReportSlices is retained for M2 policy compatibility, not filtering.
+func Analyze(pairs pair.Result, p policy.Policy) (Report, error) {
+	if err := p.Validate(); err != nil {
+		return Report{}, err
+	}
+	if err := checkGateNames(pairs, p.Gate); err != nil {
+		return Report{}, err
+	}
+	r := Report{
+		BaseRunID: pairs.Base.ID, HeadRunID: pairs.Head.ID, Policy: p, Seed: p.Seed,
+		FamilyMemberIDs: []string{}, Rows: []Row{},
+		Unpaired: Unpaired{pairs.BaseOnly, pairs.HeadOnly}, Errors: pairs.Errors,
+		Means: Means{Base: resourceMeans(pairs.Base.Records), Head: resourceMeans(pairs.Head.Records)},
+	}
+	var rows []rowCases
+	for _, g := range pairs.Groups {
+		bySlice := make(map[pair.Slice][]stats.PairedCase)
+		var overall []stats.PairedCase
+		for _, c := range g.Cases {
+			pc := stats.PairedCase{Base: c.Base, Head: c.Head}
+			overall = append(overall, pc)
+			for _, s := range c.Slices {
+				bySlice[s] = append(bySlice[s], pc)
+			}
+		}
+		if len(overall) == 0 {
+			continue
+		}
+		add := func(s *pair.Slice, cs []stats.PairedCase) {
+			family := (len(p.Gate.Scorers) == 0 || slices.Contains(p.Gate.Scorers, g.Scorer)) &&
+				(s == nil || slices.Contains(p.Gate.Slices, s.Dimension))
+			rows = append(rows, rowCases{Row{ID: rowID(g.Suite, g.Scorer, s), Suite: g.Suite, Scorer: g.Scorer, Slice: s, Family: family}, cs})
+		}
+		add(nil, overall)
+		for s, cs := range bySlice {
+			add(&s, cs)
+		}
+	}
+	slices.SortFunc(rows, func(a, b rowCases) int {
+		if c := cmp.Compare(a.row.Suite, b.row.Suite); c != 0 {
+			return c
+		}
+		if c := cmp.Compare(a.row.Scorer, b.row.Scorer); c != 0 {
+			return c
+		}
+		if a.row.Slice == nil {
+			if b.row.Slice == nil {
+				return 0
+			}
+			return -1
+		}
+		if b.row.Slice == nil {
+			return 1
+		}
+		if c := cmp.Compare(a.row.Slice.Dimension, b.row.Slice.Dimension); c != 0 {
+			return c
+		}
+		return cmp.Compare(a.row.Slice.Value, b.row.Slice.Value)
+	})
+	for _, rc := range rows {
+		if rc.row.Family {
+			r.FamilyMemberIDs = append(r.FamilyMemberIDs, rc.row.ID)
+		}
+	}
+	r.FamilySize = len(r.FamilyMemberIDs)
+	for _, rc := range rows {
+		row := rc.row
+		row.Confidence = p.Confidence
+		if row.Family && r.FamilySize > 1 {
+			row.Confidence = 1 - (1-p.Confidence)/float64(r.FamilySize)
+			// Rounding can otherwise turn a valid confidence into exactly one.
+			row.Confidence = math.Min(row.Confidence, math.Nextafter(1, 0))
+		}
+		result := stats.Compare(rc.cases, stats.Config{Seed: rowSeed(p.Seed, row.ID), Confidence: row.Confidence})
+		verdict := stats.Classify(result.Interval, p.MinEffect)
+		row.N, row.Method, row.Delta = result.N, result.Method, result.Delta
+		row.Interval = Interval{finite(result.Interval.Lo), finite(result.Interval.Hi)}
+		row.CohenDz = finite(result.CohenDz)
+		row.Verdict, row.BelowMinEffect = verdict.Kind, verdict.BelowMinEffect
+		row.TooFewForInterval = row.Interval.Lo == nil || row.Interval.Hi == nil
+		if row.Verdict == stats.Inconclusive && !row.TooFewForInterval {
+			row.CasesNeeded = casesNeeded(row.N, result.Interval, row.Confidence, p.MinEffect)
+		}
+		row.McNemarP = mcnemar(rc.cases)
+		r.Rows = append(r.Rows, row)
+	}
+	r.Exit = decide(r)
+	return r, nil
+}
+
+func rowID(suite, scorer string, s *pair.Slice) string {
+	// Escaping components prevents tags containing '/', '=' or '%' from
+	// colliding. Suite is included because case/scorer names are suite-local.
+	id := url.QueryEscape(suite) + "/" + url.QueryEscape(scorer) + "/"
+	if s == nil {
+		return id + "overall"
+	}
+	return id + url.QueryEscape(s.Dimension) + "=" + url.QueryEscape(s.Value)
+}
+
+func rowSeed(seed uint64, id string) uint64 {
+	h := fnv.New64a()
+	_, _ = h.Write([]byte(id))
+	return h.Sum64() ^ seed
+}
+
+func finite(x float64) *float64 {
+	if math.IsInf(x, 0) || math.IsNaN(x) {
+		return nil
+	}
+	return &x
+}
+
+// zPower80 is the standard normal 0.80 quantile.
+const zPower80 = 0.8416212335729143
+
+func casesNeeded(n int, iv stats.Interval, confidence, minEffect float64) *float64 {
+	z := math.Sqrt2 * math.Erfinv(confidence)
+	se := ((iv.Hi - iv.Lo) / 2) / z
+	// Target SE = m/(z + z_0.80): 80% power to detect a change of m, or to show
+	// equivalence when there is none. At 95% this is the PRD's m/2.8; family
+	// rows use their Bonferroni-adjusted z, so they need proportionally more.
+	ratio := se / (minEffect / (z + zPower80))
+	// An integral float avoids overflowing int for very small min_effect.
+	return finite(math.Ceil(float64(n) * float64(ratio*ratio)))
+}
+
+func mcnemar(cs []stats.PairedCase) *float64 {
+	b, c := 0, 0
+	for _, pc := range cs {
+		if len(pc.Base) != 1 || len(pc.Head) != 1 {
+			return nil
+		}
+		x, y := pc.Base[0], pc.Head[0]
+		if (x != 0 && x != 1) || (y != 0 && y != 1) {
+			return nil
+		}
+		if x == 1 && y == 0 {
+			b++
+		} else if x == 0 && y == 1 {
+			c++
+		}
+	}
+	return finite(stats.McNemarExact(b, c))
+}
+
+func decide(r Report) Decision {
+	d := Decision{Reasons: []Reason{}}
+	add := func(reason Reason) {
+		if reason.Action == "ignore" {
+			return
+		}
+		d.Reasons = append(d.Reasons, reason)
+		if reason.Action == "fail" {
+			d.Code = 1
+		}
+	}
+	for _, row := range r.Rows {
+		if !row.Family {
+			continue
+		}
+		switch row.Verdict {
+		case stats.Regressed:
+			kind, action := "regression", r.Policy.Gate.OnRegression
+			if row.BelowMinEffect {
+				kind, action = "small_regression", r.Policy.Gate.OnSmallRegression
+			}
+			add(Reason{Kind: kind, Action: action, RowID: row.ID})
+		case stats.Inconclusive:
+			add(Reason{Kind: "inconclusive", Action: r.Policy.Gate.OnInconclusive, RowID: row.ID})
+		}
+	}
+	if len(r.Unpaired.BaseOnly) > 0 {
+		add(Reason{Kind: "missing_cases", Action: r.Policy.Gate.OnMissingCases})
+	}
+	if r.Policy.Errors == "exclude" {
+		base := make(map[string]int)
+		for _, e := range r.Errors.Base {
+			base[e.Scorer] = e.Count
+		}
+		for _, e := range r.Errors.Head {
+			if e.Count > base[e.Scorer] {
+				add(Reason{Kind: "errors_increased", Action: "warn", Scorer: e.Scorer})
+			}
+		}
+	}
+	if limit := r.Policy.Gate.MaxCostIncrease; limit != nil && r.Means.Base.CostUSD != nil && r.Means.Head.CostUSD != nil {
+		base, head := *r.Means.Base.CostUSD, *r.Means.Head.CostUSD
+		if head > base+float64(base*(*limit)) {
+			add(Reason{Kind: "cost_increase", Action: "fail"})
+		}
+	}
+	return d
+}
+
+// checkGateNames rejects gated scorers or slice dimensions that no record
+// uses. Otherwise a typo such as --scorers correctnes would silently gate
+// nothing and exit 0.
+func checkGateNames(pairs pair.Result, g policy.Gate) error {
+	scorers, dims := map[string]bool{}, map[string]bool{}
+	for _, run := range []ingest.Run{pairs.Base, pairs.Head} {
+		for _, rec := range run.Records {
+			scorers[rec.Scorer] = true
+			for _, tag := range rec.Tags {
+				dim, _, ok := strings.Cut(tag, ":")
+				if !ok {
+					dim = "tag"
+				}
+				dims[dim] = true
+			}
+		}
+	}
+	for _, check := range []struct {
+		flag  string
+		want  []string
+		known map[string]bool
+	}{{"scorers", g.Scorers, scorers}, {"slices", g.Slices, dims}} {
+		for _, name := range check.want {
+			if !check.known[name] {
+				known := slices.Sorted(maps.Keys(check.known))
+				return fmt.Errorf("%s: %q does not appear in the input; available: %s", check.flag, name, strings.Join(known, ", "))
+			}
+		}
+	}
+	return nil
+}

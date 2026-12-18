@@ -115,7 +115,7 @@ Newline-delimited JSON, one record per line.
 | `scorer` | string | yes | |
 | `score` | float | yes, unless `error` is set | Normalized to [0, 1], higher is better. Scorers where lower is better (toxicity, latency) are inverted by the emitter |
 | `pass` | bool | no | Derived from the policy's `pass_threshold` if omitted. If only `pass` is given, `score` may be omitted and is taken as 1 or 0 |
-| `tags` | []string | no | Slices such as category, tool, difficulty |
+| `tags` | []string | no | Slices. `key:value` (such as `category:refunds`) puts the case in slice dimension `key` with value `value`; a bare tag `x` means dimension `tag`, value `x` |
 | `cost_usd`, `latency_ms`, `tokens` | number | no | Aggregated alongside quality |
 | `model`, `config_hash`, `commit` | string | no | Run metadata |
 | `error` | string | no | Errored cases are reported, never silently dropped. Their statistical treatment is set by the policy's `errors` field |
@@ -150,7 +150,7 @@ Flags go before arguments. Nothing is written to disk unless asked. Both mirror 
 Methodological anchors: Miller, "Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations" (2024), and Arawjo, "How to Run Statistics over LLM Judges and Trust the Results" (evalstats, arXiv 2609.35815), whose simulation-backed method selection for small samples informs the `stats.SmallN` cutoff and interval choices. Paired differences, case-level clustering and up-front power analysis follow its recommendations. The analytical clustered-SE interval it describes is also computed in tests as a cross-check on the bootstrap.
 
 - **Pairing.** Records pair on `(suite, case_id, scorer)`. Unpaired cases (present in only one run) are listed, never silently ignored. Cases missing from head are gateable through the policy's `on_missing_cases`.
-- **Errors.** Errored records are counted and reported per run. With `errors: as_zero` (default) they score 0, so a head run that crashes on hard cases cannot look better. With `errors: exclude` they are dropped from the statistics, and an increase in error count is reported as its own finding.
+- **Errors.** Errored records are counted and reported per run. With `errors: as_zero` (default) they score 0, so a head run that crashes on hard cases cannot look better. With `errors: exclude` they are dropped from the statistics, and an increase in error count is reported as its own finding. Errored is not missing: a case is missing from head only when head has no record for it at all.
 - **Continuous scores.** Paired bootstrap on per-case mean deltas. Resample *cases* only: each case contributes its mean over trials, so repeated trials can't inflate confidence. Trials are not resampled again within a case. That would count within-case variance twice: in M0 calibration, a two-stage bootstrap with 3 trials per case had a 1% false-positive rate at a nominal 5%, so intervals were far too wide. Default 10,000 resamples with a fixed, reported seed. Percentile intervals by default, BCa as an option.
 - **Small samples.** Below 60 paired cases (constant `stats.SmallN`, set from the M0 calibration: the percentile bootstrap's null false-positive rate is about 7% at n=30 and 5.6% at n=60), the interval comes from inverting an exact paired sign-flip permutation test instead of the bootstrap, and the output says so.
 - **Binary outcomes.** With one trial per case, exact McNemar test plus a bootstrap interval on the paired pass-rate difference. With more than one trial, per-case pass rates are treated as continuous scores and go through the bootstrap.
@@ -161,13 +161,13 @@ Methodological anchors: Miller, "Adding Error Bars to Evals: A Statistical Appro
   - `inconclusive` otherwise (the interval straddles `±m` and includes zero).
   
   A regression smaller than `m` is still reported as `regressed`, with a `below_min_effect` flag. The flag is set only when the whole interval lies inside `(-m, 0)`: if the interval reaches past `-m`, the regression may be large and is treated as a full regression. When the data are too few for any interval (for example 4 cases, where no sign-flip outcome is rare enough), the bounds are infinite and the verdict is `inconclusive`. `gate.on_small_regression` decides whether it gates (default `warn`). There is no post-hoc power calculation: power computed from the observed variance is a restatement of the p-value and adds no information.
-- **Multiple comparisons.** Holm correction across the *gating family*: `gate.scorers` × (overall + `gate.slices`). All other scorer and slice results are reported unadjusted and labeled exploratory. The output lists the family. Keeping the family small is deliberate: correcting across every tag would wipe out the power to catch slice regressions, which is the point of Problem 2.
+- **Multiple comparisons.** Bonferroni-adjusted intervals across the *gating family*: `gate.scorers` × (overall + each value of `gate.slices`). With k members, each member's interval uses confidence `1 - (1 - confidence)/k`, and the verdict rule is applied to that interval. Holm was the first choice, but it adjusts p-values while verdicts come from intervals, so a Holm verdict could contradict the displayed interval. For families of 2 to 10 the power difference is small. All other scorer and slice results are reported at the unadjusted confidence and labeled exploratory. The output lists the family. Keeping the family small is deliberate: correcting across every tag would wipe out the power to catch slice regressions, which is the point of Problem 2.
 - **Effect size.** Report the mean delta, the interval and Cohen's d_z (mean paired delta divided by the SD of paired deltas). Never a bare p-value.
-- **Planning.** `unnoise plan` uses a pilot run's variance to compute how many cases (or trials per case) are needed for the interval half-width to fall below `min_effect / 2`, so that `no_meaningful_change` is reachable. Power belongs here, before the run, not in the verdict.
+- **Planning.** `unnoise plan`, and the hint attached to every `inconclusive` verdict, use the observed variance to compute how many cases are needed for the standard error to fall to `min_effect / 2.8`: `cases_needed = ceil(n · (SE / (min_effect/2.8))²)`. At that size there is 80% power to detect a true change of `min_effect`, and 80% power to reach `no_meaningful_change` when the true change is 0. Gating-family rows use their Bonferroni-adjusted z in place of 1.96 (2.8 = 1.96 + 0.84 at 95%). This uses the observed variance, not the observed effect. Power belongs here, before the run, not in the verdict.
 - **Agentic metrics.** `pass@k` uses the unbiased estimator from Chen et al. (2021) when n trials ≥ k. `pass^k` (all k trials pass) uses the analogous unbiased estimator `C(c, k) / C(n, k)`.
 - **Flakiness.** Per-case between-trial variance and pass-rate instability across *trials* (generations), with judge noise averaged out per output first. Cases are ranked, with a configurable cutoff.
 - **Judge reliability.** Krippendorff's alpha (interval metric) across repeated judgments of the same `output_id`, plus self-consistency of ordinal scores. Report which scorers are too noisy to gate on. Requires runs with more than one judgment per output; otherwise `judge-check` exits 2 with an explanation.
-- **Determinism.** On a given platform, the same inputs, policy and seed always produce byte-identical output. Across platforms, output is identical after the documented rounding (6 significant digits in text and JSON). Bootstrap workers use per-worker seeded streams and reduce in a fixed order, and no output depends on map iteration order. Floating-point paths that matter for reproducibility avoid compiler-fused multiply-add (FMA) differences between amd64 and arm64 by using explicit conversions.
+- **Determinism.** On a given platform, the same inputs, policy and seed always produce byte-identical output. Across platforms, output is identical after the documented rounding (6 significant digits in JSON; text, which is for people, shows 3 decimals for score-unit numbers and 2 for d_z). Bootstrap workers use per-worker seeded streams and reduce in a fixed order, and no output depends on map iteration order. Floating-point paths that matter for reproducibility avoid compiler-fused multiply-add (FMA) differences between amd64 and arm64 by using explicit conversions.
 
 ### 6.4 Policy file (`.unnoise.yaml`)
 
@@ -196,6 +196,8 @@ Same contract as unsuite.
 | 0 | Clean: nothing the policy marks as `fail` |
 | 1 | Look at this: a gated finding whose policy is `fail` (regression, small regression, inconclusive, missing cases, cost increase) |
 | 2 | The command itself failed (bad input, schema error, missing files) |
+
+A gated scorer or slice dimension that appears nowhere in the input is a usage error (exit 2, listing the available names), so a typo cannot silently gate nothing. `compare` applies the default policy: it exits 1 when a gating-family member is `regressed` (and not `below_min_effect`) or cases are missing from head. `gate` makes every rule configurable through the policy file.
 
 ### 6.6 Output formats
 
@@ -275,9 +277,9 @@ Correctness is the credibility of the project.
 
 Two scenarios, each run through a fixed-threshold gate (average ≥ 0.80) and through unnoise with the example policy (`min_effect: 0.03`):
 
-> **Scenario 1: noise.** A prompt tweak changes the average score from 0.82 to 0.79 on 60 cases. The fixed-threshold gate fails the build. unnoise reports "inconclusive, delta −0.03, 95% CI [−0.07, +0.01]: this suite cannot tell a 0.03 change from noise. Add about 160 cases (about 220 total) to resolve it," and the build passes with a warning. The fixed gate's red build was noise, and unnoise says honestly that a green build would have meant nothing either.
+> **Scenario 1: noise.** A prompt tweak changes the average score from 0.82 to 0.79 on 60 cases. The fixed-threshold gate fails the build. unnoise reports "inconclusive, delta −0.030, 95% CI [−0.071, +0.010]: this suite cannot tell a 0.03 change from noise; need about 223 cases total," and the build passes with a warning. The fixed gate's red build was noise, and unnoise says honestly that a green build would have meant nothing either.
 >
-> **Scenario 2: a hidden regression.** On a 200-case suite, a change drops the 12-case `refunds` category from 0.90 to 0.60. The overall average moves from 0.84 to 0.82, so the fixed-threshold gate passes. unnoise reports a significant regression in the `refunds` slice (Holm-adjusted) and fails the build.
+> **Scenario 2: a hidden regression.** On a 200-case suite, a change drops the 12-case `refunds` category from 0.90 to 0.60. The overall average moves from 0.84 to 0.82, so the fixed-threshold gate passes. unnoise calls the overall change inconclusive, reports a regression of −0.32 in the `refunds` slice (interval [−0.363, −0.278], Bonferroni-adjusted across the 5-member gating family), and fails the build.
 
 Same data, both gates, both outputs side by side. This is what gets shared.
 
