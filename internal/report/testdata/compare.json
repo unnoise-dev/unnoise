@@ -2,6 +2,16 @@
   "schema": "unnoise/compare-v1",
   "base_run_id": "base",
   "head_run_id": "head",
+  "base_metadata": {
+    "models": null,
+    "commits": null,
+    "config_hashes": null
+  },
+  "head_metadata": {
+    "models": null,
+    "commits": null,
+    "config_hashes": null
+  },
   "policy": {
     "confidence": 0.95,
     "min_effect": 0.03,
@@ -14,7 +24,8 @@
       "on_regression": "fail",
       "on_small_regression": "warn",
       "on_inconclusive": "warn",
-      "on_missing_cases": "fail"
+      "on_missing_cases": "fail",
+      "max_base_age": "7d"
     },
     "report_slices": []
   },

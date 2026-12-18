@@ -1,0 +1,2 @@
+unnoise: pass (1 row, family 1, 0 failures, 1 warning)
+warn: demo/correctness/overall inconclusive n=60 delta=-0.030 interval=[-0.071, +0.010]; add about 163 cases and analyze together (223 total)

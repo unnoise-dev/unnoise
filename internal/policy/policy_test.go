@@ -10,7 +10,7 @@ import (
 func TestDefaults(t *testing.T) {
 	p := Default()
 	want := Policy{Confidence: .95, MinEffect: .03, PassThreshold: .5, Errors: "as_zero", ReportSlices: []string{},
-		Gate: Gate{Scorers: []string{}, Slices: []string{}, OnRegression: "fail", OnSmallRegression: "warn", OnInconclusive: "warn", OnMissingCases: "fail"}}
+		Gate: Gate{Scorers: []string{}, Slices: []string{}, MaxBaseAge: "7d", OnRegression: "fail", OnSmallRegression: "warn", OnInconclusive: "warn", OnMissingCases: "fail"}}
 	if !reflect.DeepEqual(p, want) {
 		t.Fatalf("defaults = %+v, want %+v", p, want)
 	}

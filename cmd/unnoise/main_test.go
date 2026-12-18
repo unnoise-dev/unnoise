@@ -63,7 +63,7 @@ func TestDemoGoldensAndStory(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			r, err := compare.Analyze(pair.Build(base, head, p.Errors), p)
+			r, err := compare.Analyze(pair.Build(base, head, p.Errors), p, nil)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -80,7 +80,9 @@ func TestDemoGoldensAndStory(t *testing.T) {
 			for _, file := range []struct {
 				name string
 				data []byte
-			}{{"compare.json", jsonOut}, {"compare.txt", textOut}} {
+			}{{"compare.json", jsonOut}, {"compare.txt", textOut},
+				{"compact.txt", invoke(t, formatArgs(scenario, "compact"), wantCode)},
+				{"compare.md", invoke(t, formatArgs(scenario, "markdown"), wantCode)}} {
 				path := filepath.Join(demoDir(scenario), file.name)
 				if *update {
 					if err := os.WriteFile(path, file.data, 0644); err != nil {

@@ -30,6 +30,7 @@ func rounded(r compare.Report) compare.Report {
 	r.Policy.MinEffect = roundFloat(r.Policy.MinEffect)
 	r.Policy.PassThreshold = roundFloat(r.Policy.PassThreshold)
 	r.Policy.Gate.MaxCostIncrease = roundPtr(r.Policy.Gate.MaxCostIncrease)
+	r.BaseAgeSeconds = roundPtr(r.BaseAgeSeconds)
 	r.Rows = slices.Clone(r.Rows)
 	for i := range r.Rows {
 		row := &r.Rows[i]

@@ -61,6 +61,22 @@
     },
     "exit": {
       "$ref": "#/$defs/exit"
+    },
+    "base_metadata": {
+      "$ref": "#/$defs/metadata"
+    },
+    "head_metadata": {
+      "$ref": "#/$defs/metadata"
+    },
+    "base_age_seconds": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ]
     }
   },
   "required": [
@@ -75,7 +91,9 @@
     "unpaired",
     "errors",
     "means",
-    "exit"
+    "exit",
+    "base_metadata",
+    "head_metadata"
   ],
   "additionalProperties": false,
   "$defs": {
@@ -199,6 +217,9 @@
               "type": "null"
             }
           ]
+        },
+        "max_base_age": {
+          "type": "string"
         }
       },
       "required": [
@@ -207,7 +228,8 @@
         "on_regression",
         "on_small_regression",
         "on_inconclusive",
-        "on_missing_cases"
+        "on_missing_cases",
+        "max_base_age"
       ],
       "additionalProperties": false
     },
@@ -537,7 +559,9 @@
             "inconclusive",
             "missing_cases",
             "errors_increased",
-            "cost_increase"
+            "cost_increase",
+            "model_changed",
+            "stale_base"
           ]
         },
         "action": {
@@ -588,6 +612,56 @@
       "required": [
         "code",
         "reasons"
+      ],
+      "additionalProperties": false
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "models": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "commits": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "config_hashes": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "models",
+        "commits",
+        "config_hashes"
       ],
       "additionalProperties": false
     }

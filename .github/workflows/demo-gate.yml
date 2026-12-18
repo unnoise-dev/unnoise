@@ -1,0 +1,69 @@
+# Exercises the action on the demo scenarios and asserts its outcomes.
+name: demo-gate
+on:
+  pull_request:
+permissions:
+  contents: read
+  actions: read
+  pull-requests: write
+jobs:
+  same-job:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scenario 1 (noise) passes with a warning
+        id: s1
+        uses: ./
+        with:
+          base: testdata/demo/scenario1/base.jsonl
+          head: testdata/demo/scenario1/head.jsonl
+          policy: testdata/demo/scenario1/policy.yaml
+          comment: "false"
+      - name: Scenario 2 (hidden regression) fails
+        id: s2
+        uses: ./
+        continue-on-error: true
+        with:
+          base: testdata/demo/scenario2/base.jsonl
+          head: testdata/demo/scenario2/head.jsonl
+          policy: testdata/demo/scenario2/policy.yaml
+      - name: Assert outcomes
+        env:
+          S1: ${{ steps.s1.outputs.exit-code }}
+          S2: ${{ steps.s2.outputs.exit-code }}
+          S2_OUTCOME: ${{ steps.s2.outcome }}
+        run: |
+          echo "scenario1=$S1 scenario2=$S2 ($S2_OUTCOME)"
+          [ "$S1" = 0 ] && [ "$S2" = 1 ] && [ "$S2_OUTCOME" = failure ]
+
+  cached-base:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gate against the base uploaded on main
+        id: cached
+        uses: ./
+        with:
+          mode: cached-base
+          base-workflow: demo-base.yml
+          head: testdata/demo/scenario1/head.jsonl
+          policy: testdata/demo/scenario1/policy.yaml
+          comment: "false"
+      - name: A missing base artifact is an error, not a pass
+        id: missing
+        uses: ./
+        continue-on-error: true
+        with:
+          mode: cached-base
+          base-workflow: demo-base.yml
+          base-artifact: does-not-exist
+          head: testdata/demo/scenario1/head.jsonl
+          policy: testdata/demo/scenario1/policy.yaml
+          comment: "false"
+      - name: Assert outcomes
+        env:
+          CACHED: ${{ steps.cached.outputs.exit-code }}
+          MISSING_OUTCOME: ${{ steps.missing.outcome }}
+        run: |
+          echo "cached=$CACHED missing=$MISSING_OUTCOME"
+          [ "$CACHED" = 0 ] && [ "$MISSING_OUTCOME" = failure ]

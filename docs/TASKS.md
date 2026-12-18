@@ -28,3 +28,13 @@ Each task lists its check. Tick it only after the check passes. See `docs/PLAN.m
 - [x] T18. `examples/demo/gen.go` + `testdata/demo/` + golden tests. Check: scenario 1 gives `inconclusive`, delta ≈ −0.03, interval ≈ [−0.07, +0.01], about 220 cases needed, exit 0; scenario 2 gives `regressed` on `category=refunds` in the gating family with overall average ≥ 0.80, exit 1. Regeneration is byte-identical.
 - [x] T19. Determinism and speed: running the same compare twice gives byte-identical output; 5,000 records compare in < 2 s (test, skipped under `-short`). Check: both tests pass.
 - [x] T20. PRD updates (Bonferroni, planning formula, tags, compare exit codes) + review gate: vet, staticcheck, Codex adversarial review, techdebt. Check: all clean; findings fixed or recorded.
+
+## M2: `gate`, policy file, CI
+
+- [x] T21. `internal/policy`: load `.unnoise.yaml` (strict, `go.yaml.in/yaml/v3`), `--policy`, discovery, flag precedence via `flag.Visit`, `report_slices` filtering in compare, `gate.max_base_age`. Check: tests for full file, unknown key rejected, precedence (file vs flag), discovery, report_slices filter.
+- [x] T22. Run metadata: Report gets per-run model/commit/config_hash sets, `model_changed` warning, `--base-created` + max age gives `stale_base` warning and the base age. Check: unit tests for each warning and its absence.
+- [x] T23. Renderers: `compact` and `markdown`, `--format`, JSON schema updated for new fields. Check: goldens for both demo scenarios in all four formats; compact is one line when clean; markdown starts with `<!-- unnoise -->`; schema parity test passes.
+- [x] T24. `gate` command: requires a policy file (exit 2 with how-to), compact by default, `--markdown-out`. Check: CLI tests for missing policy, a pass, a fail, and the markdown file being written.
+- [ ] T25. `action.yml` (composite) + `docs/github-action.md`. Check: `actionlint` clean (if installable) and a local dry run of the shell steps with `act` or by script where feasible.
+- [ ] T26. `.github/workflows/{ci,demo-base,demo-gate}.yml`; push, then open a throwaway PR. Check: CI green; demo-gate same-job: scenario 1 exit 0, scenario 2 exit 1; cached-base: downloads the main artifact and gates; PR comment appears once and is updated (not duplicated) on a second push; missing base exits 2. PR closed afterwards.
+- [ ] T27. Review gate: vet, staticcheck, Codex adversarial review, techdebt, PRD/PLAN updates, commit and push. Check: all clean.

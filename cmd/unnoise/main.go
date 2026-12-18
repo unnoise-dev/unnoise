@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"time"
 
 	"unnoise.dev/internal/compare"
 	"unnoise.dev/internal/ingest"
@@ -20,6 +21,7 @@ import (
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
 const usage = `usage: unnoise compare [flags] BASE HEAD
+       unnoise gate [flags] BASE HEAD
        unnoise ingest FILE...
        unnoise help
 
@@ -41,8 +43,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
 		return 0
-	case "compare":
-		return runCompare(args[1:], stdout, stderr)
+	case "compare", "gate":
+		return runCompare(args[0], args[1:], stdout, stderr)
 	case "ingest":
 		fs := flag.NewFlagSet("ingest", flag.ContinueOnError)
 		fs.SetOutput(io.Discard)
@@ -67,15 +69,27 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 }
 
-func runCompare(args []string, stdout, stderr io.Writer) int {
+func runCompare(command string, args []string, stdout, stderr io.Writer) int {
 	fail := func(err error) int {
 		fmt.Fprintf(stderr, "unnoise: %v\n", err)
 		return 2
 	}
 	p := policy.Default()
-	fs := flag.NewFlagSet("compare", flag.ContinueOnError)
+	fs := flag.NewFlagSet(command, flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
-	var baseID, headID, scorers, slices string
+	var baseID, headID, scorers, slices, policyPath, baseCreated, markdownOut string
+	format := "text"
+	if command == "gate" {
+		format = "compact"
+	}
+	maxBaseAge := p.Gate.MaxBaseAge
+	fs.StringVar(&policyPath, "policy", "", "policy file (default ./.unnoise.yaml if present)")
+	fs.StringVar(&format, "format", format, "output format: text, json, compact, markdown")
+	fs.StringVar(&baseCreated, "base-created", "", "base artifact creation time (RFC3339)")
+	fs.StringVar(&maxBaseAge, "max-base-age", maxBaseAge, "maximum base age before warning (days or Go duration)")
+	if command == "gate" {
+		fs.StringVar(&markdownOut, "markdown-out", "", "also write PR-comment markdown to this file")
+	}
 	var asJSON, explain bool
 	fs.StringVar(&baseID, "base-run", "", "base run ID when input contains multiple runs")
 	fs.StringVar(&headID, "head-run", "", "head run ID when input contains multiple runs")
@@ -86,10 +100,10 @@ func runCompare(args []string, stdout, stderr io.Writer) int {
 	fs.StringVar(&scorers, "scorers", "", "comma-separated gating scorers (default all)")
 	fs.StringVar(&slices, "slices", "", "comma-separated gating slice dimensions")
 	fs.BoolVar(&asJSON, "json", false, "write versioned JSON")
-	fs.BoolVar(&explain, "explain", false, "explain verdicts in text output")
+	fs.BoolVar(&explain, "explain", false, "explain verdicts in text and markdown output")
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
-			fmt.Fprintln(stdout, "usage: unnoise compare [flags] BASE HEAD")
+			fmt.Fprintf(stdout, "usage: unnoise %s [flags] BASE HEAD\n", command)
 			fs.SetOutput(stdout)
 			fs.PrintDefaults()
 			return 0
@@ -97,20 +111,66 @@ func runCompare(args []string, stdout, stderr io.Writer) int {
 		return fail(err)
 	}
 	if fs.NArg() != 2 {
-		return fail(fmt.Errorf("compare requires BASE and HEAD; flags must go before arguments"))
+		return fail(fmt.Errorf("%s requires BASE and HEAD; flags must go before arguments", command))
 	}
+	flags := p
+	var found bool
 	var err error
-	if scorers != "" {
-		p.Gate.Scorers, err = commaList(scorers)
-		if err != nil {
-			return fail(fmt.Errorf("scorers: %w", err))
-		}
+	p, found, err = policy.Load(policyPath)
+	if err != nil {
+		return fail(err)
 	}
-	if slices != "" {
-		p.Gate.Slices, err = commaList(slices)
-		if err != nil {
-			return fail(fmt.Errorf("slices: %w", err))
+	if command == "gate" && !found {
+		fmt.Fprintln(stderr, "unnoise: gate requires a policy file (--policy PATH or ./.unnoise.yaml).")
+		fmt.Fprintln(stderr, "Create .unnoise.yaml, for example: {min_effect: 0.03, gate: {scorers: [correctness]}}")
+		fmt.Fprintln(stderr, "Then run: unnoise gate BASE HEAD")
+		return 2
+	}
+	// Parsing flags into defaults first lets Visit apply only explicit overrides.
+	fs.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "min-effect":
+			p.MinEffect = flags.MinEffect
+		case "confidence":
+			p.Confidence = flags.Confidence
+		case "seed":
+			p.Seed = flags.Seed
+		case "errors":
+			p.Errors = flags.Errors
+		case "max-base-age":
+			p.Gate.MaxBaseAge = maxBaseAge
+		case "scorers", "slices":
+			value, target := scorers, &p.Gate.Scorers
+			if f.Name == "slices" {
+				value, target = slices, &p.Gate.Slices
+			}
+			if value == "" {
+				*target = []string{}
+			} else if list, listErr := commaList(value); listErr != nil {
+				err = fmt.Errorf("%s: %w", f.Name, listErr)
+			} else {
+				*target = list
+			}
 		}
+	})
+	if err != nil {
+		return fail(err)
+	}
+	if asJSON {
+		format = "json"
+	}
+	switch format {
+	case "text", "json", "compact", "markdown":
+	default:
+		return fail(fmt.Errorf("format: must be text, json, compact or markdown"))
+	}
+	var baseAge *time.Duration
+	if baseCreated != "" {
+		created, err := time.Parse(time.RFC3339, baseCreated)
+		if err != nil {
+			return fail(fmt.Errorf("base-created: %w", err))
+		}
+		baseAge = new(max(0, time.Since(created)))
 	}
 	if err := p.Validate(); err != nil {
 		return fail(err)
@@ -131,14 +191,28 @@ func runCompare(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return fail(err)
 	}
-	r, err := compare.Analyze(pair.Build(base, head, p.Errors), p)
+	r, err := compare.Analyze(pair.Build(base, head, p.Errors), p, baseAge)
 	if err != nil {
 		return fail(err)
 	}
-	if asJSON {
+	if markdownOut != "" {
+		var markdown strings.Builder
+		if err := report.Markdown(&markdown, r, explain); err != nil {
+			return fail(err)
+		}
+		if err := os.WriteFile(markdownOut, []byte(markdown.String()), 0644); err != nil {
+			return fail(err)
+		}
+	}
+	switch format {
+	case "json":
 		err = report.JSON(stdout, r)
-	} else {
+	case "text":
 		err = report.Text(stdout, r, explain)
+	case "compact":
+		err = report.Compact(stdout, r)
+	case "markdown":
+		err = report.Markdown(stdout, r, explain)
 	}
 	if err != nil {
 		return fail(err)

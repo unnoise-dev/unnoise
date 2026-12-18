@@ -37,6 +37,9 @@ func Text(w io.Writer, r compare.Report, explain bool) error {
 	r = rounded(r)
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "compare: base=%s head=%s seed=%d confidence=%g min_effect=%g\n", label(r.BaseRunID), label(r.HeadRunID), r.Seed, r.Policy.Confidence, r.Policy.MinEffect)
+	for _, line := range metadataLines(r) {
+		fmt.Fprintln(&b, line)
+	}
 	confidence := r.Policy.Confidence
 	for _, row := range r.Rows {
 		if row.Family {

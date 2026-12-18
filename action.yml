@@ -1,0 +1,149 @@
+name: unnoise gate
+description: Gate CI on statistically meaningful eval regressions instead of fixed thresholds.
+branding:
+  icon: activity
+  color: blue
+
+inputs:
+  mode:
+    description: "same-job (base and head produced in this job) or cached-base (download the base from the default branch)."
+    default: same-job
+  base:
+    description: "same-job: base results (file or comma-separated files). cached-base: path of the base file inside the downloaded artifact."
+    default: base.jsonl
+  head:
+    description: Head results (file or comma-separated files).
+    required: true
+  policy:
+    description: Policy file.
+    default: .unnoise.yaml
+  base-workflow:
+    description: "cached-base: workflow file (for example eval-base.yml) whose successful default-branch runs upload the base artifact."
+    default: ""
+  base-artifact:
+    description: "cached-base: artifact name."
+    default: unnoise-base
+  base-branch:
+    description: "cached-base: branch the base comes from. Defaults to the repository's default branch."
+    default: ""
+  comment:
+    description: Post or update a pull request comment with the result.
+    default: "true"
+  args:
+    description: Extra arguments for unnoise gate, placed before BASE and HEAD.
+    default: ""
+  go-version:
+    description: Go version used to build unnoise.
+    default: "1.26"
+  token:
+    description: Token for downloading the base artifact and commenting.
+    default: ${{ github.token }}
+
+outputs:
+  exit-code:
+    description: "unnoise exit code: 0 pass, 1 fail, 2 usage or input error."
+    value: ${{ steps.result.outputs.exit-code }}
+  result:
+    description: pass, fail or error.
+    value: ${{ steps.result.outputs.result }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-go@v5
+      with:
+        go-version: ${{ inputs.go-version }}
+        cache-dependency-path: ${{ github.action_path }}/go.sum
+
+    - name: Build unnoise
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: go build -o "$RUNNER_TEMP/unnoise" ./cmd/unnoise
+
+    - name: Download cached base
+      id: base
+      if: inputs.mode == 'cached-base'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        BASE_WORKFLOW: ${{ inputs.base-workflow }}
+        BASE_ARTIFACT: ${{ inputs.base-artifact }}
+        BASE_BRANCH: ${{ inputs.base-branch || github.event.repository.default_branch }}
+        BASE_FILE: ${{ inputs.base }}
+      run: |
+        fail() {
+          echo "::error title=unnoise: no base run::$1"
+          echo "exit-code=2" >> "$GITHUB_OUTPUT"
+          exit 2
+        }
+        [ -n "$BASE_WORKFLOW" ] || fail "cached-base mode needs base-workflow: the workflow that uploads '$BASE_ARTIFACT' on $BASE_BRANCH."
+        run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$BASE_WORKFLOW" --branch "$BASE_BRANCH" \
+          --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty') || fail "could not list runs of $BASE_WORKFLOW."
+        [ -n "$run_id" ] || fail "no successful run of $BASE_WORKFLOW on $BASE_BRANCH. Run it once on $BASE_BRANCH so it uploads '$BASE_ARTIFACT'."
+        dir="$RUNNER_TEMP/unnoise-base"
+        gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$BASE_ARTIFACT" --dir "$dir" \
+          || fail "run $run_id of $BASE_WORKFLOW has no artifact named '$BASE_ARTIFACT'."
+        [ -f "$dir/$BASE_FILE" ] || fail "artifact '$BASE_ARTIFACT' has no file '$BASE_FILE'."
+        created=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run_id/artifacts" \
+          --jq ".artifacts[] | select(.name == \"$BASE_ARTIFACT\") | .created_at" | head -n 1)
+        {
+          echo "path=$dir/$BASE_FILE"
+          echo "created=$created"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Run unnoise gate
+      id: result
+      shell: bash
+      env:
+        MODE: ${{ inputs.mode }}
+        BASE: ${{ inputs.base }}
+        CACHED_BASE: ${{ steps.base.outputs.path }}
+        BASE_CREATED: ${{ steps.base.outputs.created }}
+        HEAD: ${{ inputs.head }}
+        POLICY: ${{ inputs.policy }}
+        EXTRA_ARGS: ${{ inputs.args }}
+      run: |
+        base="$BASE"
+        args=(gate --policy "$POLICY" --markdown-out "$RUNNER_TEMP/unnoise.md")
+        if [ "$MODE" = cached-base ]; then
+          base="$CACHED_BASE"
+          [ -z "$BASE_CREATED" ] || args+=(--base-created "$BASE_CREATED")
+        elif [ "$MODE" != same-job ]; then
+          echo "::error title=unnoise::mode must be same-job or cached-base, got '$MODE'"
+          echo "exit-code=2" >> "$GITHUB_OUTPUT"; echo "result=error" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        read -r -a extra <<< "$EXTRA_ARGS"
+        set +e
+        "$RUNNER_TEMP/unnoise" "${args[@]}" "${extra[@]}" "$base" "$HEAD"
+        code=$?
+        set -e
+        case $code in 0) result=pass ;; 1) result=fail ;; *) result=error ;; esac
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        echo "result=$result" >> "$GITHUB_OUTPUT"
+        if [ -f "$RUNNER_TEMP/unnoise.md" ]; then
+          cat "$RUNNER_TEMP/unnoise.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+
+    - name: Comment on pull request
+      if: inputs.comment == 'true' && github.event_name == 'pull_request' && steps.result.outputs.result != 'error'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        PR: ${{ github.event.pull_request.number }}
+      run: |
+        body="$RUNNER_TEMP/unnoise.md"
+        # Update the comment this action posted before, so pushes do not stack comments.
+        id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
+          --jq '.[] | select(.body | startswith("<!-- unnoise -->")) | .id' | head -n 1)
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F "body=@$body" > /dev/null
+        else
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F "body=@$body" > /dev/null
+        fi
+
+    - name: Exit with the gate result
+      shell: bash
+      env:
+        CODE: ${{ steps.result.outputs.exit-code }}
+      run: exit "$CODE"

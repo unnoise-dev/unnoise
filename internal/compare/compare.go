@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"slices"
 	"strings"
+	"time"
 
 	"unnoise.dev/internal/ingest"
 	"unnoise.dev/internal/pair"
@@ -70,6 +71,9 @@ type Decision struct {
 type Report struct {
 	BaseRunID       string           `json:"base_run_id"`
 	HeadRunID       string           `json:"head_run_id"`
+	BaseMetadata    Metadata         `json:"base_metadata"`
+	HeadMetadata    Metadata         `json:"head_metadata"`
+	BaseAgeSeconds  *float64         `json:"base_age_seconds,omitempty"`
 	Policy          policy.Policy    `json:"policy"`
 	Seed            uint64           `json:"seed"`
 	FamilySize      int              `json:"family_size"`
@@ -86,13 +90,13 @@ type rowCases struct {
 	cases []stats.PairedCase
 }
 
-// Analyze expects Build's sorted pairing result. Every observed slice is
-// reported; ReportSlices is retained for M2 policy compatibility, not filtering.
-func Analyze(pairs pair.Result, p policy.Policy) (Report, error) {
+// Analyze expects Build's sorted pairing result. A nil base age omits age
+// checks, keeping analysis independent of the clock and run metadata availability.
+func Analyze(pairs pair.Result, p policy.Policy, baseAge *time.Duration) (Report, error) {
 	if err := p.Validate(); err != nil {
 		return Report{}, err
 	}
-	if err := checkGateNames(pairs, p.Gate); err != nil {
+	if err := checkNames(pairs, p); err != nil {
 		return Report{}, err
 	}
 	r := Report{
@@ -100,6 +104,10 @@ func Analyze(pairs pair.Result, p policy.Policy) (Report, error) {
 		FamilyMemberIDs: []string{}, Rows: []Row{},
 		Unpaired: Unpaired{pairs.BaseOnly, pairs.HeadOnly}, Errors: pairs.Errors,
 		Means: Means{Base: resourceMeans(pairs.Base.Records), Head: resourceMeans(pairs.Head.Records)},
+	}
+	r.BaseMetadata, r.HeadMetadata = metadata(pairs.Base.Records), metadata(pairs.Head.Records)
+	if baseAge != nil {
+		r.BaseAgeSeconds = new(max(0, baseAge.Seconds()))
 	}
 	var rows []rowCases
 	for _, g := range pairs.Groups {
@@ -109,7 +117,9 @@ func Analyze(pairs pair.Result, p policy.Policy) (Report, error) {
 			pc := stats.PairedCase{Base: c.Base, Head: c.Head}
 			overall = append(overall, pc)
 			for _, s := range c.Slices {
-				bySlice[s] = append(bySlice[s], pc)
+				if len(p.ReportSlices) == 0 || slices.Contains(p.ReportSlices, s.Dimension) || slices.Contains(p.Gate.Slices, s.Dimension) {
+					bySlice[s] = append(bySlice[s], pc)
+				}
 			}
 		}
 		if len(overall) == 0 {
@@ -279,13 +289,20 @@ func decide(r Report) Decision {
 			add(Reason{Kind: "cost_increase", Action: "fail"})
 		}
 	}
+	if len(r.BaseMetadata.Models) > 0 && len(r.HeadMetadata.Models) > 0 && !slices.Equal(r.BaseMetadata.Models, r.HeadMetadata.Models) {
+		add(Reason{Kind: "model_changed", Action: "warn"})
+	}
+	maxAge, _ := policy.ParseDuration(r.Policy.Gate.MaxBaseAge) // validated before analysis
+	if r.BaseAgeSeconds != nil && *r.BaseAgeSeconds > maxAge.Seconds() {
+		add(Reason{Kind: "stale_base", Action: "warn"})
+	}
 	return d
 }
 
-// checkGateNames rejects gated scorers or slice dimensions that no record
+// checkNames rejects requested scorers or slice dimensions that no record
 // uses. Otherwise a typo such as --scorers correctnes would silently gate
 // nothing and exit 0.
-func checkGateNames(pairs pair.Result, g policy.Gate) error {
+func checkNames(pairs pair.Result, p policy.Policy) error {
 	scorers, dims := map[string]bool{}, map[string]bool{}
 	for _, run := range []ingest.Run{pairs.Base, pairs.Head} {
 		for _, rec := range run.Records {
@@ -303,7 +320,7 @@ func checkGateNames(pairs pair.Result, g policy.Gate) error {
 		flag  string
 		want  []string
 		known map[string]bool
-	}{{"scorers", g.Scorers, scorers}, {"slices", g.Slices, dims}} {
+	}{{"scorers", p.Gate.Scorers, scorers}, {"slices", p.Gate.Slices, dims}, {"report_slices", p.ReportSlices, dims}} {
 		for _, name := range check.want {
 			if !check.known[name] {
 				known := slices.Sorted(maps.Keys(check.known))

@@ -1,0 +1,3 @@
+min_effect: 0.03
+gate:
+  scorers: [correctness]

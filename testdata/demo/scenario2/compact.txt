@@ -1,0 +1,6 @@
+unnoise: fail (5 rows, family 5, 1 failure, 4 warnings)
+warn: demo/correctness/overall inconclusive n=200 delta=-0.019 interval=[-0.041, +0.001]; already past the planned 169 cases; the change is likely between 0 and min_effect
+warn: demo/correctness/category=billing inconclusive n=63 delta=-0.007 interval=[-0.035, +0.022]; add about 36 cases and analyze together (99 total)
+warn: demo/correctness/category=orders inconclusive n=63 delta=-0.005 interval=[-0.034, +0.024]; add about 40 cases and analyze together (103 total)
+fail: demo/correctness/category=refunds regression n=12 delta=-0.320 interval=[-0.363, -0.278]
+warn: demo/correctness/category=support inconclusive n=62 delta=+0.014 interval=[-0.012, +0.040]; add about 20 cases and analyze together (82 total)

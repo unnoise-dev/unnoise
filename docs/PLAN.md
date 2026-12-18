@@ -168,3 +168,49 @@ Changes made during review:
 7. **JSON empty lists.** Empty policy lists render as `[]`, never `null`.
 
 **Deferred:** a resource mean that overflows float64 (about 1.8e308 cost per case) becomes null. Not a realistic input.
+
+## M2: `gate`, policy file, CI
+
+**Done when:** the GitHub Action works in a real CI pipeline in both modes, same-job and cached base (PRD §11).
+
+### Decisions
+
+- **Policy file.** `.unnoise.yaml` (PRD §6.4), parsed with `go.yaml.in/yaml/v3` (the YAML org's maintained successor; `gopkg.in/yaml.v3` is frozen at v3.0.1).
+  - It is the project's first non-stdlib dependency and is used only in `internal/policy`. `stats` and `schema` stay stdlib-only (PRD §7).
+  - Decoding is strict: unknown keys are errors, so `on_regresion: fail` cannot be silently ignored.
+- **Precedence:** explicit flags override the policy file, which overrides defaults. "Explicit" means set on the command line (`flag.Visit`).
+  - `--policy PATH` selects a file. Otherwise `./.unnoise.yaml` is used if present.
+- **`gate` vs `compare`.** Both run the same analysis and the same policy-driven exit code. `gate` is the CI entry point:
+  - It *requires* a policy file and exits 2 with a short how-to when none exists, so CI never gates on accidental defaults.
+  - Its default output is `compact`.
+  - `--markdown-out FILE` also writes the PR-comment markdown.
+  
+  `compare` stays the exploration command (text by default, policy file optional).
+- **Output formats:** `--format text|json|compact|markdown` on both commands; `--json` stays as shorthand.
+  - **compact** (PRD §6.6): one line on green. On red: one line per failing or warning finding with row id, delta and interval. `inconclusive` rows say how many cases to *add* and analyze together, never "re-run".
+  - **markdown:** headline result, a table of gating-family rows, exploratory regressions in a `<details>` block, then warnings. It starts with the marker `<!-- unnoise -->` so the Action can update its own comment instead of stacking new ones.
+- **`report_slices`:**
+  - Empty means every observed dimension is shown.
+  - Otherwise, only the listed dimensions plus `gate.slices` dimensions are reported.
+- **Run metadata** (PRD §6.9):
+  - The Report carries each run's sorted distinct `model`, `commit` and `config_hash` values.
+  - A `model_changed` warning fires when base and head models differ.
+  - `--base-created RFC3339` plus `--max-base-age` (policy `gate.max_base_age`, default `7d`) give a `stale_base` warning and show the base's age.
+- **GitHub Action:** a composite `action.yml` at the repo root.
+  - It sets up Go, builds `unnoise` from the action's own checkout (no release binaries until M5), runs `gate`, and writes the markdown to `$GITHUB_STEP_SUMMARY`.
+  - It upserts a PR comment through `gh api`, identified by the marker.
+  - Outputs are `exit-code` and `result`, and the job fails exactly when `gate` exits non-zero.
+  - Inputs:
+    - `mode` (`same-job` | `cached-base`)
+    - `base`, `head` (paths)
+    - `policy`
+    - `base-artifact`, `base-workflow`, `base-path` (cached base)
+    - `comment` (default `true`)
+    - `go-version`
+- **Cached-base mode:** `gh run list --workflow <base-workflow> --branch <default branch> --status success --limit 1` finds the latest successful base run. Then `gh run download` fetches the artifact, and the artifact's `created_at` is passed as `--base-created`. If no base run or artifact is found, the Action exits 2 with instructions (PRD §6.9).
+- **Verification in a real pipeline.** On `unnoise-dev/unnoise` (private, so this uses Actions minutes):
+  - `ci.yml`: gofmt, vet, staticcheck and tests on push and PR.
+  - `demo-base.yml`: on push to `main`, uploads the scenario 1 base as an artifact.
+  - `demo-gate.yml`: on PR, runs the Action in both modes on the demo data and asserts the outputs. Scenario 1 must exit 0 with a warning. Scenario 2 must exit 1, so that step uses `continue-on-error` and a follow-up step checks the exit code.
+  
+  I open a throwaway PR to prove it, then close it.

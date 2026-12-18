@@ -36,7 +36,7 @@ func selected(t *testing.T, id string, rs []schema.Record) ingest.Run {
 func analyze(t *testing.T, base, head []schema.Record, p policy.Policy) Report {
 	t.Helper()
 	pairs := pair.Build(selected(t, "base", base), selected(t, "head", head), p.Errors)
-	r, err := Analyze(pairs, p)
+	r, err := Analyze(pairs, p, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -317,7 +317,7 @@ func TestFilesToReport(t *testing.T) {
 	}
 	p := policy.Default()
 	p.Gate.Slices = []string{"category"}
-	r, err := Analyze(pair.Build(runs[0], runs[1], p.Errors), p)
+	r, err := Analyze(pair.Build(runs[0], runs[1], p.Errors), p, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -329,7 +329,7 @@ func TestFilesToReport(t *testing.T) {
 func TestInvalidPolicy(t *testing.T) {
 	p := policy.Default()
 	p.Confidence = 1
-	if _, err := Analyze(pair.Result{}, p); err == nil {
+	if _, err := Analyze(pair.Result{}, p, nil); err == nil {
 		t.Fatal("invalid policy accepted")
 	}
 }

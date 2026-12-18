@@ -1,4 +1,4 @@
-// Package policy defines the comparison defaults shared with the future gate command.
+// Package policy defines the comparison defaults shared by compare and gate.
 package policy
 
 import (
@@ -8,24 +8,25 @@ import (
 
 // Policy keeps analysis and gating choices together for reproducible reports.
 type Policy struct {
-	Confidence    float64  `json:"confidence"`
-	MinEffect     float64  `json:"min_effect"`
-	PassThreshold float64  `json:"pass_threshold"`
-	Errors        string   `json:"errors"`
-	Seed          uint64   `json:"seed"`
-	Gate          Gate     `json:"gate"`
-	ReportSlices  []string `json:"report_slices"`
+	Confidence    float64  `json:"confidence" yaml:"confidence"`
+	MinEffect     float64  `json:"min_effect" yaml:"min_effect"`
+	PassThreshold float64  `json:"pass_threshold" yaml:"pass_threshold"`
+	Errors        string   `json:"errors" yaml:"errors"`
+	Seed          uint64   `json:"seed" yaml:"seed"`
+	Gate          Gate     `json:"gate" yaml:"gate"`
+	ReportSlices  []string `json:"report_slices" yaml:"report_slices"`
 }
 
 // Gate declares the family and the actions attached to its findings.
 type Gate struct {
-	Scorers           []string `json:"scorers"`
-	Slices            []string `json:"slices"`
-	OnRegression      string   `json:"on_regression"`
-	OnSmallRegression string   `json:"on_small_regression"`
-	OnInconclusive    string   `json:"on_inconclusive"`
-	OnMissingCases    string   `json:"on_missing_cases"`
-	MaxCostIncrease   *float64 `json:"max_cost_increase,omitempty"`
+	Scorers           []string `json:"scorers" yaml:"scorers"`
+	Slices            []string `json:"slices" yaml:"slices"`
+	OnRegression      string   `json:"on_regression" yaml:"on_regression"`
+	OnSmallRegression string   `json:"on_small_regression" yaml:"on_small_regression"`
+	OnInconclusive    string   `json:"on_inconclusive" yaml:"on_inconclusive"`
+	OnMissingCases    string   `json:"on_missing_cases" yaml:"on_missing_cases"`
+	MaxBaseAge        string   `json:"max_base_age" yaml:"max_base_age"`
+	MaxCostIncrease   *float64 `json:"max_cost_increase,omitempty" yaml:"max_cost_increase"`
 }
 
 // Default supplies the provisional M1 effect threshold and PRD gate defaults.
@@ -35,7 +36,7 @@ func Default() Policy {
 		// Empty, not nil, so JSON output always shows lists as [] rather than null.
 		ReportSlices: []string{},
 		Gate: Gate{
-			Scorers: []string{}, Slices: []string{},
+			Scorers: []string{}, Slices: []string{}, MaxBaseAge: "7d",
 			OnRegression: "fail", OnSmallRegression: "warn",
 			OnInconclusive: "warn", OnMissingCases: "fail",
 		},
@@ -71,6 +72,9 @@ func (p Policy) Validate() error {
 	}
 	if m := p.Gate.MaxCostIncrease; m != nil && (!(*m >= 0) || math.IsInf(*m, 0)) {
 		return fmt.Errorf("gate.max_cost_increase: must be finite and nonnegative")
+	}
+	if _, err := ParseDuration(p.Gate.MaxBaseAge); err != nil {
+		return fmt.Errorf("gate.max_base_age: %w", err)
 	}
 	return nil
 }
