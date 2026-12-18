@@ -9,6 +9,7 @@ import (
 )
 
 const start = `{"v":1,"type":"run:start","runId":"r"}` + "\n"
+const stop = `{"v":1,"type":"run:end","status":"passed"}` + "\n"
 
 func end(id, status, metrics string) string {
 	return fmt.Sprintf(`{"v":1,"type":"intent:end","id":%q,"status":%q,"final":true,"durationMs":12,"tags":["category:refunds"],"metrics":%s}`, id, status, metrics) + "\n"
@@ -36,7 +37,7 @@ func TestDirectory(t *testing.T) {
 func TestIntendedMapping(t *testing.T) {
 	for _, status := range []string{"passed", "flaky", "failed"} {
 		t.Run(status, func(t *testing.T) {
-			stream := "\n  \n" + start + `{"v":1,"type":"step:end","status":"failed"}` + "\n" + end("case", status, `{"score.correctness":0.7,"score.safety":0,"cost_usd":0.01,"tokens":42,"latencyMs":999}`)
+			stream := "\n  \n" + start + `{"v":1,"type":"step:end","status":"failed"}` + "\n" + end("case", status, `{"score.correctness":0.7,"score.safety":0,"cost_usd":0.01,"tokens":42,"latencyMs":999}`) + stop
 			r, err := Read([]string{file(t, stream)}, "")
 			if err != nil {
 				t.Fatal(err)
@@ -61,7 +62,7 @@ func TestIntendedFinalAndSkipped(t *testing.T) {
 	for _, status := range []string{"skipped", "todo", "blocked"} {
 		stream += end(status, status, `{"score.unused":2}`)
 	}
-	stream += end("retry", "passed", `{}`)
+	stream += end("retry", "passed", `{}`) + stop
 	r, err := Read([]string{file(t, stream)}, "")
 	if err != nil || len(r.Records) != 1 || !*r.Records[0].Pass {
 		t.Fatalf("%+v %v", r, err)
@@ -70,7 +71,7 @@ func TestIntendedFinalAndSkipped(t *testing.T) {
 
 func TestIntendedCrashes(t *testing.T) {
 	for _, status := range []string{"timeout", "crashed"} {
-		stream := start + end("broken", status, `{}`) + end("healthy", "passed", `{"score.correctness":1,"score.safety":0.5}`)
+		stream := start + end("broken", status, `{}`) + end("healthy", "passed", `{"score.correctness":1,"score.safety":0.5}`) + stop
 		r, err := Read([]string{file(t, stream)}, "")
 		if err != nil || len(r.Records) != 6 {
 			t.Fatalf("%+v %v", r, err)
@@ -84,7 +85,7 @@ func TestIntendedCrashes(t *testing.T) {
 }
 
 func TestIntendedRunsAndErrors(t *testing.T) {
-	stream := start + end("a", "passed", `{"score.old":1}`) + strings.ReplaceAll(start, `"r"`, `"s"`) + end("b", "crashed", `{}`)
+	stream := start + end("a", "passed", `{"score.old":1}`) + stop + strings.ReplaceAll(start, `"r"`, `"s"`) + end("b", "crashed", `{}`) + stop
 	path := file(t, stream)
 	if _, err := Read([]string{path}, ""); err == nil || !strings.Contains(err.Error(), "r, s") {
 		t.Fatal(err)
@@ -100,9 +101,10 @@ func TestIntendedRunsAndErrors(t *testing.T) {
 		end("bad", "passed", `{}`) + end("bad", "passed", `{}`),
 		end("bad", "passed", `{"score.":0.5}`),
 		end("bad", "unknown", `{}`),
+		end("bad", "passed", `{"score.pass":0.5}`),
 		strings.Replace(end("bad", "passed", `{}`), `"v":1`, `"v":2`, 1),
 	} {
-		p := file(t, start+body)
+		p := file(t, start+body+stop)
 		if _, err := Read([]string{p}, ""); err == nil || !strings.Contains(err.Error(), p) || !strings.Contains(err.Error(), "bad") {
 			t.Fatalf("%v", err)
 		}
@@ -113,13 +115,34 @@ func TestIntendedRunsAndErrors(t *testing.T) {
 }
 
 func TestIntendedEmptyRunBoundary(t *testing.T) {
-	stream := start + end("skipped", "skipped", `{}`) + strings.ReplaceAll(start, `"r"`, `"s"`) + end("case", "passed", `{}`)
+	stream := start + end("skipped", "skipped", `{}`) + stop + strings.ReplaceAll(start, `"r"`, `"s"`) + end("case", "passed", `{}`) + stop
 	path := file(t, stream)
 	if _, err := Read([]string{path}, ""); err == nil || !strings.Contains(err.Error(), "r, s") {
 		t.Fatal(err)
 	}
 	r, err := Read([]string{path}, "r")
 	if err != nil || r.ID != "r" || len(r.Records) != 0 {
+		t.Fatalf("%+v %v", r, err)
+	}
+}
+
+func TestIntendedTruncated(t *testing.T) {
+	retry := strings.Replace(end("b", "failed", `{}`), `"final":true`, `"final":false`, 1)
+	for name, stream := range map[string]string{
+		"no run:end":       start + end("a", "passed", `{}`),
+		"unfinished retry": start + end("a", "passed", `{}`) + retry + stop,
+		"unfinished start": start + `{"v":1,"type":"intent:start","id":"b","attempt":1}` + "\n" + stop,
+	} {
+		if _, err := Read([]string{file(t, stream)}, ""); err == nil || !strings.Contains(err.Error(), "truncated") {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+func TestNativeRecordWithIntendedLikeFields(t *testing.T) {
+	native := `{"schema":"unnoise/v1","run_id":"native","suite":"s","case_id":"c","scorer":"q","score":1,"v":1,"type":"run:start","runId":"r"}` + "\n"
+	r, err := Read([]string{file(t, native)}, "")
+	if err != nil || len(r.Records) != 1 || r.Records[0].RunID != "native" {
 		t.Fatalf("%+v %v", r, err)
 	}
 }

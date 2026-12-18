@@ -265,3 +265,13 @@ Changes made during review:
   - `examples/intended`: a tiny Intended project (pinned `intended@0.1.3`, lockfile checked in). It runs a deterministic toy classifier, whose behavior is chosen by `VARIANT=base|head`, and records `score.correctness`.
   - `examples/goeval`: the same classifier as a Go eval suite using `emit`.
   - A new `e2e` CI job runs each example twice (base and head), then runs `unnoise gate` on the results and asserts the exit code. The Intended run output is also kept as golden test data, so the adapter is tested without Node.
+
+### M3 results
+
+- unnoise now reads Intended's `ndjson` event stream directly (PRD OQ1 resolved), alongside the Go `emit` package, `@unnoise/emit` (built and tested, not published) and directory inputs.
+- `examples/e2e.sh` runs the ticket-routing eval as a Go suite and as an Intended project. For each, a base-vs-head gate exits 1 with refunds regressed, and base vs a second base run exits 0. The new `e2e` CI job runs it on every push.
+- The Codex review found four problems, all fixed:
+  - Truncated Intended streams were accepted silently. Now every run needs `run:end`, and every started intent needs a final `intent:end`.
+  - A native record carrying `v`/`type` extension fields was misdetected as an Intended stream.
+  - A `score.pass` metric clashed with the status scorer. The name is now reserved.
+  - A FIFO in an input directory hung the read. Only regular files are read now.

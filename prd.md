@@ -213,7 +213,7 @@ A gated scorer or slice dimension that appears nowhere in the input is a usage e
 |---|---|---|
 | Native `unnoise/v1` JSONL | Direct | P0 |
 | Go (`go test`) | `unnoise/emit` Go package: `emit.Record(t, …)` writes JSONL. Works under any Go eval library | P0 |
-| Intended | Reporter or event-stream adapter that maps scenario results and attached scores | P0 |
+| Intended | Reads Intended's `ndjson` event stream (`intended --reporter ndjson=FILE`) directly; no Intended changes. Each intent gets a pass-only `pass` scorer, and `t.metric('score.<name>', v)` becomes scorer `<name>` (see `docs/emit.md`) | P0 |
 | Evalite / vitest-evals | TS emitter package `@unnoise/emit`, plus an adapter for exported results | P1 |
 | promptfoo JSON output | Adapter | P1 |
 | Generic CSV | Column mapping in config | P2 |
@@ -326,7 +326,7 @@ Stars are a lagging, partly luck-driven metric, so they are not a goal.
 
 ## 14. Open questions
 
-1. **Intended integration surface.** Its site describes a versioned event stream and a compact reporter. I could not read the event schema. Confirm how an intent attaches a score so the adapter can map it.
+1. **Intended integration surface.** Resolved in M3: Intended has no custom-reporter hook, so unnoise reads its versioned `ndjson` event stream. Scores attach through `t.metric('score.<name>', value)`.
 2. **Evalite and vitest-evals result formats.** Verify what each exports before committing to adapters.
 3. **Competitive check.** Resolved 2026-12-17, see 2.1. Remaining sub-question: before launch, reread the evalstats paper's decision trees and align defaults with them, or document why unnoise differs.
 4. **Score normalization.** Some judges emit ordinal (1–5) or pairwise scores. Decide whether v1 accepts only normalized [0, 1] or supports ordinal natively.

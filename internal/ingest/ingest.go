@@ -53,7 +53,8 @@ func load(paths []string, ids map[string]bool) ([]schema.Record, error) {
 		start := len(files)
 		for _, entry := range entries {
 			ext := filepath.Ext(entry.Name())
-			if !entry.IsDir() && (ext == ".jsonl" || ext == ".ndjson") {
+			// Only regular files: a FIFO named *.jsonl would block the open.
+			if entry.Type().IsRegular() && (ext == ".jsonl" || ext == ".ndjson") {
 				files = append(files, filepath.Join(path, entry.Name()))
 			}
 		}

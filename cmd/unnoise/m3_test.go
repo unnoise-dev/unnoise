@@ -60,7 +60,7 @@ func TestIntendedGoldenGate(t *testing.T) {
 }
 
 func TestM3InputErrors(t *testing.T) {
-	bad := writeInput(t, t.TempDir(), "intended.ndjson", `{"v":1,"type":"run:start","runId":"r"}`+"\n"+`{"v":1,"type":"intent:end","id":"bad-intent","status":"passed","final":true,"metrics":{"score.correctness":2}}`)
+	bad := writeInput(t, t.TempDir(), "intended.ndjson", `{"v":1,"type":"run:start","runId":"r"}`+"\n"+`{"v":1,"type":"intent:end","id":"bad-intent","status":"passed","final":true,"metrics":{"score.correctness":2}}`+"\n"+`{"v":1,"type":"run:end","status":"passed"}`)
 	for _, args := range [][]string{{"ingest", t.TempDir()}, {"ingest", bad}, {"compare", bad, bad}} {
 		var out, err bytes.Buffer
 		if code := run(args, &out, &err); code != 2 || out.Len() != 0 {

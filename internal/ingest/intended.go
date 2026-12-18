@@ -37,10 +37,12 @@ func decode(r io.Reader, ids map[string]bool) ([]schema.Record, error) {
 			continue
 		}
 		var header struct {
-			Version int    `json:"v"`
-			Type    string `json:"type"`
+			Schema  *string `json:"schema"`
+			Version int     `json:"v"`
+			Type    string  `json:"type"`
 		}
-		if json.Unmarshal(line, &header) == nil && header.Version == 1 && header.Type == "run:start" {
+		// A native record may carry v/type as extension fields; "schema" decides.
+		if json.Unmarshal(line, &header) == nil && header.Schema == nil && header.Version == 1 && header.Type == "run:start" {
 			return decodeIntended(data, ids)
 		}
 		break
@@ -52,13 +54,25 @@ func decodeIntended(data []byte, ids map[string]bool) ([]schema.Record, error) {
 	var records []schema.Record
 	var runID string
 	var finals []intendedEvent
+	var open map[string]bool // intents started or retried, not yet final
+	ended := true
 	seen := make(map[[3]string]bool)
 	flush := func() error {
+		// A stream cut off mid-run would silently drop the unfinished intents.
+		if !ended {
+			return fmt.Errorf("run %q has no run:end (truncated stream?)", runID)
+		}
+		for id := range open {
+			return fmt.Errorf("intent %q never finished in run %q (truncated stream?)", id, runID)
+		}
 		// Scorers may first appear after a crash, so map only once the run is known.
 		scorers := map[string]bool{}
 		for _, e := range finals {
 			if e.Status == "skipped" || e.Status == "todo" || e.Status == "blocked" {
 				continue
+			}
+			if _, ok := e.Metrics["score.pass"]; ok {
+				return fmt.Errorf("intent %q: metric score.pass is reserved for the intent's status; use another name", e.ID)
 			}
 			for name := range e.Metrics {
 				if strings.HasPrefix(name, "score.") {
@@ -162,12 +176,22 @@ func decodeIntended(data []byte, ids map[string]bool) ([]schema.Record, error) {
 			}
 			runID = e.RunID
 			ids[runID] = true
+			open, ended = map[string]bool{}, false
+		case "run:end":
+			ended = true
+		case "intent:start":
+			if open != nil {
+				open[e.ID] = true
+			}
 		case "intent:end":
 			if runID == "" {
 				return nil, fmt.Errorf("line %d: intent %q: no run:start", i+1, e.ID)
 			}
 			if e.Final {
 				finals = append(finals, e)
+				delete(open, e.ID)
+			} else {
+				open[e.ID] = true
 			}
 		case "run:error":
 			return nil, fmt.Errorf("line %d: intended run error: %s", i+1, e.Message)
