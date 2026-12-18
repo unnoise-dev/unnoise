@@ -1,9 +1,10 @@
-// Package ingest merges native JSONL files and selects one run for comparison.
+// Package ingest normalizes eval results and selects one run for comparison.
 package ingest
 
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -20,29 +21,74 @@ type Run struct {
 // Read validates the complete input before selecting a run, catching duplicates
 // even when they occur in separate files.
 func Read(files []string, runID string) (Run, error) {
+	ids := make(map[string]bool)
+	records, err := load(files, ids)
+	if err != nil {
+		return Run{}, err
+	}
+	return selectRun(records, ids, runID)
+}
+
+// Load validates all files together so duplicates across process outputs fail.
+func Load(paths []string) ([]schema.Record, error) {
+	return load(paths, make(map[string]bool))
+}
+
+func load(paths []string, ids map[string]bool) ([]schema.Record, error) {
 	var records []schema.Record
+	var files []string
+	for _, path := range paths {
+		info, err := os.Stat(path)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+		if !info.IsDir() {
+			files = append(files, path)
+			continue
+		}
+		entries, err := os.ReadDir(path) // ReadDir sorts by filename.
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", path, err)
+		}
+		start := len(files)
+		for _, entry := range entries {
+			ext := filepath.Ext(entry.Name())
+			if !entry.IsDir() && (ext == ".jsonl" || ext == ".ndjson") {
+				files = append(files, filepath.Join(path, entry.Name()))
+			}
+		}
+		if len(files) == start {
+			return nil, fmt.Errorf("%s: no .jsonl or .ndjson files", path)
+		}
+	}
 	for _, path := range files {
 		f, err := os.Open(path)
 		if err != nil {
-			return Run{}, fmt.Errorf("%s: %w", path, err)
+			return nil, fmt.Errorf("%s: %w", path, err)
 		}
-		rs, decodeErr := schema.Decode(f)
+		rs, decodeErr := decode(f, ids)
 		closeErr := f.Close()
 		if decodeErr != nil {
-			return Run{}, fmt.Errorf("%s: %w", path, decodeErr)
+			return nil, fmt.Errorf("%s: %w", path, decodeErr)
 		}
 		if closeErr != nil {
-			return Run{}, fmt.Errorf("%s: %w", path, closeErr)
+			return nil, fmt.Errorf("%s: %w", path, closeErr)
 		}
 		records = append(records, rs...)
+		for _, r := range rs {
+			ids[r.RunID] = true
+		}
 	}
 	if err := schema.Validate(records); err != nil {
-		return Run{}, fmt.Errorf("merged files: %w", err)
+		return nil, fmt.Errorf("merged files: %w", err)
 	}
-	ids := make(map[string]bool)
-	for _, r := range records {
-		ids[r.RunID] = true
+	if len(ids) == 0 {
+		return nil, fmt.Errorf("no run ids found in input files")
 	}
+	return records, nil
+}
+
+func selectRun(records []schema.Record, ids map[string]bool, runID string) (Run, error) {
 	run := Run{RunIDs: make([]string, 0, len(ids))}
 	for id := range ids {
 		run.RunIDs = append(run.RunIDs, id)

@@ -234,3 +234,34 @@ Changes made during review:
   - mentions in markdown;
   - cost rounding at the limit.
 - Deferred to M5: release binaries, so the Action skips the Go build, and the `unnoise.dev` go-get meta tag.
+
+## M3: Emitters
+
+**Done when:** end to end from Intended and from a Go eval suite (PRD §11), proven in CI.
+
+### Decisions
+
+- **Intended: read its event stream (resolves PRD OQ1).** Intended has no custom-reporter hook, but `intended --reporter ndjson=FILE` writes its versioned event stream (`events.v1`). unnoise reads that file directly, so Intended needs no changes and no extra npm package.
+  - Detection is automatic: a file whose first record is `{"v":1,"type":"run:start",...}` is an Intended stream. `compare`, `gate` and `ingest` accept it like `unnoise/v1` JSONL.
+  - Each `run:start` begins a run. `run_id` is its `runId`, so a `--watch` file with several runs hits the existing multiple-run-id rule.
+  - A case is a final `intent:end` event: `suite` is `intended`, `case_id` is the intent `id`, and its `tags` become unnoise tags. `trial` is 0, because Intended's `--repeat` keeps only the final attempt.
+  - Scorers:
+    - Every intent gets a pass-only `pass` scorer: `passed` and `flaky` count as pass, `failed` as fail.
+    - A metric named `score.<name>` becomes scorer `<name>`, and its value must be in [0, 1] (otherwise exit 2 naming the intent).
+    - `cost_usd` and `tokens` metrics fill the matching fields, and `durationMs` becomes `latency_ms`.
+    - Other metrics are ignored, so `t.metric('latencyMs', …)` stays a measurement.
+  - `timeout` and `crashed` intents become error records for `pass` and for every `score.*` scorer seen in that run, so a crash is reported as an error and never as a missing case. `skipped`, `todo` and `blocked` produce no records.
+- **Go `emit` package** (public, stdlib plus `unnoise.dev/schema`):
+  - API: `emit.Record(t testing.TB, emit.Result{Scorer, Score, ...})`.
+  - Defaults: `suite` is the top-level test name and `case_id` is the subtest path after it, so `TestRefunds/case_12` becomes suite `TestRefunds`, case `case_12`. `run_id` comes from `$UNNOISE_RUN_ID`, defaulting to `go-test`.
+  - Output: when `$UNNOISE_OUT` names a directory, each test process appends to its own `<binary>-<pid>.jsonl` there. With it unset, `Record` does nothing, so eval suites run as normal tests. One file per process avoids interleaved writes when `go test` runs packages in parallel, on every OS.
+  - An invalid record (score outside [0, 1], missing scorer) calls `t.Errorf`.
+- **Run directories:** an input path that is a directory means every `*.jsonl` and `*.ndjson` file in it, in sorted order. This is how `emit` output gets read.
+- **`@unnoise/emit`** (`packages/emit`):
+  - Plain JavaScript with a hand-written `.d.ts` and no build step. Node 22+, zero dependencies.
+  - `record({suite, caseId, scorer, score, ...})` has the same `$UNNOISE_OUT` / `$UNNOISE_RUN_ID` semantics, using synchronous appends. It's for Evalite, vitest-evals and custom runners.
+  - Tested with `node:test`. **Not published to npm in M3**: publishing needs the `@unnoise` scope and your go-ahead.
+- **End-to-end examples, checked in CI:**
+  - `examples/intended`: a tiny Intended project (pinned `intended@0.1.3`, lockfile checked in). It runs a deterministic toy classifier, whose behavior is chosen by `VARIANT=base|head`, and records `score.correctness`.
+  - `examples/goeval`: the same classifier as a Go eval suite using `emit`.
+  - A new `e2e` CI job runs each example twice (base and head), then runs `unnoise gate` on the results and asserts the exit code. The Intended run output is also kept as golden test data, so the adapter is tested without Node.

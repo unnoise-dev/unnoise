@@ -15,7 +15,6 @@ import (
 	"unnoise.dev/internal/pair"
 	"unnoise.dev/internal/policy"
 	"unnoise.dev/internal/report"
-	"unnoise.dev/schema"
 )
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
@@ -25,7 +24,7 @@ const usage = `usage: unnoise compare [flags] BASE HEAD
        unnoise ingest FILE...
        unnoise help
 
-BASE and HEAD accept comma-separated files. Flags go before arguments.
+BASE and HEAD accept directories or comma-separated files. Flags go before arguments.
 Use "unnoise compare -h" for comparison flags.
 `
 
@@ -232,24 +231,9 @@ func commaList(s string) ([]string, error) {
 }
 
 func normalize(files []string, w io.Writer) error {
-	var records []schema.Record
-	for _, path := range files {
-		f, err := os.Open(path)
-		if err != nil {
-			return fmt.Errorf("%s: %w", path, err)
-		}
-		rs, decodeErr := schema.Decode(f)
-		closeErr := f.Close()
-		if decodeErr != nil {
-			return fmt.Errorf("%s: %w", path, decodeErr)
-		}
-		if closeErr != nil {
-			return fmt.Errorf("%s: %w", path, closeErr)
-		}
-		records = append(records, rs...)
-	}
-	if err := schema.Validate(records); err != nil {
-		return fmt.Errorf("merged files: %w", err)
+	records, err := ingest.Load(files)
+	if err != nil {
+		return err
 	}
 	enc := json.NewEncoder(w)
 	for _, record := range records {

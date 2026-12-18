@@ -1,0 +1,5 @@
+min_effect: 0.1
+gate:
+  scorers: [correctness]
+  slices: [category]
+  on_inconclusive: ignore

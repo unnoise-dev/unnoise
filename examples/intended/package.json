@@ -1,0 +1,11 @@
+{
+  "name": "unnoise-example-intended",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "evals": "intended --reporter ndjson"
+  },
+  "devDependencies": {
+    "intended": "0.1.3"
+  }
+}

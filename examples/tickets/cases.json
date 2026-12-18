@@ -1,0 +1,402 @@
+[
+  {
+    "id": "billing-01",
+    "category": "billing",
+    "text": "Please send the invoice for November."
+  },
+  {
+    "id": "billing-02",
+    "category": "billing",
+    "text": "My card has a duplicate charge."
+  },
+  {
+    "id": "billing-03",
+    "category": "billing",
+    "text": "I need to update my payment method."
+  },
+  {
+    "id": "billing-04",
+    "category": "billing",
+    "text": "Cancel my subscription renewal."
+  },
+  {
+    "id": "billing-05",
+    "category": "billing",
+    "text": "The invoice has the wrong company address."
+  },
+  {
+    "id": "billing-06",
+    "category": "billing",
+    "text": "Why did my monthly charge increase?"
+  },
+  {
+    "id": "billing-07",
+    "category": "billing",
+    "text": "My payment was declined yesterday."
+  },
+  {
+    "id": "billing-08",
+    "category": "billing",
+    "text": "Move our subscription to the annual plan."
+  },
+  {
+    "id": "billing-09",
+    "category": "billing",
+    "text": "Can you split this invoice between two teams?"
+  },
+  {
+    "id": "billing-10",
+    "category": "billing",
+    "text": "A charge appeared after I canceled."
+  },
+  {
+    "id": "billing-11",
+    "category": "billing",
+    "text": "Please confirm my payment arrived."
+  },
+  {
+    "id": "billing-12",
+    "category": "billing",
+    "text": "Our subscription tax seems incorrect."
+  },
+  {
+    "id": "billing-13",
+    "category": "billing",
+    "text": "I need an invoice for order 1042."
+  },
+  {
+    "id": "billing-14",
+    "category": "billing",
+    "text": "The charge for my order is too high."
+  },
+  {
+    "id": "billing-15",
+    "category": "billing",
+    "text": "Change the payment currency to euros."
+  },
+  {
+    "id": "billing-16",
+    "category": "billing",
+    "text": "Reactivate my subscription this week."
+  },
+  {
+    "id": "billing-17",
+    "category": "billing",
+    "text": "This invoice needs our purchase reference."
+  },
+  {
+    "id": "billing-18",
+    "category": "billing",
+    "text": "Explain the pending charge on my account."
+  },
+  {
+    "id": "billing-19",
+    "category": "billing",
+    "text": "Please email a receipt for last month."
+  },
+  {
+    "id": "billing-20",
+    "category": "billing",
+    "text": "The card on file expires tomorrow."
+  },
+  {
+    "id": "orders-01",
+    "category": "orders",
+    "text": "Where is order 301 today?"
+  },
+  {
+    "id": "orders-02",
+    "category": "orders",
+    "text": "Please update the shipping address."
+  },
+  {
+    "id": "orders-03",
+    "category": "orders",
+    "text": "The delivery is running late."
+  },
+  {
+    "id": "orders-04",
+    "category": "orders",
+    "text": "My tracking link does not work."
+  },
+  {
+    "id": "orders-05",
+    "category": "orders",
+    "text": "Can I change the color in my order?"
+  },
+  {
+    "id": "orders-06",
+    "category": "orders",
+    "text": "When does shipping begin for preorders?"
+  },
+  {
+    "id": "orders-07",
+    "category": "orders",
+    "text": "I missed the delivery this morning."
+  },
+  {
+    "id": "orders-08",
+    "category": "orders",
+    "text": "The tracking page shows no movement."
+  },
+  {
+    "id": "orders-09",
+    "category": "orders",
+    "text": "Please combine my two order shipments."
+  },
+  {
+    "id": "orders-10",
+    "category": "orders",
+    "text": "Is express shipping available?"
+  },
+  {
+    "id": "orders-11",
+    "category": "orders",
+    "text": "The delivery arrived at my neighbor."
+  },
+  {
+    "id": "orders-12",
+    "category": "orders",
+    "text": "Tracking says delivered but nothing arrived."
+  },
+  {
+    "id": "orders-13",
+    "category": "orders",
+    "text": "Please cancel order 981 before dispatch."
+  },
+  {
+    "id": "orders-14",
+    "category": "orders",
+    "text": "My shipping label has a typo."
+  },
+  {
+    "id": "orders-15",
+    "category": "orders",
+    "text": "Can you schedule delivery for Friday?"
+  },
+  {
+    "id": "orders-16",
+    "category": "orders",
+    "text": "I need tracking for the replacement."
+  },
+  {
+    "id": "orders-17",
+    "category": "orders",
+    "text": "One item in my order is missing."
+  },
+  {
+    "id": "orders-18",
+    "category": "orders",
+    "text": "The shipping estimate changed again."
+  },
+  {
+    "id": "orders-19",
+    "category": "orders",
+    "text": "My parcel is stuck at the depot."
+  },
+  {
+    "id": "orders-20",
+    "category": "orders",
+    "text": "The package arrived with a broken seal."
+  },
+  {
+    "id": "refunds-01",
+    "category": "refunds",
+    "text": "I need a refund for order 201."
+  },
+  {
+    "id": "refunds-02",
+    "category": "refunds",
+    "text": "Please return the damaged order."
+  },
+  {
+    "id": "refunds-03",
+    "category": "refunds",
+    "text": "Can you reimburse order 203?"
+  },
+  {
+    "id": "refunds-04",
+    "category": "refunds",
+    "text": "My order refund has not arrived."
+  },
+  {
+    "id": "refunds-05",
+    "category": "refunds",
+    "text": "How do I return order 205?"
+  },
+  {
+    "id": "refunds-06",
+    "category": "refunds",
+    "text": "The wrong order arrived and I want a refund."
+  },
+  {
+    "id": "refunds-07",
+    "category": "refunds",
+    "text": "Please refund the canceled order."
+  },
+  {
+    "id": "refunds-08",
+    "category": "refunds",
+    "text": "I need to return half of my order."
+  },
+  {
+    "id": "refunds-09",
+    "category": "refunds",
+    "text": "Can you reimburse the missing order?"
+  },
+  {
+    "id": "refunds-10",
+    "category": "refunds",
+    "text": "Where is the refund for my order?"
+  },
+  {
+    "id": "refunds-11",
+    "category": "refunds",
+    "text": "The order is defective; arrange a return."
+  },
+  {
+    "id": "refunds-12",
+    "category": "refunds",
+    "text": "Please refund order 212 to my card."
+  },
+  {
+    "id": "refunds-13",
+    "category": "refunds",
+    "text": "I want to return the duplicate order."
+  },
+  {
+    "id": "refunds-14",
+    "category": "refunds",
+    "text": "Can I get a refund for this late order?"
+  },
+  {
+    "id": "refunds-15",
+    "category": "refunds",
+    "text": "Please reimburse my lost order."
+  },
+  {
+    "id": "refunds-16",
+    "category": "refunds",
+    "text": "The order was unwanted and needs a return."
+  },
+  {
+    "id": "refunds-17",
+    "category": "refunds",
+    "text": "My refund is still pending."
+  },
+  {
+    "id": "refunds-18",
+    "category": "refunds",
+    "text": "How do I return an unopened item?"
+  },
+  {
+    "id": "refunds-19",
+    "category": "refunds",
+    "text": "I would like my money back for this item."
+  },
+  {
+    "id": "refunds-20",
+    "category": "refunds",
+    "text": "Can you issue store credit for the damaged item?"
+  },
+  {
+    "id": "support-01",
+    "category": "support",
+    "text": "I cannot log in to my account."
+  },
+  {
+    "id": "support-02",
+    "category": "support",
+    "text": "How can I reset my password?"
+  },
+  {
+    "id": "support-03",
+    "category": "support",
+    "text": "The app crashes when I open settings."
+  },
+  {
+    "id": "support-04",
+    "category": "support",
+    "text": "Please help me enable two factor authentication."
+  },
+  {
+    "id": "support-05",
+    "category": "support",
+    "text": "How do I invite a teammate?"
+  },
+  {
+    "id": "support-06",
+    "category": "support",
+    "text": "My profile photo will not upload."
+  },
+  {
+    "id": "support-07",
+    "category": "support",
+    "text": "The dashboard is blank on Safari."
+  },
+  {
+    "id": "support-08",
+    "category": "support",
+    "text": "Can I change the language to Spanish?"
+  },
+  {
+    "id": "support-09",
+    "category": "support",
+    "text": "I cannot find the accessibility settings."
+  },
+  {
+    "id": "support-10",
+    "category": "support",
+    "text": "How do I export my personal data?"
+  },
+  {
+    "id": "support-11",
+    "category": "support",
+    "text": "Notifications stopped working yesterday."
+  },
+  {
+    "id": "support-12",
+    "category": "support",
+    "text": "The search bar freezes on mobile."
+  },
+  {
+    "id": "support-13",
+    "category": "support",
+    "text": "Please help me close my account."
+  },
+  {
+    "id": "support-14",
+    "category": "support",
+    "text": "Where can I find the API documentation?"
+  },
+  {
+    "id": "support-15",
+    "category": "support",
+    "text": "My email verification link expired."
+  },
+  {
+    "id": "support-16",
+    "category": "support",
+    "text": "How do I rename our workspace?"
+  },
+  {
+    "id": "support-17",
+    "category": "support",
+    "text": "The app keeps signing me out."
+  },
+  {
+    "id": "support-18",
+    "category": "support",
+    "text": "Can I connect a second device?"
+  },
+  {
+    "id": "support-19",
+    "category": "support",
+    "text": "The invoice export button crashes the app."
+  },
+  {
+    "id": "support-20",
+    "category": "support",
+    "text": "The order history screen has unreadable text."
+  }
+]

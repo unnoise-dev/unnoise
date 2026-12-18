@@ -2,3 +2,6 @@
 /unnoise
 *.test
 *.out
+node_modules/
+examples/intended/out/
+examples/intended/.intended/
