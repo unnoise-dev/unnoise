@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -14,11 +15,11 @@ import (
 )
 
 func TestEmitterProcess(t *testing.T) {
+	t.Parallel()
 	mode := os.Getenv("UNNOISE_EMIT_TEST")
 	if mode == "" {
 		return
 	}
-	os.Args[0] = "toy eval.test"
 	switch mode {
 	case "noop":
 		emit.Record(t, emit.Result{Score: math.NaN()})
@@ -30,8 +31,24 @@ func TestEmitterProcess(t *testing.T) {
 		emit.Record(t, emit.Result{Scorer: "q", Tokens: new(math.Inf(1))})
 	case "trial":
 		emit.Record(t, emit.Result{Scorer: "q", Trial: -1})
+	case "retry":
+		path := filepath.Join(os.Getenv("UNNOISE_OUT"), fmt.Sprintf("toy_eval-%d.jsonl", os.Getpid()))
+		if err := os.MkdirAll(path, 0755); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if err := os.Remove(path); err != nil {
+				t.Fatal(err)
+			}
+			emit.Record(t, emit.Result{CaseID: "retry", Scorer: "q", Score: .5})
+			emit.Record(t, emit.Result{CaseID: "append", Scorer: "q", Score: 1})
+		})
+		emit.Record(t, emit.Result{Scorer: "q", Score: 0})
 	case "defaults":
-		t.Run("case/nested", func(t *testing.T) { emit.Record(t, emit.Result{Scorer: "q", Score: .75}) })
+		t.Run("case/nested", func(t *testing.T) {
+			t.Parallel()
+			emit.Record(t, emit.Result{Scorer: "q", Score: .75})
+		})
 		emit.Record(t, emit.Result{Scorer: "top", Score: 1})
 	case "fields":
 		emit.Record(t, emit.Result{Suite: "s", CaseID: "c", Trial: 2, OutputID: "o", Scorer: "q", Score: .5, Pass: new(true), Tags: []string{"category:refunds"}, CostUSD: new(.01), LatencyMS: new(3.0), Tokens: new(42.0), Model: "m", ConfigHash: "cfg", Commit: "abc"})
@@ -50,6 +67,7 @@ func process(t *testing.T, mode, runID string) ([]schema.Record, []string, strin
 	t.Helper()
 	dir := t.TempDir()
 	cmd := exec.Command(os.Args[0], "-test.run=^TestEmitterProcess$", "-test.count=1")
+	cmd.Args[0] = "toy eval.test"
 	cmd.Env = append(os.Environ(), "UNNOISE_EMIT_TEST="+mode, "UNNOISE_RUN_ID="+runID, "UNNOISE_OUT="+dir)
 	if mode == "noop" {
 		cmd.Env = append(cmd.Env, "UNNOISE_OUT=")
@@ -84,6 +102,7 @@ func TestDefaults(t *testing.T) {
 	if !strings.HasPrefix(filepath.Base(files[0]), "toy_eval-") {
 		t.Fatal(files)
 	}
+	slices.SortFunc(rs, func(a, b schema.Record) int { return strings.Compare(a.Scorer, b.Scorer) })
 	if rs[0].RunID != "go-test" || rs[0].Suite != "TestEmitterProcess" || rs[0].CaseID != "case/nested" || rs[0].Trial != 0 || rs[0].OutputID != "case/nested/0" || *rs[0].Score != .75 || rs[1].CaseID != "TestEmitterProcess" {
 		t.Fatalf("%+v", rs)
 	}
@@ -129,5 +148,16 @@ func TestParallel(t *testing.T) {
 	}
 	if err := schema.Validate(rs); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestRetryOpenAndAppend(t *testing.T) {
+	t.Parallel()
+	rs, files, out, err := process(t, "retry", "")
+	if err == nil || !strings.Contains(out, "emit:") || len(rs) != 2 || len(files) != 1 {
+		t.Fatalf("%v %s: %v, records: %+v", err, out, files, rs)
+	}
+	if rs[0].CaseID != "retry" || *rs[0].Score != .5 || rs[1].CaseID != "append" || *rs[1].Score != 1 {
+		t.Fatalf("retry or append lost: %+v", rs)
 	}
 }

@@ -22,6 +22,7 @@ var docBlock = regexp.MustCompile("(?s)```sh\n(unnoise [^\n]*)\n```\n<!-- output
 // checks the printed output and exit code, so the docs cannot drift from the
 // tool. go test -update rewrites the blocks.
 func TestDocsOutput(t *testing.T) {
+	t.Parallel()
 	root, err := filepath.Abs(filepath.Join("..", ".."))
 	if err != nil {
 		t.Fatal(err)
@@ -31,7 +32,7 @@ func TestDocsOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 	docs = append(docs, filepath.Join(root, "README.md"))
-	t.Chdir(filepath.Join(root, "examples", "quickstart"))
+	dir := filepath.Join(root, "examples", "quickstart")
 	total := 0
 	for _, doc := range docs {
 		data, err := os.ReadFile(doc)
@@ -44,7 +45,7 @@ func TestDocsOutput(t *testing.T) {
 			total++
 			args := strings.Fields(string(m[1]))[1:]
 			var stdout, stderr bytes.Buffer
-			code := run(args, &stdout, &stderr)
+			code := run(args, dir, &stdout, &stderr)
 			got := stdout.String() + stderr.String()
 			wantCode, _ := strconv.Atoi(string(m[2]))
 			if code == wantCode && got == string(m[3]) {
@@ -85,6 +86,7 @@ func TestQuickstartData(t *testing.T) {
 // TestReadmeFixedGateNumbers checks the averages the README quotes for the
 // fixed-threshold gate against the sample data.
 func TestReadmeFixedGateNumbers(t *testing.T) {
+	t.Parallel()
 	readme, err := os.ReadFile(filepath.Join("..", "..", "README.md"))
 	if err != nil {
 		t.Fatal(err)

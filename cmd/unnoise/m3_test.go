@@ -12,6 +12,7 @@ import (
 )
 
 func TestIntendedGoldenGate(t *testing.T) {
+	t.Parallel()
 	base := filepath.Join("..", "..", "testdata", "intended", "base.ndjson")
 	head := filepath.Join("..", "..", "testdata", "intended", "head.ndjson")
 	policy := filepath.Join("..", "..", "examples", "tickets", "policy.yaml")
@@ -60,10 +61,11 @@ func TestIntendedGoldenGate(t *testing.T) {
 }
 
 func TestM3InputErrors(t *testing.T) {
+	t.Parallel()
 	bad := writeInput(t, t.TempDir(), "intended.ndjson", `{"v":1,"type":"run:start","runId":"r"}`+"\n"+`{"v":1,"type":"intent:end","id":"bad-intent","status":"passed","final":true,"metrics":{"score.correctness":2}}`+"\n"+`{"v":1,"type":"run:end","status":"passed"}`)
 	for _, args := range [][]string{{"ingest", t.TempDir()}, {"ingest", bad}, {"compare", bad, bad}} {
 		var out, err bytes.Buffer
-		if code := run(args, &out, &err); code != 2 || out.Len() != 0 {
+		if code := run(args, ".", &out, &err); code != 2 || out.Len() != 0 {
 			t.Fatalf("%d %s %s", code, &out, &err)
 		}
 		if args[1] == bad && (!strings.Contains(err.String(), bad) || !strings.Contains(err.String(), "bad-intent")) {

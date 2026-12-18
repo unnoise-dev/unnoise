@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -18,7 +19,7 @@ import (
 	"unnoise.dev/internal/report"
 )
 
-func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
+func main() { os.Exit(run(os.Args[1:], ".", os.Stdout, os.Stderr)) }
 
 // version is set by release builds (-X main.version=...).
 var version = "dev"
@@ -37,7 +38,7 @@ Use "unnoise compare -h" for comparison flags.
 Use "unnoise flaky -h" or "unnoise judge-check -h" for reliability flags.
 `
 
-func run(args []string, stdout, stderr io.Writer) int {
+func run(args []string, dir string, stdout, stderr io.Writer) int {
 	fail := func(err error) int {
 		fmt.Fprintf(stderr, "unnoise: %v\n", err)
 		return 2
@@ -55,9 +56,9 @@ func run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stdout, "unnoise %s\n", version)
 		return 0
 	case "compare", "gate", "plan":
-		return runCompare(args[0], args[1:], stdout, stderr)
+		return runCompare(args[0], args[1:], dir, stdout, stderr)
 	case "flaky", "judge-check":
-		return runReliability(args[0], args[1:], stdout, stderr)
+		return runReliability(args[0], args[1:], dir, stdout, stderr)
 	case "ingest":
 		fs := flag.NewFlagSet("ingest", flag.ContinueOnError)
 		fs.SetOutput(io.Discard)
@@ -71,7 +72,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 		if fs.NArg() == 0 {
 			return fail(fmt.Errorf("ingest requires at least one file"))
 		}
-		if err := normalize(fs.Args(), stdout); err != nil {
+		if err := normalize(resolvePaths(dir, fs.Args()), stdout); err != nil {
 			return fail(err)
 		}
 		return 0
@@ -82,7 +83,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 	}
 }
 
-func runCompare(command string, args []string, stdout, stderr io.Writer) int {
+func runCompare(command string, args []string, dir string, stdout, stderr io.Writer) int {
 	fail := func(err error) int {
 		fmt.Fprintf(stderr, "unnoise: %v\n", err)
 		return 2
@@ -133,7 +134,7 @@ func runCompare(command string, args []string, stdout, stderr io.Writer) int {
 	flags := p
 	var found bool
 	var err error
-	p, found, err = policy.Load(policyPath)
+	p, found, err = policy.Load(dir, policyPath)
 	if err != nil {
 		return fail(err)
 	}
@@ -200,11 +201,11 @@ func runCompare(command string, args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return fail(fmt.Errorf("HEAD: %w", err))
 	}
-	base, err := ingest.Read(baseFiles, baseID)
+	base, err := ingest.Read(resolvePaths(dir, baseFiles), baseID)
 	if err != nil {
 		return fail(err)
 	}
-	head, err := ingest.Read(headFiles, headID)
+	head, err := ingest.Read(resolvePaths(dir, headFiles), headID)
 	if err != nil {
 		return fail(err)
 	}
@@ -233,7 +234,7 @@ func runCompare(command string, args []string, stdout, stderr io.Writer) int {
 		if err := report.Markdown(&markdown, r, explain); err != nil {
 			return fail(err)
 		}
-		if err := os.WriteFile(markdownOut, []byte(markdown.String()), 0644); err != nil {
+		if err := os.WriteFile(resolvePaths(dir, []string{markdownOut})[0], []byte(markdown.String()), 0644); err != nil {
 			return fail(err)
 		}
 	}
@@ -276,4 +277,13 @@ func normalize(files []string, w io.Writer) error {
 		}
 	}
 	return nil
+}
+
+func resolvePaths(dir string, paths []string) []string {
+	for i, path := range paths {
+		if dir != "." && !filepath.IsAbs(path) {
+			paths[i] = filepath.Join(dir, path)
+		}
+	}
+	return paths
 }

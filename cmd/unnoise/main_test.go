@@ -40,16 +40,23 @@ func demoArgs(scenario int, asJSON bool) []string {
 
 func invoke(t *testing.T, args []string, wantCode int) []byte {
 	t.Helper()
+	return invokeIn(t, ".", args, wantCode)
+}
+
+func invokeIn(t *testing.T, dir string, args []string, wantCode int) []byte {
+	t.Helper()
 	var stdout, stderr bytes.Buffer
-	if code := run(args, &stdout, &stderr); code != wantCode || stderr.Len() != 0 {
+	if code := run(args, dir, &stdout, &stderr); code != wantCode || stderr.Len() != 0 {
 		t.Fatalf("run(%v) = %d, want %d; stderr: %s", args, code, wantCode, stderr.String())
 	}
 	return stdout.Bytes()
 }
 
 func TestDemoGoldensAndStory(t *testing.T) {
+	t.Parallel()
 	for scenario := 1; scenario <= 2; scenario++ {
 		t.Run(fmt.Sprint(scenario), func(t *testing.T) {
+			t.Parallel()
 			wantCode := scenario - 1
 			p := policy.Default()
 			if scenario == 2 {
@@ -165,6 +172,7 @@ func scoreMeans(t *testing.T, path string) (overall, refunds float64) {
 }
 
 func TestCompareDeterminism(t *testing.T) {
+	t.Parallel()
 	for scenario := 1; scenario <= 2; scenario++ {
 		for _, asJSON := range []bool{false, true} {
 			args := demoArgs(scenario, asJSON)
@@ -178,6 +186,7 @@ func TestCompareDeterminism(t *testing.T) {
 }
 
 func TestUsageAndErrors(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		args    []string
 		code    int
@@ -203,8 +212,9 @@ func TestUsageAndErrors(t *testing.T) {
 		{[]string{"ingest", "absent.jsonl"}, 2, "absent.jsonl"},
 	} {
 		t.Run(strings.Join(tc.args, " "), func(t *testing.T) {
+			t.Parallel()
 			var stdout, stderr bytes.Buffer
-			if got := run(tc.args, &stdout, &stderr); got != tc.code {
+			if got := run(tc.args, ".", &stdout, &stderr); got != tc.code {
 				t.Fatalf("code=%d, want %d; %s", got, tc.code, stderr.String())
 			}
 			out := stdout.String()
@@ -233,6 +243,7 @@ func writeInput(t *testing.T, dir, name, input string) string {
 }
 
 func TestIngestAndRunSelection(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	line := `{"schema":"unnoise/v1","run_id":"base","suite":"s","case_id":"a","scorer":"q","pass":true,"tags":["x"],"extension":{"x":7}}` + "\n"
 	base := writeInput(t, dir, "base.jsonl", line)
@@ -263,20 +274,21 @@ func TestIngestAndRunSelection(t *testing.T) {
 		{[]string{"compare", "--base-run", "other", joined, head}, "not found"},
 	} {
 		var stdout, stderr bytes.Buffer
-		if code := run(tc.args, &stdout, &stderr); code != 2 || stdout.Len() != 0 || !strings.Contains(stderr.String(), tc.message) {
+		if code := run(tc.args, ".", &stdout, &stderr); code != 2 || stdout.Len() != 0 || !strings.Contains(stderr.String(), tc.message) {
 			t.Fatalf("unexpected input error: %d %s %s", code, stdout.String(), stderr.String())
 		}
 	}
 	bad := writeInput(t, dir, "bad.jsonl", line+"{bad}\n")
 	for _, args := range [][]string{{"ingest", bad}, {"compare", bad, head}} {
 		var stdout, stderr bytes.Buffer
-		if code := run(args, &stdout, &stderr); code != 2 || !strings.Contains(stderr.String(), bad+": line 2:") {
+		if code := run(args, ".", &stdout, &stderr); code != 2 || !strings.Contains(stderr.String(), bad+": line 2:") {
 			t.Fatalf("lost file/line error: %d %s", code, stderr.String())
 		}
 	}
 }
 
 func TestCommaSeparatedFilesAndExplain(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	path := filepath.Join(demoDir(1), "base.jsonl")
 	data, err := os.ReadFile(path)
@@ -305,15 +317,17 @@ type failingWriter struct{}
 func (failingWriter) Write([]byte) (int, error) { return 0, errors.New("write failed") }
 
 func TestOutputFailure(t *testing.T) {
+	t.Parallel()
 	for _, args := range [][]string{demoArgs(1, false), demoArgs(1, true), {"ingest", filepath.Join(demoDir(1), "base.jsonl")}} {
 		var stderr bytes.Buffer
-		if code := run(args, failingWriter{}, &stderr); code != 2 || !strings.Contains(stderr.String(), "unnoise: write failed") {
+		if code := run(args, ".", failingWriter{}, &stderr); code != 2 || !strings.Contains(stderr.String(), "unnoise: write failed") {
 			t.Fatalf("lost write error: %d %s", code, stderr.String())
 		}
 	}
 }
 
 func TestCompareSpeed(t *testing.T) {
+	t.Parallel()
 	if testing.Short() {
 		t.Skip("speed check skipped under -short")
 	}
@@ -335,7 +349,7 @@ func TestCompareSpeed(t *testing.T) {
 	}
 	start := time.Now()
 	var stderr bytes.Buffer
-	code := run([]string{"compare", paths[0], paths[1]}, io.Discard, &stderr)
+	code := run([]string{"compare", paths[0], paths[1]}, ".", io.Discard, &stderr)
 	elapsed := time.Since(start)
 	if code == 2 {
 		t.Fatal(stderr.String())
@@ -347,6 +361,7 @@ func TestCompareSpeed(t *testing.T) {
 }
 
 func TestUnknownGateNames(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	line := `{"schema":"unnoise/v1","run_id":"r","suite":"s","case_id":"a","scorer":"correctness","score":1,"tags":["category:x"]}` + "\n"
 	f := writeInput(t, dir, "in.jsonl", line)
@@ -355,16 +370,36 @@ func TestUnknownGateNames(t *testing.T) {
 		{"compare", "--slices", "categroy", f, f},
 	} {
 		var stdout, stderr bytes.Buffer
-		if code := run(args, &stdout, &stderr); code != 2 || !strings.Contains(stderr.String(), "available:") {
+		if code := run(args, ".", &stdout, &stderr); code != 2 || !strings.Contains(stderr.String(), "available:") {
 			t.Fatalf("%v: code=%d stderr=%q", args, code, stderr.String())
 		}
 	}
 }
 
 func TestVersion(t *testing.T) {
+	t.Parallel()
 	for _, arg := range []string{"version", "--version"} {
 		if out := string(invoke(t, []string{arg}, 0)); out != "unnoise dev\n" {
 			t.Errorf("%s: %q", arg, out)
 		}
+	}
+}
+
+func TestWorkingDirectoryPaths(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	path := writeInput(t, dir, "run.jsonl", string(reliabilityData(t, "flaky")))
+	if got := invokeIn(t, dir, []string{"ingest", "run.jsonl"}, 0); !bytes.Equal(got, invoke(t, []string{"ingest", path}, 0)) {
+		t.Fatal("relative ingest input changed records")
+	}
+	policyPath := writeInput(t, dir, "policy.yaml", "{}")
+	args := []string{"gate", "--policy", "policy.yaml", "--markdown-out", "comment.md", "run.jsonl", "run.jsonl"}
+	got := invokeIn(t, dir, args, 0)
+	if !bytes.Equal(got, invoke(t, []string{"gate", "--policy", policyPath, path, path}, 0)) {
+		t.Fatal("relative gate paths changed output")
+	}
+	md, err := os.ReadFile(filepath.Join(dir, "comment.md"))
+	if err != nil || !bytes.Equal(md, invoke(t, []string{"compare", "--policy", policyPath, "--format", "markdown", path, path}, 0)) {
+		t.Fatalf("relative markdown output: %s (%v)", md, err)
 	}
 }

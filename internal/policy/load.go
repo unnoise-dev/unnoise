@@ -5,6 +5,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -13,13 +14,16 @@ import (
 )
 
 // Load applies a strict YAML file over defaults. An empty path discovers the
-// local policy, allowing compare to work without a project configuration.
+// policy in dir, allowing compare to work without a project configuration.
 // Validate after flag overrides so they can replace invalid file values.
-func Load(path string) (p Policy, found bool, err error) {
+func Load(dir, path string) (p Policy, found bool, err error) {
 	p = Default()
 	explicit := path != ""
 	if !explicit {
 		path = ".unnoise.yaml"
+	}
+	if !filepath.IsAbs(path) && dir != "." {
+		path = filepath.Join(dir, path)
 	}
 	f, err := os.Open(path)
 	if !explicit && os.IsNotExist(err) {

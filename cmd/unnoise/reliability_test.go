@@ -73,6 +73,7 @@ func reliabilityGolden(t *testing.T, path string, data []byte) {
 }
 
 func TestReliabilityGoldens(t *testing.T) {
+	t.Parallel()
 	if *update {
 		if err := os.MkdirAll(reliabilityDir(), 0755); err != nil {
 			t.Fatal(err)
@@ -111,6 +112,7 @@ func TestReliabilityGoldens(t *testing.T) {
 }
 
 func TestReliabilityExitTwo(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	single := writeInput(t, dir, "single.jsonl", `{"schema":"unnoise/v1","run_id":"r","suite":"s","case_id":"c","scorer":"q","score":1}`+"\n")
 	for _, tc := range []struct {
@@ -131,7 +133,7 @@ func TestReliabilityExitTwo(t *testing.T) {
 		{[]string{"flaky", filepath.Join(dir, "missing")}, "missing"},
 	} {
 		var out, stderr bytes.Buffer
-		if code := run(tc.args, &out, &stderr); code != 2 || out.Len() != 0 || !strings.Contains(stderr.String(), tc.want) {
+		if code := run(tc.args, ".", &out, &stderr); code != 2 || out.Len() != 0 || !strings.Contains(stderr.String(), tc.want) {
 			t.Fatalf("%v: %d %s %s", tc.args, code, out.String(), stderr.String())
 		}
 	}
@@ -144,13 +146,14 @@ func TestReliabilityExitTwo(t *testing.T) {
 }
 
 func TestReliabilityRunSelectionAndInputs(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	for _, command := range []string{"flaky", "judge-check"} {
 		data := reliabilityData(t, command)
 		multi := append(bytes.Clone(data), bytes.ReplaceAll(data, []byte(`"run_id":"`+command+`"`), []byte(`"run_id":"other"`))...)
 		path := writeInput(t, dir, command+".jsonl", string(multi))
 		var out, stderr bytes.Buffer
-		if code := run([]string{command, path}, &out, &stderr); code != 2 || !strings.Contains(stderr.String(), "--run") || strings.Contains(stderr.String(), "--base-run") {
+		if code := run([]string{command, path}, ".", &out, &stderr); code != 2 || !strings.Contains(stderr.String(), "--run") || strings.Contains(stderr.String(), "--base-run") {
 			t.Fatalf("%d %s", code, stderr.String())
 		}
 		selected := invoke(t, []string{command, "--run", command, "--json", path}, 0)
@@ -160,7 +163,7 @@ func TestReliabilityRunSelectionAndInputs(t *testing.T) {
 		}
 		out.Reset()
 		stderr.Reset()
-		if code := run([]string{command, "--run", "absent", path}, &out, &stderr); code != 2 || !strings.Contains(stderr.String(), "available run ids") {
+		if code := run([]string{command, "--run", "absent", path}, ".", &out, &stderr); code != 2 || !strings.Contains(stderr.String(), "available run ids") {
 			t.Fatal("missing unknown run explanation")
 		}
 		splitDir := filepath.Join(dir, command)
@@ -181,7 +184,7 @@ func TestReliabilityRunSelectionAndInputs(t *testing.T) {
 			}
 			args = append(args, one)
 			stderr.Reset()
-			if code := run(args, failingWriter{}, &stderr); code != 2 || !strings.Contains(stderr.String(), "write failed") {
+			if code := run(args, ".", failingWriter{}, &stderr); code != 2 || !strings.Contains(stderr.String(), "write failed") {
 				t.Fatalf("lost writer error: %d %s", code, stderr.String())
 			}
 		}
@@ -189,27 +192,27 @@ func TestReliabilityRunSelectionAndInputs(t *testing.T) {
 }
 
 func TestReliabilityPolicyAndFlags(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
-	flaky := writeInput(t, dir, "flaky.jsonl", string(reliabilityData(t, "flaky")))
-	judge := writeInput(t, dir, "judge.jsonl", string(reliabilityData(t, "judge-check")))
-	t.Chdir(dir)
-	invoke(t, []string{"judge-check", judge}, 0)
+	flaky := filepath.Base(writeInput(t, dir, "flaky.jsonl", string(reliabilityData(t, "flaky"))))
+	judge := filepath.Base(writeInput(t, dir, "judge.jsonl", string(reliabilityData(t, "judge-check"))))
+	invokeIn(t, dir, []string{"judge-check", judge}, 0)
 	writeInput(t, dir, ".unnoise.yaml", "seed: 9\nerrors: exclude\nconfidence: 0.8\npass_threshold: 0.95\ngate: {scorers: [noisy], on_regression: warn}\n")
 	var j reliability.JudgeReport
-	if err := json.Unmarshal(invoke(t, []string{"judge-check", "--json", judge}, 1), &j); err != nil {
+	if err := json.Unmarshal(invokeIn(t, dir, []string{"judge-check", "--json", judge}, 1), &j); err != nil {
 		t.Fatal(err)
 	}
 	if j.Seed != 9 || j.ErrorsMode != "exclude" || j.Confidence != 0.95 || !j.Rows[2].Gated || j.Rows[0].Gated {
 		t.Fatalf("policy not applied: %+v", j)
 	}
 	var f reliability.FlakyReport
-	if err := json.Unmarshal(invoke(t, []string{"flaky", "--json", "--top", "1", "--min-sd", "1", flaky}, 0), &f); err != nil {
+	if err := json.Unmarshal(invokeIn(t, dir, []string{"flaky", "--json", "--top", "1", "--min-sd", "1", flaky}, 0), &f); err != nil {
 		t.Fatal(err)
 	}
 	if len(f.Cases) != 1 || f.Seed != 9 || f.MinSD != 1 || f.ErrorsMode != "exclude" || f.Summaries[0].Cases != 4 || f.Summaries[0].Flaky != 0 || f.PassThreshold != 0.95 {
 		t.Fatalf("flags or policy not applied: %+v", f)
 	}
-	if err := json.Unmarshal(invoke(t, []string{"judge-check", "--json", "--seed", "0", judge}, 1), &j); err != nil {
+	if err := json.Unmarshal(invokeIn(t, dir, []string{"judge-check", "--json", "--seed", "0", judge}, 1), &j); err != nil {
 		t.Fatal(err)
 	}
 	if j.Seed != 0 || j.ErrorsMode != "exclude" {
@@ -217,18 +220,23 @@ func TestReliabilityPolicyAndFlags(t *testing.T) {
 	}
 	// A loaded policy with no named gating scorers never gates every scorer.
 	other := writeInput(t, dir, "other.yaml", "{}")
-	invoke(t, []string{"judge-check", "--policy", other, judge}, 0)
+	invokeIn(t, dir, []string{"judge-check", "--policy", other, judge}, 0)
 	bad := writeInput(t, dir, "bad.yaml", "gate: {scorers: [typo]}")
 	var out, stderr bytes.Buffer
-	if code := run([]string{"judge-check", "--policy", bad, judge}, &out, &stderr); code != 2 || !strings.Contains(stderr.String(), "available") {
+	if code := run([]string{"judge-check", "--policy", bad, judge}, dir, &out, &stderr); code != 2 || !strings.Contains(stderr.String(), "available") {
 		t.Fatalf("unknown scorer: %d %s", code, stderr.String())
 	}
 }
 
 // TestRealRun pins both commands on the committed Haiku run (examples/realrun).
 func TestRealRun(t *testing.T) {
-	input := filepath.Join("..", "..", "testdata", "realrun", "run.jsonl")
+	t.Parallel()
+	dir, err := filepath.Abs(filepath.Join("..", "..", "testdata", "realrun"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := filepath.Join(dir, "run.jsonl")
 	for _, command := range []string{"flaky", "judge-check"} {
-		reliabilityGolden(t, filepath.Join("..", "..", "testdata", "realrun", command+".txt"), invoke(t, []string{command, input}, 0))
+		reliabilityGolden(t, filepath.Join(dir, command+".txt"), invoke(t, []string{command, input}, 0))
 	}
 }

@@ -13,6 +13,7 @@ import (
 )
 
 func TestPlanGoldens(t *testing.T) {
+	t.Parallel()
 	for scenario := 1; scenario <= 2; scenario++ {
 		for _, asJSON := range []bool{false, true} {
 			args := demoArgs(scenario, asJSON)
@@ -43,6 +44,7 @@ func TestPlanGoldens(t *testing.T) {
 }
 
 func TestPlanUsageAndErrors(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		args []string
 		want string
@@ -61,7 +63,7 @@ func TestPlanUsageAndErrors(t *testing.T) {
 		{[]string{"plan", "--markdown-out", "out"}, "flag provided"},
 	} {
 		var out, stderr bytes.Buffer
-		if code := run(tc.args, &out, &stderr); code != 2 || out.Len() != 0 || !strings.Contains(stderr.String(), tc.want) {
+		if code := run(tc.args, ".", &out, &stderr); code != 2 || out.Len() != 0 || !strings.Contains(stderr.String(), tc.want) {
 			t.Fatalf("%v: %d %s %s", tc.args, code, out.String(), stderr.String())
 		}
 	}
@@ -73,13 +75,14 @@ func TestPlanUsageAndErrors(t *testing.T) {
 		args := demoArgs(1, asJSON)
 		args[0] = "plan"
 		var stderr bytes.Buffer
-		if code := run(args, failingWriter{}, &stderr); code != 2 || !strings.Contains(stderr.String(), "write failed") {
+		if code := run(args, ".", failingWriter{}, &stderr); code != 2 || !strings.Contains(stderr.String(), "write failed") {
 			t.Fatal(code, stderr.String())
 		}
 	}
 }
 
 func TestPlanRunSelectionPolicyAndRepeatedTrials(t *testing.T) {
+	t.Parallel()
 	dir := t.TempDir()
 	var data strings.Builder
 	for _, run := range []string{"base", "head"} {
@@ -95,7 +98,7 @@ func TestPlanRunSelectionPolicyAndRepeatedTrials(t *testing.T) {
 	}
 	path := writeInput(t, dir, "pilot.jsonl", data.String())
 	var out, stderr bytes.Buffer
-	if code := run([]string{"plan", path, path}, &out, &stderr); code != 2 || !strings.Contains(stderr.String(), "multiple run ids") {
+	if code := run([]string{"plan", path, path}, ".", &out, &stderr); code != 2 || !strings.Contains(stderr.String(), "multiple run ids") {
 		t.Fatal(code, stderr.String())
 	}
 	p := writeInput(t, dir, "policy.yaml", "confidence: 0.9\nmin_effect: 0.1\nerrors: exclude\ngate: {scorers: [q], slices: [category]}\n")
@@ -121,10 +124,11 @@ func TestPlanRunSelectionPolicyAndRepeatedTrials(t *testing.T) {
 }
 
 func TestFlakyKFlag(t *testing.T) {
+	t.Parallel()
 	path := filepath.Join(reliabilityDir(), "flaky.jsonl")
 	for _, k := range []string{"0", "-1"} {
 		var out, stderr bytes.Buffer
-		if code := run([]string{"flaky", "--k", k, path}, &out, &stderr); code != 2 || !strings.Contains(stderr.String(), "k: must be positive") {
+		if code := run([]string{"flaky", "--k", k, path}, ".", &out, &stderr); code != 2 || !strings.Contains(stderr.String(), "k: must be positive") {
 			t.Fatal(code, stderr.String())
 		}
 	}

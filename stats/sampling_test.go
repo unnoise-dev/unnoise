@@ -31,18 +31,23 @@ func copyCases(cs []PairedCase) []PairedCase {
 	return out
 }
 
+func samplingVariants(n int) (cs, reversed, swapped []PairedCase) {
+	cs = sampleCases(n)
+	reversed, swapped = copyCases(cs), copyCases(cs)
+	slices.Reverse(reversed)
+	for i := range cs {
+		slices.Reverse(reversed[i].Base)
+		slices.Reverse(reversed[i].Head)
+		swapped[i].Base, swapped[i].Head = swapped[i].Head, swapped[i].Base
+	}
+	return
+}
+
 func TestSamplingProperties(t *testing.T) {
 	t.Parallel()
 	for _, n := range []int{8, 16, 23, 40} {
-		cs := sampleCases(n)
+		cs, reversed, swapped := samplingVariants(n)
 		before := copyCases(cs)
-		reversed, swapped := copyCases(cs), copyCases(cs)
-		slices.Reverse(reversed)
-		for i := range cs {
-			slices.Reverse(reversed[i].Base)
-			slices.Reverse(reversed[i].Head)
-			swapped[i].Base, swapped[i].Head = swapped[i].Head, swapped[i].Base
-		}
 		cfg := Config{Seed: 12345, Resamples: 3000, Confidence: 0.9}
 		for _, method := range []struct {
 			name string
@@ -56,6 +61,8 @@ func TestSamplingProperties(t *testing.T) {
 		} {
 			t.Run(method.name+"/n="+strconv.Itoa(n), func(t *testing.T) {
 				t.Parallel()
+				cs, reversed, swapped := samplingVariants(n)
+				before := copyCases(cs)
 				iv := method.fn(cs, cfg)
 				if iv != method.fn(cs, cfg) || iv != method.fn(reversed, cfg) {
 					t.Fatal("interval depends on input order or is nondeterministic")
@@ -70,6 +77,9 @@ func TestSamplingProperties(t *testing.T) {
 					if iv == method.fn(cs, otherCfg) {
 						t.Fatal("different seeds produced identical intervals")
 					}
+				}
+				if !reflect.DeepEqual(cs, before) {
+					t.Fatal("sampling mutated input")
 				}
 			})
 		}

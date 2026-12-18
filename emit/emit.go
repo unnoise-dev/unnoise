@@ -48,10 +48,12 @@ type Result struct {
 	Error string
 }
 
-var output struct {
+type processOutput struct {
 	sync.Mutex
 	file *os.File
 }
+
+var output = &processOutput{}
 
 // Record reports invalid observations through t so broken eval output fails tests.
 // With UNNOISE_OUT unset it does nothing. The first enabled call opens the process
@@ -98,9 +100,14 @@ func Record(t testing.TB, result Result) {
 		return
 	}
 	data = append(data, '\n')
-	output.Lock()
-	defer output.Unlock()
-	if output.file == nil {
+	output.write(t, dir, data)
+}
+
+func (o *processOutput) write(t testing.TB, dir string, data []byte) {
+	t.Helper()
+	o.Lock()
+	defer o.Unlock()
+	if o.file == nil {
 		if err := os.MkdirAll(dir, 0755); err != nil {
 			t.Errorf("emit: %v", err)
 			return
@@ -113,13 +120,14 @@ func Record(t testing.TB, result Result) {
 			return '_'
 		}, name)
 		path := filepath.Join(dir, fmt.Sprintf("%s-%d.jsonl", name, os.Getpid()))
-		output.file, err = os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+		var err error
+		o.file, err = os.OpenFile(path, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
 		if err != nil {
 			t.Errorf("emit: %v", err)
 			return
 		}
 	}
-	n, err := output.file.Write(data)
+	n, err := o.file.Write(data)
 	if err == nil && n != len(data) {
 		err = io.ErrShortWrite
 	}

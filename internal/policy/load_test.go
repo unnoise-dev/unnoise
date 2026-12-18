@@ -36,7 +36,7 @@ gate:
   max_base_age: 36h
 report_slices: [difficulty]
 `)
-	p, found, err := Load(path)
+	p, found, err := Load(".", path)
 	if err != nil || !found {
 		t.Fatalf("Load: found=%v err=%v", found, err)
 	}
@@ -60,7 +60,7 @@ func TestStrictPolicy(t *testing.T) {
 		t.Run(data, func(t *testing.T) {
 			t.Parallel()
 			path := writePolicy(t, "bad.yaml", data)
-			if _, _, err := Load(path); err == nil || !strings.Contains(err.Error(), path) {
+			if _, _, err := Load(".", path); err == nil || !strings.Contains(err.Error(), path) {
 				t.Fatalf("expected filename and strict decode error: %v", err)
 			}
 		})
@@ -68,27 +68,28 @@ func TestStrictPolicy(t *testing.T) {
 }
 
 func TestDiscoveryAndDefaults(t *testing.T) {
-	t.Chdir(t.TempDir())
-	p, found, err := Load("")
+	t.Parallel()
+	dir := t.TempDir()
+	p, found, err := Load(dir, "")
 	if err != nil || found || !reflect.DeepEqual(p, Default()) {
 		t.Fatalf("no local policy: %+v %v %v", p, found, err)
 	}
-	if _, _, err := Load("missing.yaml"); err == nil {
+	if _, _, err := Load(dir, "missing.yaml"); err == nil {
 		t.Fatal("explicit missing policy accepted")
 	}
 	for _, data := range []string{"", "{}", "gate: {scorers: null, slices: null}\nreport_slices: null"} {
-		if err := os.WriteFile(".unnoise.yaml", []byte(data), 0644); err != nil {
+		if err := os.WriteFile(filepath.Join(dir, ".unnoise.yaml"), []byte(data), 0644); err != nil {
 			t.Fatal(err)
 		}
-		p, found, err = Load("")
+		p, found, err = Load(dir, "")
 		if err != nil || !found || !reflect.DeepEqual(p, Default()) {
 			t.Fatalf("defaults lost: %+v %v %v", p, found, err)
 		}
 	}
-	if err := os.WriteFile(".unnoise.yaml", []byte("min_effect: 0.1\ngate: {on_regression: warn}"), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, ".unnoise.yaml"), []byte("min_effect: 0.1\ngate: {on_regression: warn}"), 0644); err != nil {
 		t.Fatal(err)
 	}
-	p, found, err = Load("")
+	p, found, err = Load(dir, "")
 	if err != nil || !found || p.MinEffect != .1 || p.Gate.OnRegression != "warn" || p.Gate.OnMissingCases != "fail" || p.Gate.MaxBaseAge != "7d" {
 		t.Fatalf("partial discovery lost defaults: %+v %v %v", p, found, err)
 	}

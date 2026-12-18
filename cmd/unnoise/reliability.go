@@ -12,7 +12,7 @@ import (
 	"unnoise.dev/internal/report"
 )
 
-func runReliability(command string, args []string, stdout, stderr io.Writer) int {
+func runReliability(command string, args []string, dir string, stdout, stderr io.Writer) int {
 	fail := func(err error) int { fmt.Fprintf(stderr, "unnoise: %v\n", err); return 2 }
 	p := policy.Default()
 	fs := flag.NewFlagSet(command, flag.ContinueOnError)
@@ -56,7 +56,7 @@ func runReliability(command string, args []string, stdout, stderr io.Writer) int
 		}
 	}
 	flags := p
-	p, found, err := policy.Load(policyPath)
+	p, found, err := policy.Load(dir, policyPath)
 	if err != nil {
 		return fail(err)
 	}
@@ -82,7 +82,7 @@ func runReliability(command string, args []string, stdout, stderr io.Writer) int
 		}
 		files = append(files, paths...)
 	}
-	run, err := ingest.Read(files, runID)
+	run, err := ingest.Read(resolvePaths(dir, files), runID)
 	if err != nil {
 		return fail(fmt.Errorf("%s", strings.ReplaceAll(err.Error(), "--base-run or --head-run", "--run")))
 	}

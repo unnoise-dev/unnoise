@@ -13,6 +13,7 @@ import (
 )
 
 func TestPlanningReviewRegressions(t *testing.T) {
+	t.Parallel()
 	for _, tc := range []struct {
 		name       string
 		base, head [][]float64
@@ -27,6 +28,7 @@ func TestPlanningReviewRegressions(t *testing.T) {
 		{"partially matching labels", [][]float64{{.2, .4}, {0, 1}}, [][]float64{{.3, .7}, {0, 1}}, [][]int{{0, 1}, {1, 2}}, 1, .02},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			dir := t.TempDir()
 			paths := make([]string, 2)
 			for side, cases := range [][][]float64{tc.base, tc.head} {
@@ -74,8 +76,10 @@ func TestPlanningReviewRegressions(t *testing.T) {
 }
 
 func TestReliabilityCommaInputs(t *testing.T) {
+	t.Parallel()
 	for _, command := range []string{"flaky", "judge-check"} {
 		t.Run(command, func(t *testing.T) {
+			t.Parallel()
 			dir := t.TempDir()
 			lines := bytes.SplitAfter(reliabilityData(t, command), []byte("\n"))
 			a := writeInput(t, dir, "a.jsonl", string(bytes.Join(lines[:len(lines)/2], nil)))
@@ -87,7 +91,7 @@ func TestReliabilityCommaInputs(t *testing.T) {
 			}
 			for _, input := range []string{"", a + ",", "," + b} {
 				var out, stderr bytes.Buffer
-				if code := run([]string{command, input}, &out, &stderr); code != 2 || out.Len() != 0 || !strings.Contains(stderr.String(), "empty entry") {
+				if code := run([]string{command, input}, ".", &out, &stderr); code != 2 || out.Len() != 0 || !strings.Contains(stderr.String(), "empty entry") {
 					t.Fatalf("invalid RUN %q: %d %s", input, code, stderr.String())
 				}
 			}

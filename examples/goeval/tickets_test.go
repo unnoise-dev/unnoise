@@ -9,6 +9,7 @@ import (
 )
 
 func TestTickets(t *testing.T) {
+	t.Parallel()
 	if os.Getenv("UNNOISE_OUT") == "" {
 		return
 	}
@@ -22,6 +23,7 @@ func TestTickets(t *testing.T) {
 	}
 	for _, ticket := range cases {
 		t.Run(ticket.ID, func(t *testing.T) {
+			t.Parallel()
 			score := 0.0
 			if route(ticket.Text, os.Getenv("VARIANT")) == ticket.Category {
 				score = 1
