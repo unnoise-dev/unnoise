@@ -48,7 +48,9 @@ jobs:
           node-version: "22"
       - name: "@unnoise/emit tests"
         working-directory: packages/emit
-        run: node --test
+        run: |
+          npm ci
+          npm test
       - name: Install the Intended example
         working-directory: examples/intended
         run: npm ci --no-audit --no-fund

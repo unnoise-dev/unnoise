@@ -6,3 +6,4 @@ node_modules/
 examples/intended/out/
 examples/intended/.intended/
 dist/
+packages/emit/.intended/

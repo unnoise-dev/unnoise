@@ -26,4 +26,4 @@ CamelCase fields are written as snake_case `unnoise/v1` fields.
 Validate output with `unnoise ingest out/base`. Compare run directories with
 `unnoise gate --policy policy.yaml out/base out/head`.
 
-Run tests with `node --test` in this directory.
+Run tests with `npm test` (Intended) in this directory.

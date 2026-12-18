@@ -3,9 +3,25 @@
   "version": "0.0.0",
   "private": false,
   "type": "module",
-  "exports": { ".": { "types": "./index.d.ts", "import": "./index.js" } },
-  "files": ["index.js", "index.d.ts", "README.md"],
-  "engines": { "node": ">=22" },
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "license": "MIT",
-  "scripts": { "test": "node --test" }
+  "scripts": {
+    "test": "intended"
+  },
+  "devDependencies": {
+    "intended": "0.1.3"
+  }
 }
