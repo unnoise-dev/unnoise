@@ -16,7 +16,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26"
-      - run: go test -tags calibration -timeout 50m -v ./... 2>&1 | tee calibration.log
+      # bash runs with -o pipefail, so a failing go test fails the job despite tee.
+      - shell: bash
+        run: go test -tags calibration -timeout 50m -v ./... 2>&1 | tee calibration.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

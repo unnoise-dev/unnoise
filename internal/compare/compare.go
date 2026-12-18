@@ -89,7 +89,6 @@ type Report struct {
 type AnalysisRow struct {
 	Row   Row
 	Cases []pair.Case
-	Z     float64
 }
 
 // AnalysisRows applies policy selection once, before either statistical analysis.
@@ -159,7 +158,6 @@ func AnalysisRows(pairs pair.Result, p policy.Policy) ([]AnalysisRow, error) {
 		if row.Family && familySize > 1 {
 			row.Confidence = math.Min(1-(1-p.Confidence)/float64(familySize), math.Nextafter(1, 0))
 		}
-		rows[i].Z = math.Sqrt2 * math.Erfinv(row.Confidence)
 	}
 	return rows, nil
 }
@@ -201,8 +199,8 @@ func Analyze(pairs pair.Result, p policy.Policy, baseAge *time.Duration) (Report
 		row.CohenDz = finite(result.CohenDz)
 		row.Verdict, row.BelowMinEffect = verdict.Kind, verdict.BelowMinEffect
 		row.TooFewForInterval = row.Interval.Lo == nil || row.Interval.Hi == nil
-		if row.Verdict == stats.Inconclusive && !row.TooFewForInterval {
-			row.CasesNeeded = RequiredCases(DeltaVariance(rc.Cases), rc.Z, p.MinEffect)
+		if row.Verdict == stats.Inconclusive {
+			row.CasesNeeded = RequiredCases(DeltaVariance(rc.Cases), row.Confidence, p.MinEffect)
 		}
 		row.McNemarP = mcnemar(cs)
 		r.Rows = append(r.Rows, row)

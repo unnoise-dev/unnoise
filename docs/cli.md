@@ -48,7 +48,7 @@ Flags set on the command line override the policy file, which overrides the defa
 
 ## plan
 
-`unnoise plan BASE HEAD` takes a pilot pair of runs (a real base and head, or the same config run twice) and prints, for every row, the cases needed at 1, 2, 3 and 5 trials per case. It takes the same flags as `compare` except the output, gating and base-age flags. See [plan case and trial counts](plan.md).
+`unnoise plan BASE HEAD` takes a pilot pair of runs (a real base and head, or the same config run twice) and prints, for every row, the cases needed at 1, 2, 3 and 5 trials per case. It takes the same flags as `compare` except the output, gating and base-age flags. See [plan case and trial counts](planning.md).
 
 ## flaky
 

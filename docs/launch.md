@@ -23,7 +23,7 @@ fail: demo/correctness/category=refunds regression n=12 delta=-0.320 interval=[-
 ## What it is
 
 - A single Go binary that reads one JSON line per score from any eval runner, Go and Intended integrations included.
-- Paired statistics: each case is compared with itself, using a bootstrap, or an exact sign-flip test below 60 cases.
+- Paired statistics: each case is compared with itself, using a bootstrap, or a sign-flip permutation interval below 60 cases.
 - Four verdicts: `improved`, `regressed`, `no_meaningful_change` (an equivalence test, so "nothing changed" is an actual finding) and `inconclusive`, which comes with the number of cases that would settle it.
 - A GitHub Action that comments on the PR and fails only on findings your policy marks as failures.
 - `flaky` ranks unstable cases, and `judge-check` measures whether your LLM judge agrees with itself (Krippendorff's alpha).
@@ -33,7 +33,7 @@ It never suggests re-running until green. Re-running gives noise more chances to
 
 ## Why trust the statistics
 
-The methods are checked against SciPy, statsmodels and the `krippendorff` package. Null calibration simulations run nightly, keeping the false-positive rate at or below 5% at every tested sample size. The README's numbers are produced by the CLI in the test suite, so they cannot drift.
+The methods are checked against SciPy, statsmodels and the `krippendorff` package. Null calibration simulations run nightly: on data with no true difference, the false-positive rate measured between 0.4% and 5.9% across every tested sample size and score type, against a nominal 5% (the excess is within simulation error). The README's numbers are produced by the CLI in the test suite, so they cannot drift.
 
 unnoise owes a lot to Evan Miller's "Adding Error Bars to Evals" and to the [evalstats](https://github.com/ianarawjo/evalstats) project. [How unnoise differs from evalstats](explanation.md#how-unnoise-differs-from-evalstats) explains where its defaults differ, and why.
 

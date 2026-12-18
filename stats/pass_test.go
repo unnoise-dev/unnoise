@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"math"
 	"os"
+	"strconv"
 	"testing"
 )
 
@@ -31,6 +32,23 @@ func TestPassReferences(t *testing.T) {
 				t.Fatalf("n=%d c=%d k=%d: got %.17g want %.17g", r.N, r.C, r.K, p[0], p[1])
 			}
 		}
+	}
+}
+
+func TestPassHugeCounts(t *testing.T) {
+	if strconv.IntSize < 64 {
+		t.Skip("counts require 64-bit ints")
+	}
+	n64 := int64(1) << 62
+	n := int(n64)
+	if got, want := PassHatK(n, n-128, 128), .9999999999999964; math.Abs(got-want) > 2e-16 {
+		t.Fatalf("PassHatK = %.17g, want %.17g", got, want)
+	}
+	if got, want := PassHatK(n, 1, 1), 1/float64(n); math.Abs(got-want) > want*1e-12 {
+		t.Fatalf("rare success lost: %.17g, want %.17g", got, want)
+	}
+	if got, want := PassAtK(n, 128, 128), math.Ldexp(1, -48); math.Abs(got-want) > want*1e-12 {
+		t.Fatalf("PassAtK = %.17g, want %.17g", got, want)
 	}
 }
 

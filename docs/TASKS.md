@@ -65,5 +65,5 @@ Each task lists its check. Tick it only after the check passes. See `docs/PLAN.m
 - [x] T43. CI matrix (ubuntu/macos/windows) + `.gitattributes`; `nightly.yml` calibration; `.goreleaser.yaml` + `release.yml`. Check: matrix green on GitHub; nightly run green via workflow_dispatch; `goreleaser check` and a snapshot build pass locally.
 - [x] T44. Docs set: README (demo, golden-tested), tutorial + `examples/quickstart/`, how-tos, `docs/cli.md`, `docs/explanation.md` (incl. evalstats comparison, OQ3), `docs/agents.md`, `site/index.html` (go-import meta). Check: README test passes; tutorial commands run verbatim; links resolve; no em dashes.
 - [x] T45. `docs/launch.md` draft. Check: numbers match goldens.
-- [ ] T46. Review gate: Codex review of M5, full calibration rerun, techdebt sweep, PRD status update. Check: all clean, CI green.
+- [x] T46. Review gate: Codex review of M5, full calibration rerun, techdebt sweep, PRD status update. Check: all clean, CI green.
 - [ ] T47. v0.1.0: after your go-ahead, push the tag and watch the release workflow. Check: release has 6 binaries + checksums; `unnoise --version` (via ldflags) reports v0.1.0.

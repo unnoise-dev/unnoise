@@ -28,11 +28,16 @@ func PassHatK(n, c, k int) float64 {
 	if c == n {
 		return 1
 	}
-	p := 1.0
+	// Sum logs so near-certain success does not round every factor to 1.
+	logSuccess := 0.0
 	for i := range k {
-		p = float64(p * (float64(c-i) / float64(n-i)))
+		if c > n/2 {
+			logSuccess += math.Log1p(-float64(n-c) / float64(n-i))
+		} else {
+			logSuccess += math.Log(float64(c-i) / float64(n-i))
+		}
 	}
-	return p
+	return math.Exp(logSuccess)
 }
 
 func validatePassCounts(n, c, k int) {

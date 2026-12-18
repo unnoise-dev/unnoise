@@ -177,16 +177,16 @@ func TestVerdictsAndDefaultExit(t *testing.T) {
 }
 
 func TestResolutionHint(t *testing.T) {
-	z95, z99 := 1.959963984540054, 2.5758293035489004
+	z95 := 1.959963984540054
 	// A 60-case pilot with SE=.04/z95 has variance n*SE^2.
 	v := 60 * math.Pow(.04/z95, 2)
-	if got := RequiredCases(v, z95, .03); got == nil || *got != 292 {
+	if got := RequiredCases(v, .95, .03); got == nil || *got != 292 {
 		t.Fatalf("hint = %v, want 292", got)
 	}
-	if got := RequiredCases(v, z99, .03); got == nil || *got <= 292 {
+	if got := RequiredCases(v, .99, .03); got == nil || *got <= 292 {
 		t.Fatalf("family hint = %v", got)
 	}
-	if got := RequiredCases(v, z95, 0); got != nil {
+	if got := RequiredCases(v, .95, 0); got != nil {
 		t.Fatal("zero effect supplied finite hint")
 	}
 	var base, head []schema.Record
@@ -200,9 +200,35 @@ func TestResolutionHint(t *testing.T) {
 		t.Fatalf("finite inconclusive row lacks a hint: %+v", row)
 	}
 	pairs := pair.Build(selected(t, "base", base), selected(t, "head", head), r.Policy.Errors)
-	want := RequiredCases(DeltaVariance(pairs.Groups[0].Cases), math.Sqrt2*math.Erfinv(row.Confidence), r.Policy.MinEffect)
+	want := RequiredCases(DeltaVariance(pairs.Groups[0].Cases), row.Confidence, r.Policy.MinEffect)
 	if *row.CasesNeeded != *want {
 		t.Fatalf("hint = %g, want %g", *row.CasesNeeded, *want)
+	}
+}
+
+func TestResolutionFloorUsesRowConfidence(t *testing.T) {
+	base := []schema.Record{scored("a", .5), scored("b", .5)}
+	for i := range base {
+		base[i].Tags = []string{"category:a", "x"}
+	}
+	p := policy.Default()
+	p.Gate.Slices = []string{"category"}
+	r := analyze(t, base, base, p)
+	for _, row := range r.Rows {
+		want := 6.0
+		if row.Family {
+			want = 7 // Two family members give confidence 0.975.
+		}
+		if row.CasesNeeded == nil || *row.CasesNeeded != want {
+			t.Fatalf("%s: want floor %g, got %+v", row.ID, want, row)
+		}
+	}
+	for _, tc := range []struct{ confidence, want float64 }{{.9, 5}, {.95, 6}, {.99, 8}, {.9375, 6}} { // 0.9375: 5 cases give 2^-4 = alpha exactly, still unbounded
+		for _, v := range []float64{0, 1e-8} {
+			if got := RequiredCases(v, tc.confidence, .03); got == nil || *got != tc.want {
+				t.Fatalf("variance=%g confidence=%g: want %g, got %v", v, tc.confidence, tc.want, got)
+			}
+		}
 	}
 }
 
@@ -214,11 +240,11 @@ func TestUnboundedIntervalsAreJSONSafe(t *testing.T) {
 	}
 	r := analyze(t, base, head, policy.Default())
 	row := r.Rows[0]
-	if row.Verdict != stats.Inconclusive || !row.TooFewForInterval || row.Interval.Lo != nil || row.Interval.Hi != nil || row.CasesNeeded != nil || row.CohenDz != nil || r.Exit.Code != 0 {
+	if row.Verdict != stats.Inconclusive || !row.TooFewForInterval || row.Interval.Lo != nil || row.Interval.Hi != nil || row.CasesNeeded == nil || *row.CasesNeeded != 6 || row.CohenDz != nil || r.Exit.Code != 0 {
 		t.Fatalf("unexpected small-sample report: %+v", row)
 	}
 	data, err := json.Marshal(r)
-	if err != nil || !bytes.Contains(data, []byte(`"interval":{"lo":null,"hi":null}`)) || bytes.Contains(data, []byte(`"cases_needed"`)) {
+	if err != nil || !bytes.Contains(data, []byte(`"interval":{"lo":null,"hi":null}`)) || !bytes.Contains(data, []byte(`"cases_needed":6`)) {
 		t.Fatalf("invalid nonfinite JSON convention: %s / %v", data, err)
 	}
 }
@@ -331,5 +357,13 @@ func TestInvalidPolicy(t *testing.T) {
 	p.Confidence = 1
 	if _, err := Analyze(pair.Result{}, p, nil); err == nil {
 		t.Fatal("invalid policy accepted")
+	}
+}
+
+func TestRequiredCasesFloorMatchesSignFlip(t *testing.T) {
+	for conf, want := range map[float64]float64{0.75: 4, 0.95: 6, 0.99: 8} {
+		if got := RequiredCases(0, conf, 0.03); got == nil || *got != want {
+			t.Errorf("confidence %g: floor %v, want %g", conf, got, want)
+		}
 	}
 }

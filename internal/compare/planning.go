@@ -11,9 +11,14 @@ import (
 const zEquivalence80 = 1.2815515655446004
 
 // RequiredCases uses variance alone, so observed effects cannot bias planning.
-func RequiredCases(variance, z, minEffect float64) *float64 {
+func RequiredCases(variance, confidence, minEffect float64) *float64 {
+	z := math.Sqrt2 * math.Erfinv(confidence)
 	ratio := math.Sqrt(variance) / (minEffect / (z + zEquivalence80))
-	return finite(math.Ceil(float64(ratio * ratio)))
+	// Even zero pilot variance needs enough cases for a finite sign-flip
+	// interval: the smallest n with 2^(1-n) < 1 - confidence (strictly; at
+	// 0.75 confidence 3 cases give no finite bound, 4 do).
+	floor := math.Floor(math.Log2(2/(1-confidence))) + 1
+	return finite(math.Max(floor, math.Ceil(float64(ratio*ratio))))
 }
 
 // DeltaVariance preserves cases as independent units, matching the bootstrap.

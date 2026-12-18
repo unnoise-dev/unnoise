@@ -119,3 +119,28 @@ func TestReadmeFixedGateNumbers(t *testing.T) {
 		}
 	}
 }
+
+// TestNoCaseCollisions fails when two tracked paths differ only by case. On
+// macOS and Windows they are the same file, so writing one silently replaces
+// the other (docs/plan.md once overwrote docs/PLAN.md this way).
+func TestNoCaseCollisions(t *testing.T) {
+	seen := map[string]string{}
+	root := filepath.Join("..", "..")
+	err := filepath.WalkDir(root, func(path string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() && (d.Name() == ".git" || d.Name() == "node_modules" || d.Name() == ".cache" || d.Name() == "dist") {
+			return filepath.SkipDir
+		}
+		key := strings.ToLower(path)
+		if other, ok := seen[key]; ok && other != path {
+			t.Errorf("%s and %s differ only by case", other, path)
+		}
+		seen[key] = path
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}

@@ -19,7 +19,7 @@ Each case contributes one number: its mean over trials (fresh generations), afte
 ## Intervals
 
 - **60 or more cases:** a paired bootstrap. Resample cases with replacement 10,000 times (fixed seed) and take the middle 95% of the resampled mean deltas.
-- **Fewer than 60:** an exact sign-flip permutation interval. If the change made no difference, each case's delta is as likely to be positive as negative. The interval collects every shift that this test does not reject. The output says `sign_flip` when this method is used.
+- **Fewer than 60:** a sign-flip permutation interval, exact up to 16 cases (every one of the 2^n sign patterns) and from 10,000 random sign flips above that. If the change made no difference, each case's delta is as likely to be positive as negative. The interval collects every shift that this test does not reject. The output says `sign_flip` when this method is used.
 
 The cutoff of 60 comes from simulation. On data with no true difference, the bootstrap's false-positive rate was about 7% at 30 cases (nominal 5%) and 5.6% at 60, while the sign-flip interval holds its level at every size. These calibration simulations run nightly.
 
@@ -38,7 +38,7 @@ A regression whose whole interval lies between `-m` and 0 is real but small. It 
 
 ### What `inconclusive` means
 
-`inconclusive` is the verdict most tools lack, and the most useful one. It says the suite is too small or too noisy to answer the question at the `min_effect` you chose. Every `inconclusive` row says how many cases would settle it: enough for about 90% power to detect a true change of `min_effect`, and 80% power to reach `no_meaningful_change` when nothing changed (checked by a calibration simulation). [`unnoise plan`](plan.md) computes the same thing up front, and shows how extra trials trade off against extra cases.
+`inconclusive` is the verdict most tools lack, and the most useful one. It says the suite is too small or too noisy to answer the question at the `min_effect` you chose. Every `inconclusive` row says how many cases in total would settle it: enough for about 90% power to detect a true change of `min_effect`, and 80% power to reach `no_meaningful_change` when nothing changed (checked by a calibration simulation). [`unnoise plan`](planning.md) computes the same thing up front, and shows how extra trials trade off against extra cases.
 
 ## Why re-running until green is a trap
 
@@ -70,7 +70,7 @@ An errored record (a crash, a timeout, a judge that did not answer) is never sil
 
 | Situation | evalstats default | unnoise | Why |
 |---|---|---|---|
-| Paired continuous deltas | Logit-t interval (conservative: smooth bootstrap) | Percentile bootstrap from 60 cases; exact sign-flip interval below | Both are calibrated in unnoise's own null simulations: the false-positive rate stays at or below the nominal 5% at every tested size, for continuous and discrete scores. The sign-flip interval makes no distributional assumption, which suits small suites. Logit-t is a candidate for a later release |
+| Paired continuous deltas | Logit-t interval (conservative: smooth bootstrap) | Percentile bootstrap from 60 cases; sign-flip permutation interval below | Both are calibrated in unnoise's own null simulations: the false-positive rate measured 0.4% to 5.9% against a nominal 5%, within simulation error, for continuous and discrete scores. The sign-flip interval makes no distributional assumption, which suits small suites. Logit-t is a candidate for a later release |
 | Paired binary outcomes | Bonett-Price adjusted Wald interval | Exact McNemar test with a bootstrap or sign-flip interval | Same calibration result. unnoise keeps one interval machinery for every score type, so binary and continuous rows behave the same |
 | Likert or discrete scores | Bayesian NIG | The same as continuous scores | Discrete data was part of the calibration grid; the intervals were conservative (false-positive rate 0.4% to 4.1%) |
 | Simultaneous intervals for a family | Šidák | Bonferroni | Šidák is marginally narrower (per-row confidence 98.98% instead of 99.0% for five rows at 95%) but assumes independence or positive dependence. Bonferroni holds under any dependence, and the overall row and its slices are built from the same cases |

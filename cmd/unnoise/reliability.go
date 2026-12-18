@@ -74,7 +74,15 @@ func runReliability(command string, args []string, stdout, stderr io.Writer) int
 	if err := p.Validate(); err != nil {
 		return fail(err)
 	}
-	run, err := ingest.Read(fs.Args(), runID)
+	var files []string
+	for _, arg := range fs.Args() {
+		paths, err := commaList(arg)
+		if err != nil {
+			return fail(fmt.Errorf("RUN: %w", err))
+		}
+		files = append(files, paths...)
+	}
+	run, err := ingest.Read(files, runID)
 	if err != nil {
 		return fail(fmt.Errorf("%s", strings.ReplaceAll(err.Error(), "--base-run or --head-run", "--run")))
 	}

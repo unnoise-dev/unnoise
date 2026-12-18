@@ -14,7 +14,7 @@ import (
 
 func closeTo(t *testing.T, got, want float64) {
 	t.Helper()
-	if math.Abs(got-want) > 1e-12 {
+	if math.IsNaN(got) || math.Abs(got-want) > 1e-12 {
 		t.Fatalf("got %.17g want %.17g", got, want)
 	}
 }
@@ -47,6 +47,14 @@ func TestVarianceSplit(t *testing.T) {
 			t.Fatalf("T=%d got %+v want %g", trials, row.Estimates[i], want)
 		}
 	}
+	cr, err := compare.Analyze(pilot(cs...), policy.Default(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Compare budgets the pilot's two-trial means; plan's T=1 adds trial noise.
+	if cr.Rows[0].CasesNeeded == nil || *cr.Rows[0].CasesNeeded >= *row.Estimates[0].CasesNeeded {
+		t.Fatal("repeated-trial planning should differ from compare's hint")
+	}
 }
 
 func TestTrialVariance(t *testing.T) {
@@ -56,11 +64,22 @@ func TestTrialVariance(t *testing.T) {
 		w, noise float64
 	}{
 		{"paired labels despite output ordering", pair.Case{Base: []float64{0, .2}, Head: []float64{.4, .2}, BaseTrials: []int{2, 10}, HeadTrials: []int{10, 2}}, 0, 0},
-		{"unequal counts", pair.Case{Base: []float64{0, .2}, Head: []float64{0, .2, .4}}, .06, .02/2 + .04/3},
-		{"different labels", pair.Case{Base: []float64{0, .2}, Head: []float64{0, .2}, BaseTrials: []int{0, 1}, HeadTrials: []int{2, 3}}, .04, .02},
-		{"ambiguous labels", pair.Case{Base: []float64{0, .2}, Head: []float64{0, .2}}, .04, .02},
+		{"unequal counts", pair.Case{Base: []float64{0, .2}, Head: []float64{0, .2, .4}, BaseTrials: []int{0, 1}, HeadTrials: []int{0, 1, 2}}, math.NaN(), math.NaN()},
+		{"different labels", pair.Case{Base: []float64{0, .2}, Head: []float64{0, .2}, BaseTrials: []int{0, 1}, HeadTrials: []int{2, 3}}, math.NaN(), math.NaN()},
+		{"partially overlapping labels", pair.Case{Base: []float64{0, .2}, Head: []float64{0, .2}, BaseTrials: []int{0, 1}, HeadTrials: []int{1, 2}}, math.NaN(), math.NaN()},
+		{"ambiguous labels", pair.Case{Base: []float64{0, .2}, Head: []float64{0, .2}}, math.NaN(), math.NaN()},
 	} {
-		t.Run(tc.name, func(t *testing.T) { w, n := trialVariance(tc.c); closeTo(t, w, tc.w); closeTo(t, n, tc.noise) })
+		t.Run(tc.name, func(t *testing.T) {
+			w, n := trialVariance(tc.c)
+			if math.IsNaN(tc.w) {
+				if !math.IsNaN(w) || !math.IsNaN(n) {
+					t.Fatal("unmatched labels supplied within-case variance")
+				}
+			} else {
+				closeTo(t, w, tc.w)
+				closeTo(t, n, tc.noise)
+			}
+		})
 	}
 }
 

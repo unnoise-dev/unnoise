@@ -8,7 +8,7 @@ One Go binary, one JSONL schema, no network, no telemetry.
 
 ## Why fixed thresholds fail
 
-Two real-looking scenarios, each checked by a typical "average score must stay at or above 0.80" gate and by unnoise. The data comes from [`examples/quickstart`](examples/quickstart), and every output below is checked against the real CLI in the test suite.
+Two real-looking scenarios, each checked by a typical "average score must stay at or above 0.80" gate and by unnoise. The data comes from [`examples/quickstart`](examples/quickstart); the commands run from that directory of a clone, and every output below is checked against the real CLI in the test suite.
 
 ### Scenario 1: noise
 
@@ -89,13 +89,13 @@ Exit codes: 0 pass, 1 a gated finding failed, 2 usage or input error.
 ## Docs
 
 - [Tutorial](docs/tutorial.md): your first verdict in five minutes.
-- How-to: [gate a PR](docs/github-action.md), [plan case and trial counts](docs/plan.md), [find flaky cases and check judges](docs/reliability.md), [emit results](docs/emit.md).
+- How-to: [gate a PR](docs/github-action.md), [plan case and trial counts](docs/planning.md), [find flaky cases and check judges](docs/reliability.md), [emit results](docs/emit.md).
 - Reference: [CLI and policy file](docs/cli.md), [schema](docs/schema.md).
 - [Explanation](docs/explanation.md): why fixed thresholds mislead, how the verdict rule works, and what unnoise refuses to conclude.
 - [For coding agents](docs/agents.md): a snippet for your `AGENTS.md`.
 
 ## Status
 
-v0.1. The statistics are validated against SciPy, statsmodels and the `krippendorff` package, and null calibration runs nightly: the false-positive rate stays within the nominal 5% at every tested sample size.
+v0.1. The statistics are validated against SciPy, statsmodels and the `krippendorff` package, and null calibration runs nightly: on data with no true difference, the false-positive rate measured between 0.4% and 5.9% across every tested sample size and score type, against a nominal 5% (the excess is within simulation error).
 
 MIT licensed.

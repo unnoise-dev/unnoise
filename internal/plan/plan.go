@@ -46,7 +46,9 @@ type Report struct {
 	Errors          pair.ErrorCounts `json:"errors"`
 }
 
-// Analyze reuses compare's row selection, family correction, and normal quantile.
+// Analyze reuses compare's row selection and family correction.
+// With one trial per side per case, T=1 equals compare's hint. With repeats,
+// compare budgets observed trial means while plan estimates new trial counts.
 func Analyze(pairs pair.Result, p policy.Policy) (Report, error) {
 	analysis, err := compare.AnalysisRows(pairs, p)
 	if err != nil {
@@ -69,7 +71,7 @@ func Analyze(pairs pair.Result, p policy.Policy) (Report, error) {
 				if row.Sigma2W != nil {
 					v += *row.Sigma2W / float64(t)
 				}
-				n = compare.RequiredCases(v, a.Z, p.MinEffect)
+				n = compare.RequiredCases(v, row.Confidence, p.MinEffect)
 			}
 			row.Estimates = append(row.Estimates, Estimate{Trials: t, CasesNeeded: n})
 		}
@@ -80,56 +82,46 @@ func Analyze(pairs pair.Result, p policy.Policy) (Report, error) {
 
 func split(a compare.AnalysisRow) Row {
 	r := Row{ID: a.Row.ID, Suite: a.Row.Suite, Scorer: a.Row.Scorer, Slice: a.Row.Slice, Family: a.Row.Family, Confidence: a.Row.Confidence, N: len(a.Cases), Estimates: []Estimate{}}
-	noise := make([]float64, len(a.Cases))
-	repeated := make([]bool, len(a.Cases))
-	within := 0.0
-	for i, c := range a.Cases {
+	within, correction := 0.0, 0.0
+	hasRepeats := false
+	for _, c := range a.Cases {
 		r.BaseTrials += len(c.Base)
 		r.HeadTrials += len(c.Head)
-		if len(c.Base) < 2 || len(c.Head) < 2 {
+		hasRepeats = hasRepeats || len(c.Base) > 1 || len(c.Head) > 1
+		w, n := trialVariance(c)
+		if math.IsNaN(w) {
 			continue
 		}
-		w, n := trialVariance(c)
 		within += w
-		noise[i] = n
-		repeated[i] = true
+		correction += n / float64(len(a.Cases))
 		r.RepeatedCases++
 	}
 	if r.RepeatedCases == 0 {
 		r.Note = "no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available."
+		if hasRepeats {
+			r.Note = "trials differ between base and head or are not repeated on both sides; the estimate is for the pilot's own trial counts"
+		}
 	} else {
 		within /= float64(r.RepeatedCases)
 		r.Sigma2W = new(within)
 	}
 	if len(a.Cases) < 2 {
-		r.Note = "At least 2 paired cases are needed to estimate between-case variance."
+		if r.Note != "" {
+			r.Note += " "
+		}
+		r.Note += "At least 2 paired cases are needed to estimate between-case variance."
 		return r
 	}
-	correction := 0.0
-	if r.RepeatedCases > 0 {
-		for i, c := range a.Cases {
-			if !repeated[i] {
-				// Without replication on both sides, use the row's estimated
-				// single-trial noise, assuming equal noise on the two sides.
-				noise[i] = within * (1/float64(len(c.Base)) + 1/float64(len(c.Head))) / 2
-			}
-			correction += noise[i] / float64(len(a.Cases))
-		}
-		if r.RepeatedCases < len(a.Cases) {
-			r.Note = "Within-case noise for cases without repeats on both sides is estimated from the repeated cases."
-		}
+	if r.RepeatedCases > 0 && r.RepeatedCases < len(a.Cases) {
+		r.Note = "Within-case variance uses only cases with identical repeated trial labels on both sides."
 	}
 	r.Sigma2B = new(math.Max(0, compare.DeltaVariance(a.Cases)-correction))
 	return r
 }
 
 func trialVariance(c pair.Case) (float64, float64) {
-	// Matching trial labels permit an unbiased sample variance of paired
-	// deltas, retaining their covariance. Otherwise independent trial means
-	// have variance s_base^2/n_base + s_head^2/n_head. Their single-trial
-	// variance is s_base^2+s_head^2; this also handles unequal trial counts
-	// without imposing a common T_case.
-	if len(c.Base) == len(c.Head) && len(c.BaseTrials) == len(c.Base) && len(c.HeadTrials) == len(c.Head) {
+	// Only identical repeated trial labels retain the covariance of paired deltas.
+	if len(c.Base) >= 2 && len(c.Base) == len(c.Head) && len(c.BaseTrials) == len(c.Base) && len(c.HeadTrials) == len(c.Head) {
 		head := make(map[int]float64, len(c.Head))
 		for i, id := range c.HeadTrials {
 			head[id] = c.Head[i]
@@ -145,8 +137,7 @@ func trialVariance(c pair.Case) (float64, float64) {
 			return w, w / float64(len(ds))
 		}
 	}
-	b, h := variance(c.Base), variance(c.Head)
-	return b + h, b/float64(len(c.Base)) + h/float64(len(c.Head))
+	return math.NaN(), math.NaN()
 }
 
 func mean(xs []float64) float64 {

@@ -118,5 +118,5 @@ fail: demo/correctness/category=refunds regression n=12 delta=-0.320 interval=[-
 
 - Gate pull requests with the [GitHub Action](github-action.md).
 - Emit results from your own runner: [Go, Intended or JavaScript](emit.md), or write the [JSONL](schema.md) yourself.
-- Find out how many cases you need with [`unnoise plan`](plan.md).
+- Find out how many cases you need with [`unnoise plan`](planning.md).
 - Understand the [verdict rule](explanation.md#the-verdict-rule).
