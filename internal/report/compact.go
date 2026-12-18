@@ -23,7 +23,7 @@ func Compact(w io.Writer, r compare.Report) error {
 	}
 	fmt.Fprintf(&b, "unnoise: %s (%s, family %d", result(r), count(len(r.Rows), "row"), r.FamilySize)
 	if failures+warnings > 0 {
-		fmt.Fprintf(&b, ", %s, %s", count(failures, "failure"), count(warnings, "warning"))
+		fmt.Fprintf(&b, ", %s", findingCounts(failures, warnings))
 	}
 	fmt.Fprint(&b, ")")
 	for _, line := range metadataLines(r) {
@@ -148,4 +148,16 @@ func age(seconds float64) string {
 		return fmt.Sprintf("%.0fh", h)
 	}
 	return fmt.Sprintf("%.1f days", seconds/86400)
+}
+
+// findingCounts leaves out zero counts: "1 failure", not "1 failure, 0 warnings".
+func findingCounts(failures, warnings int) string {
+	var parts []string
+	if failures > 0 {
+		parts = append(parts, count(failures, "failure"))
+	}
+	if warnings > 0 {
+		parts = append(parts, count(warnings, "warning"))
+	}
+	return strings.Join(parts, ", ")
 }

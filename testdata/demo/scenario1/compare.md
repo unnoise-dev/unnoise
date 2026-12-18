@@ -1,5 +1,5 @@
 <!-- unnoise -->
-## unnoise: pass (0 failures, 1 warning)
+## unnoise: pass (1 warning)
 
 Gating family: 1 member. Adjusted confidence: 0.95. Min effect: 0.030.
 

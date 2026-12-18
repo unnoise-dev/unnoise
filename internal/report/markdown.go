@@ -26,7 +26,7 @@ func Markdown(w io.Writer, r compare.Report, explain bool) error {
 	}
 	fmt.Fprintf(&b, "<!-- unnoise -->\n## unnoise: %s", result(r))
 	if failures+warnings > 0 {
-		fmt.Fprintf(&b, " (%s, %s)", count(failures, "failure"), count(warnings, "warning"))
+		fmt.Fprintf(&b, " (%s)", findingCounts(failures, warnings))
 	}
 	fmt.Fprint(&b, "\n\n")
 	confidence := r.Policy.Confidence
