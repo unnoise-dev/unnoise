@@ -20,6 +20,7 @@ func runReliability(command string, args []string, stdout, stderr io.Writer) int
 	var runID, policyPath string
 	var asJSON bool
 	top, minSD := 20, 0.1
+	k := 0
 	fs.StringVar(&runID, "run", "", "run ID when input contains multiple runs")
 	fs.StringVar(&policyPath, "policy", "", "policy file (default ./.unnoise.yaml if present)")
 	fs.Uint64Var(&p.Seed, "seed", p.Seed, "fixed sampling seed")
@@ -27,6 +28,7 @@ func runReliability(command string, args []string, stdout, stderr io.Writer) int
 	if command == "flaky" {
 		// judge-check always leaves errored judgments out, so --errors is flaky-only.
 		fs.StringVar(&p.Errors, "errors", p.Errors, "error treatment: as_zero or exclude")
+		fs.IntVar(&k, "k", 0, "pass@k and pass^k trials (default smallest eligible trial count per scorer)")
 		fs.IntVar(&top, "top", top, "maximum ranked cases to show")
 		fs.Float64Var(&minSD, "min-sd", minSD, "minimum between-trial SD for a flaky case")
 	}
@@ -41,6 +43,17 @@ func runReliability(command string, args []string, stdout, stderr io.Writer) int
 	}
 	if fs.NArg() == 0 {
 		return fail(fmt.Errorf("%s requires at least one run file or directory; flags must go before arguments", command))
+	}
+	if command == "flaky" {
+		invalidK := false
+		fs.Visit(func(f *flag.Flag) {
+			if f.Name == "k" && k < 1 {
+				invalidK = true
+			}
+		})
+		if invalidK {
+			return fail(fmt.Errorf("k: must be positive"))
+		}
 	}
 	flags := p
 	p, found, err := policy.Load(policyPath)
@@ -66,7 +79,7 @@ func runReliability(command string, args []string, stdout, stderr io.Writer) int
 		return fail(fmt.Errorf("%s", strings.ReplaceAll(err.Error(), "--base-run or --head-run", "--run")))
 	}
 	if command == "flaky" {
-		r, err := reliability.Flaky(run, p, top, minSD)
+		r, err := reliability.Flaky(run, p, top, minSD, k)
 		if err != nil {
 			return fail(err)
 		}

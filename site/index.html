@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unnoise: is that eval change real, or noise?</title>
+<meta name="description" content="Statistical interpretation of LLM eval results: paired comparisons, honest verdicts, and a CI gate that doesn't cry wolf.">
+<!-- Lets `go install unnoise.dev/cmd/unnoise@latest` find the source. -->
+<meta name="go-import" content="unnoise.dev git https://github.com/unnoise-dev/unnoise">
+<meta name="go-source" content="unnoise.dev https://github.com/unnoise-dev/unnoise https://github.com/unnoise-dev/unnoise/tree/main{/dir} https://github.com/unnoise-dev/unnoise/blob/main{/dir}/{file}#L{line}">
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; max-width: 42rem; margin: 4rem auto; padding: 0 1.25rem; }
+  h1 { font-size: 2rem; margin-bottom: .25rem; }
+  p.lede { font-size: 1.2rem; margin-top: 0; }
+  code, pre { font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { padding: 1rem; overflow-x: auto; border-radius: 6px; background: color-mix(in srgb, currentColor 7%, transparent); }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<h1>unnoise</h1>
+<p class="lede">Did my change make this LLM or agent system better, or is that noise?</p>
+<p>unnoise reads results from any eval runner, compares two runs with paired statistics, flags flaky cases and noisy judges, and gates CI on statistically meaningful regressions instead of fixed thresholds.</p>
+<pre>go install unnoise.dev/cmd/unnoise@latest</pre>
+<p><a href="https://github.com/unnoise-dev/unnoise">Source, docs and tutorial on GitHub</a></p>
+</body>
+</html>

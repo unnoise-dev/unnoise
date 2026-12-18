@@ -85,18 +85,90 @@ type Report struct {
 	Exit            Decision         `json:"exit"`
 }
 
-type rowCases struct {
-	row   Row
-	cases []stats.PairedCase
+// AnalysisRow shares row membership and confidence between compare and plan.
+type AnalysisRow struct {
+	Row   Row
+	Cases []pair.Case
+	Z     float64
+}
+
+// AnalysisRows applies policy selection once, before either statistical analysis.
+func AnalysisRows(pairs pair.Result, p policy.Policy) ([]AnalysisRow, error) {
+	if err := p.Validate(); err != nil {
+		return nil, err
+	}
+	if err := checkNames(pairs, p); err != nil {
+		return nil, err
+	}
+	var rows []AnalysisRow
+	for _, g := range pairs.Groups {
+		bySlice := make(map[pair.Slice][]pair.Case)
+		var overall []pair.Case
+		for _, c := range g.Cases {
+			overall = append(overall, c)
+			for _, s := range c.Slices {
+				if len(p.ReportSlices) == 0 || slices.Contains(p.ReportSlices, s.Dimension) || slices.Contains(p.Gate.Slices, s.Dimension) {
+					bySlice[s] = append(bySlice[s], c)
+				}
+			}
+		}
+		if len(overall) == 0 {
+			continue
+		}
+		add := func(s *pair.Slice, cs []pair.Case) {
+			family := (len(p.Gate.Scorers) == 0 || slices.Contains(p.Gate.Scorers, g.Scorer)) &&
+				(s == nil || slices.Contains(p.Gate.Slices, s.Dimension))
+			rows = append(rows, AnalysisRow{Row: Row{ID: rowID(g.Suite, g.Scorer, s), Suite: g.Suite, Scorer: g.Scorer, Slice: s, Family: family}, Cases: cs})
+		}
+		add(nil, overall)
+		for s, cs := range bySlice {
+			add(&s, cs)
+		}
+	}
+	slices.SortFunc(rows, func(a, b AnalysisRow) int {
+		if c := cmp.Compare(a.Row.Suite, b.Row.Suite); c != 0 {
+			return c
+		}
+		if c := cmp.Compare(a.Row.Scorer, b.Row.Scorer); c != 0 {
+			return c
+		}
+		if a.Row.Slice == nil {
+			if b.Row.Slice == nil {
+				return 0
+			}
+			return -1
+		}
+		if b.Row.Slice == nil {
+			return 1
+		}
+		if c := cmp.Compare(a.Row.Slice.Dimension, b.Row.Slice.Dimension); c != 0 {
+			return c
+		}
+		return cmp.Compare(a.Row.Slice.Value, b.Row.Slice.Value)
+	})
+	familySize := 0
+	for _, rc := range rows {
+		if rc.Row.Family {
+			familySize++
+		}
+	}
+	for i := range rows {
+		row := &rows[i].Row
+		row.N = len(rows[i].Cases)
+		row.Confidence = p.Confidence
+		if row.Family && familySize > 1 {
+			row.Confidence = math.Min(1-(1-p.Confidence)/float64(familySize), math.Nextafter(1, 0))
+		}
+		rows[i].Z = math.Sqrt2 * math.Erfinv(row.Confidence)
+	}
+	return rows, nil
 }
 
 // Analyze expects Build's sorted pairing result. A nil base age omits age
 // checks, keeping analysis independent of the clock and run metadata availability.
 func Analyze(pairs pair.Result, p policy.Policy, baseAge *time.Duration) (Report, error) {
-	if err := p.Validate(); err != nil {
-		return Report{}, err
-	}
-	if err := checkNames(pairs, p); err != nil {
+	rows, err := AnalysisRows(pairs, p)
+	if err != nil {
 		return Report{}, err
 	}
 	r := Report{
@@ -109,68 +181,20 @@ func Analyze(pairs pair.Result, p policy.Policy, baseAge *time.Duration) (Report
 	if baseAge != nil {
 		r.BaseAgeSeconds = new(max(0, baseAge.Seconds()))
 	}
-	var rows []rowCases
-	for _, g := range pairs.Groups {
-		bySlice := make(map[pair.Slice][]stats.PairedCase)
-		var overall []stats.PairedCase
-		for _, c := range g.Cases {
-			pc := stats.PairedCase{Base: c.Base, Head: c.Head}
-			overall = append(overall, pc)
-			for _, s := range c.Slices {
-				if len(p.ReportSlices) == 0 || slices.Contains(p.ReportSlices, s.Dimension) || slices.Contains(p.Gate.Slices, s.Dimension) {
-					bySlice[s] = append(bySlice[s], pc)
-				}
-			}
-		}
-		if len(overall) == 0 {
-			continue
-		}
-		add := func(s *pair.Slice, cs []stats.PairedCase) {
-			family := (len(p.Gate.Scorers) == 0 || slices.Contains(p.Gate.Scorers, g.Scorer)) &&
-				(s == nil || slices.Contains(p.Gate.Slices, s.Dimension))
-			rows = append(rows, rowCases{Row{ID: rowID(g.Suite, g.Scorer, s), Suite: g.Suite, Scorer: g.Scorer, Slice: s, Family: family}, cs})
-		}
-		add(nil, overall)
-		for s, cs := range bySlice {
-			add(&s, cs)
-		}
-	}
-	slices.SortFunc(rows, func(a, b rowCases) int {
-		if c := cmp.Compare(a.row.Suite, b.row.Suite); c != 0 {
-			return c
-		}
-		if c := cmp.Compare(a.row.Scorer, b.row.Scorer); c != 0 {
-			return c
-		}
-		if a.row.Slice == nil {
-			if b.row.Slice == nil {
-				return 0
-			}
-			return -1
-		}
-		if b.row.Slice == nil {
-			return 1
-		}
-		if c := cmp.Compare(a.row.Slice.Dimension, b.row.Slice.Dimension); c != 0 {
-			return c
-		}
-		return cmp.Compare(a.row.Slice.Value, b.row.Slice.Value)
-	})
+
 	for _, rc := range rows {
-		if rc.row.Family {
-			r.FamilyMemberIDs = append(r.FamilyMemberIDs, rc.row.ID)
+		if rc.Row.Family {
+			r.FamilyMemberIDs = append(r.FamilyMemberIDs, rc.Row.ID)
 		}
 	}
 	r.FamilySize = len(r.FamilyMemberIDs)
 	for _, rc := range rows {
-		row := rc.row
-		row.Confidence = p.Confidence
-		if row.Family && r.FamilySize > 1 {
-			row.Confidence = 1 - (1-p.Confidence)/float64(r.FamilySize)
-			// Rounding can otherwise turn a valid confidence into exactly one.
-			row.Confidence = math.Min(row.Confidence, math.Nextafter(1, 0))
+		row := rc.Row
+		cs := make([]stats.PairedCase, len(rc.Cases))
+		for i, c := range rc.Cases {
+			cs[i] = stats.PairedCase{Base: c.Base, Head: c.Head}
 		}
-		result := stats.Compare(rc.cases, stats.Config{Seed: rowSeed(p.Seed, row.ID), Confidence: row.Confidence})
+		result := stats.Compare(cs, stats.Config{Seed: rowSeed(p.Seed, row.ID), Confidence: row.Confidence})
 		verdict := stats.Classify(result.Interval, p.MinEffect)
 		row.N, row.Method, row.Delta = result.N, result.Method, result.Delta
 		row.Interval = Interval{finite(result.Interval.Lo), finite(result.Interval.Hi)}
@@ -178,9 +202,9 @@ func Analyze(pairs pair.Result, p policy.Policy, baseAge *time.Duration) (Report
 		row.Verdict, row.BelowMinEffect = verdict.Kind, verdict.BelowMinEffect
 		row.TooFewForInterval = row.Interval.Lo == nil || row.Interval.Hi == nil
 		if row.Verdict == stats.Inconclusive && !row.TooFewForInterval {
-			row.CasesNeeded = casesNeeded(row.N, result.Interval, row.Confidence, p.MinEffect)
+			row.CasesNeeded = RequiredCases(DeltaVariance(rc.Cases), rc.Z, p.MinEffect)
 		}
-		row.McNemarP = mcnemar(rc.cases)
+		row.McNemarP = mcnemar(cs)
 		r.Rows = append(r.Rows, row)
 	}
 	r.Exit = decide(r)
@@ -208,20 +232,6 @@ func finite(x float64) *float64 {
 		return nil
 	}
 	return &x
-}
-
-// zPower80 is the standard normal 0.80 quantile.
-const zPower80 = 0.8416212335729143
-
-func casesNeeded(n int, iv stats.Interval, confidence, minEffect float64) *float64 {
-	z := math.Sqrt2 * math.Erfinv(confidence)
-	se := ((iv.Hi - iv.Lo) / 2) / z
-	// Target SE = m/(z + z_0.80): 80% power to detect a change of m, or to show
-	// equivalence when there is none. At 95% this is the PRD's m/2.8; family
-	// rows use their Bonferroni-adjusted z, so they need proportionally more.
-	ratio := se / (minEffect / (z + zPower80))
-	// An integral float avoids overflowing int for very small min_effect.
-	return finite(math.Ceil(float64(n) * float64(ratio*ratio)))
 }
 
 func mcnemar(cs []stats.PairedCase) *float64 {

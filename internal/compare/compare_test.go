@@ -177,18 +177,17 @@ func TestVerdictsAndDefaultExit(t *testing.T) {
 }
 
 func TestResolutionHint(t *testing.T) {
-	if got := casesNeeded(60, stats.Interval{Lo: -.07, Hi: .01}, .95, .03); got == nil || *got != 218 {
-		t.Fatalf("hint = %v, want 218 total cases", got)
-	}
-	// Same SE at a Bonferroni-adjusted 0.99 confidence: the interval is wider by
-	// z99/z95, and the target SE shrinks to m/(z99+z80), so more cases are needed.
 	z95, z99 := 1.959963984540054, 2.5758293035489004
-	hw := .04 * z99 / z95
-	if got := casesNeeded(60, stats.Interval{Lo: -.03 - hw, Hi: -.03 + hw}, .99, .03); got == nil || *got <= 218 {
-		t.Fatalf("family hint = %v, want more than 218", got)
+	// A 60-case pilot with SE=.04/z95 has variance n*SE^2.
+	v := 60 * math.Pow(.04/z95, 2)
+	if got := RequiredCases(v, z95, .03); got == nil || *got != 292 {
+		t.Fatalf("hint = %v, want 292", got)
 	}
-	if got := casesNeeded(60, stats.Interval{Lo: -.04, Hi: .04}, .95, 0); got != nil {
-		t.Fatalf("zero effect threshold should have no finite hint: %v", got)
+	if got := RequiredCases(v, z99, .03); got == nil || *got <= 292 {
+		t.Fatalf("family hint = %v", got)
+	}
+	if got := RequiredCases(v, z95, 0); got != nil {
+		t.Fatal("zero effect supplied finite hint")
 	}
 	var base, head []schema.Record
 	for i := range 60 {
@@ -200,7 +199,8 @@ func TestResolutionHint(t *testing.T) {
 	if row.Verdict != stats.Inconclusive || row.CasesNeeded == nil || row.TooFewForInterval || r.Exit.Code != 0 {
 		t.Fatalf("finite inconclusive row lacks a hint: %+v", row)
 	}
-	want := casesNeeded(row.N, stats.Interval{Lo: *row.Interval.Lo, Hi: *row.Interval.Hi}, row.Confidence, r.Policy.MinEffect)
+	pairs := pair.Build(selected(t, "base", base), selected(t, "head", head), r.Policy.Errors)
+	want := RequiredCases(DeltaVariance(pairs.Groups[0].Cases), math.Sqrt2*math.Erfinv(row.Confidence), r.Policy.MinEffect)
 	if *row.CasesNeeded != *want {
 		t.Fatalf("hint = %g, want %g", *row.CasesNeeded, *want)
 	}

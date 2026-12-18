@@ -1,0 +1,24 @@
+# Null calibration (PRD 9.2) and planning calibration (PRD 9.3). Too slow for
+# every push, so daily and on demand.
+name: nightly
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - run: go test -tags calibration -timeout 50m -v ./... 2>&1 | tee calibration.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: calibration-log
+          path: calibration.log

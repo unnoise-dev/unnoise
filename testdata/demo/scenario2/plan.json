@@ -1,0 +1,152 @@
+{
+  "schema": "unnoise/plan-v1",
+  "base_run_id": "scenario2-base",
+  "head_run_id": "scenario2-head",
+  "errors_mode": "as_zero",
+  "min_effect": 0.03,
+  "confidence": 0.95,
+  "family_member_ids": [
+    "demo/correctness/overall",
+    "demo/correctness/category=billing",
+    "demo/correctness/category=orders",
+    "demo/correctness/category=refunds",
+    "demo/correctness/category=support"
+  ],
+  "rows": [
+    {
+      "id": "demo/correctness/overall",
+      "suite": "demo",
+      "scorer": "correctness",
+      "slice": null,
+      "family": true,
+      "confidence": 0.99,
+      "n": 200,
+      "base_trials": 200,
+      "head_trials": 200,
+      "repeated_cases": 0,
+      "sigma2_b": 0.0130211,
+      "sigma2_w": null,
+      "estimates": [
+        {
+          "trials": 1,
+          "cases_needed": 216
+        }
+      ],
+      "note": "no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available."
+    },
+    {
+      "id": "demo/correctness/category=billing",
+      "suite": "demo",
+      "scorer": "correctness",
+      "slice": {
+        "dimension": "category",
+        "value": "billing"
+      },
+      "family": true,
+      "confidence": 0.99,
+      "n": 63,
+      "base_trials": 63,
+      "head_trials": 63,
+      "repeated_cases": 0,
+      "sigma2_b": 0.00789744,
+      "sigma2_w": null,
+      "estimates": [
+        {
+          "trials": 1,
+          "cases_needed": 131
+        }
+      ],
+      "note": "no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available."
+    },
+    {
+      "id": "demo/correctness/category=orders",
+      "suite": "demo",
+      "scorer": "correctness",
+      "slice": {
+        "dimension": "category",
+        "value": "orders"
+      },
+      "family": true,
+      "confidence": 0.99,
+      "n": 63,
+      "base_trials": 63,
+      "head_trials": 63,
+      "repeated_cases": 0,
+      "sigma2_b": 0.00821234,
+      "sigma2_w": null,
+      "estimates": [
+        {
+          "trials": 1,
+          "cases_needed": 136
+        }
+      ],
+      "note": "no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available."
+    },
+    {
+      "id": "demo/correctness/category=refunds",
+      "suite": "demo",
+      "scorer": "correctness",
+      "slice": {
+        "dimension": "category",
+        "value": "refunds"
+      },
+      "family": true,
+      "confidence": 0.99,
+      "n": 12,
+      "base_trials": 12,
+      "head_trials": 12,
+      "repeated_cases": 0,
+      "sigma2_b": 0.00214545,
+      "sigma2_w": null,
+      "estimates": [
+        {
+          "trials": 1,
+          "cases_needed": 36
+        }
+      ],
+      "note": "no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available."
+    },
+    {
+      "id": "demo/correctness/category=support",
+      "suite": "demo",
+      "scorer": "correctness",
+      "slice": {
+        "dimension": "category",
+        "value": "support"
+      },
+      "family": true,
+      "confidence": 0.99,
+      "n": 62,
+      "base_trials": 62,
+      "head_trials": 62,
+      "repeated_cases": 0,
+      "sigma2_b": 0.00648556,
+      "sigma2_w": null,
+      "estimates": [
+        {
+          "trials": 1,
+          "cases_needed": 108
+        }
+      ],
+      "note": "no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available."
+    }
+  ],
+  "unpaired": {
+    "base_only": [],
+    "head_only": []
+  },
+  "errors": {
+    "base": [
+      {
+        "scorer": "correctness",
+        "count": 0
+      }
+    ],
+    "head": [
+      {
+        "scorer": "correctness",
+        "count": 0
+      }
+    ]
+  }
+}

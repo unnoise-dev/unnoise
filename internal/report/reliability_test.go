@@ -12,7 +12,7 @@ import (
 
 func TestReliabilityRoundingAndNoMutation(t *testing.T) {
 	x := 0.123456789
-	f := reliability.FlakyReport{RunID: "r", PassThreshold: x, MinSD: x, Cases: []reliability.FlakyCase{{SD: x, PassRate: x}}, Summaries: []reliability.FlakySummary{{MeanSD: x}}, Errors: []pair.ErrorCount{}}
+	f := reliability.FlakyReport{RunID: "r", PassThreshold: x, MinSD: x, Cases: []reliability.FlakyCase{{SD: x, PassRate: x}}, Summaries: []reliability.FlakySummary{{MeanSD: x, PassAt1: x, PassAtK: new(x), PassHatK: new(x)}}, Errors: []pair.ErrorCount{}}
 	j := reliability.JudgeReport{RunID: "r", Confidence: 0.95, Rows: []reliability.JudgeRow{{Alpha: new(x), Interval: reliability.Interval{Lo: new(x), Hi: new(x)}, Agreement: x, MeanSD: x}}, Errors: []pair.ErrorCount{}}
 	for _, tc := range []struct {
 		original any

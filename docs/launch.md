@@ -1,0 +1,44 @@
+# Launch post (draft, not posted)
+
+**Title:** Your eval gate is crying wolf. unnoise tells you when a score change is real.
+
+---
+
+Most teams gate LLM changes with a rule like "the average eval score must stay at or above 0.80". I built unnoise because that rule kept failing in two opposite ways.
+
+**It fails builds on noise.** LLM outputs are random and so are LLM judges. On a 60-case suite, a prompt tweak moved the average from 0.816 to 0.786, and the gate went red. unnoise looks at the same data and says:
+
+```text
+demo/correctness/overall  60  bootstrap  -0.030  [-0.071, +0.010]  -0.19  inconclusive  family  need about 308 cases total; add cases and analyze together
+```
+
+The change could be anything from a 0.071 drop to a 0.010 gain. These 60 cases cannot tell a real 0.03 drop from noise, and the tool says how many cases would.
+
+**It passes real regressions.** On a 200-case suite, a change broke refund handling: that 12-case category fell from 0.915 to 0.595. The overall average moved from 0.841 to 0.822, so the threshold gate passed. unnoise checks the categories you choose to gate on:
+
+```text
+fail: demo/correctness/category=refunds regression n=12 delta=-0.320 interval=[-0.363, -0.278]
+```
+
+## What it is
+
+- A single Go binary that reads one JSON line per score from any eval runner, Go and Intended integrations included.
+- Paired statistics: each case is compared with itself, using a bootstrap, or an exact sign-flip test below 60 cases.
+- Four verdicts: `improved`, `regressed`, `no_meaningful_change` (an equivalence test, so "nothing changed" is an actual finding) and `inconclusive`, which comes with the number of cases that would settle it.
+- A GitHub Action that comments on the PR and fails only on findings your policy marks as failures.
+- `flaky` ranks unstable cases, and `judge-check` measures whether your LLM judge agrees with itself (Krippendorff's alpha).
+- `plan` tells you how many cases and trials you need before you run anything.
+
+It never suggests re-running until green. Re-running gives noise more chances to look like a pass, so unnoise asks for more cases instead.
+
+## Why trust the statistics
+
+The methods are checked against SciPy, statsmodels and the `krippendorff` package. Null calibration simulations run nightly, keeping the false-positive rate at or below 5% at every tested sample size. The README's numbers are produced by the CLI in the test suite, so they cannot drift.
+
+unnoise owes a lot to Evan Miller's "Adding Error Bars to Evals" and to the [evalstats](https://github.com/ianarawjo/evalstats) project. [How unnoise differs from evalstats](explanation.md#how-unnoise-differs-from-evalstats) explains where its defaults differ, and why.
+
+**Try it:** `go install unnoise.dev/cmd/unnoise@latest`, then follow the five-minute [tutorial](tutorial.md).
+
+---
+
+Where to post: r/golang, r/LocalLLaMA, Hacker News (Show HN), the Go and LLM-engineering Discords and Slacks, and the Intended community.

@@ -2,11 +2,37 @@
 
 Command output contracts are published separately:
 [`unnoise/compare-v1`](../internal/report/compare.schema.json),
-[`unnoise/flaky-v1`](../internal/report/flaky.schema.json), and
+[`unnoise/flaky-v1`](../internal/report/flaky.schema.json),
+[`unnoise/plan-v1`](../internal/report/plan.schema.json), and
 [`unnoise/judge-check-v1`](../internal/report/judge-check.schema.json).
 JSON numbers use 6 significant digits. Judge alpha is null when all pairable
 judgments are identical; interval endpoints are null when a bootstrap sample
 has no variation and cannot supply a defined alpha.
+
+The flaky summary's `pass_at_1` averages over cases with at least two scored
+trials. `k` is the requested trial budget, or the smallest trial count of those
+cases in that suite and scorer. `pass_at_k` and `pass_hat_k` average over the
+`k_cases` cases with at least k trials; both are null when `k_cases` is zero.
+Judgments are averaged before deriving each trial's pass outcome.
+
+Planning rows share compare's IDs, family membership, and adjusted confidence.
+`base_trials` and `head_trials` count scored pilot generations across the row;
+`repeated_cases` counts cases with at least two generations on both sides.
+`sigma2_b` and `sigma2_w` are estimated between-case and single-trial delta
+variances. Required counts use `ceil((z + 1.2815515655446004)^2 *
+(sigma2_b + sigma2_w/T) / min_effect^2)`, targeting 80% equivalence at zero
+delta. The original plan's 0.8416 targets 60% equivalence; the two-sided 80%
+target requires the standard normal 0.90 quantile. Compare hints use the same
+sample variance and formula, so single-trial pilots agree exactly.
+Matching trial labels allow paired trial deltas; otherwise the two
+sides' sample variances are added. Unequal trial counts use each side's sample
+variance divided by its own count when subtracting pilot mean noise.
+Cases without replication on both sides use the row's estimated within-case
+noise, assuming equal noise on the two sides; the row's `note` says so.
+Without repeated cases, only T=1 is available and `sigma2_w` is null. With
+fewer than two paired cases, `sigma2_b` and required counts are null. Required
+counts also become null when no finite budget can be calculated, including a
+zero `min_effect`. These limitations appear in the row's `note` where applicable.
 
 Emit newline-delimited JSON (JSONL), one scored observation per line. Scores are
 normalized to [0, 1], with higher always better. Emitters invert metrics where

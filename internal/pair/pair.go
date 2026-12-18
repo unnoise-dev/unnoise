@@ -3,6 +3,7 @@ package pair
 
 import (
 	"cmp"
+	"maps"
 	"slices"
 	"strings"
 
@@ -23,6 +24,8 @@ type Case struct {
 	ID         string
 	Slices     []Slice
 	Base, Head []float64
+	// Trial labels align generations across runs; nil means labels are ambiguous.
+	BaseTrials, HeadTrials []int
 }
 
 // Group separates suite and scorer namespaces before statistical analysis.
@@ -153,7 +156,7 @@ func Build(base, head ingest.Run, errorMode string) Result {
 			r.Groups = append(r.Groups, Group{Suite: k.suite, Scorer: k.scorer, Cases: []Case{}})
 		}
 		g := &r.Groups[len(r.Groups)-1]
-		g.Cases = append(g.Cases, Case{ID: k.id, Slices: cs, Base: b, Head: h})
+		g.Cases = append(g.Cases, Case{ID: k.id, Slices: cs, Base: b, Head: h, BaseTrials: generationTrials(o.base, errorMode), HeadTrials: generationTrials(o.head, errorMode)})
 	}
 	return r
 }
@@ -186,4 +189,35 @@ func generationMeans(records []schema.Record, errorMode string) []float64 {
 		means = append(means, sum/float64(len(xs)))
 	}
 	return means
+}
+
+// Repeated judgments sometimes reuse an output across trial labels. Such an
+// output remains one generation, but cannot support pairing trial deltas.
+func generationTrials(records []schema.Record, errorMode string) []int {
+	labels := make(map[string]int)
+	ambiguous := false
+	for _, r := range records {
+		if r.Error != "" && errorMode == "exclude" {
+			continue
+		}
+		if trial, ok := labels[r.OutputID]; ok && trial != r.Trial {
+			ambiguous = true
+		}
+		labels[r.OutputID] = r.Trial
+	}
+	if ambiguous {
+		return nil
+	}
+	ids := slices.Sorted(maps.Keys(labels))
+	trials := make([]int, 0, len(ids))
+	seen := make(map[int]bool)
+	for _, id := range ids {
+		trial := labels[id]
+		if seen[trial] {
+			return nil
+		}
+		seen[trial] = true
+		trials = append(trials, trial)
+	}
+	return trials
 }

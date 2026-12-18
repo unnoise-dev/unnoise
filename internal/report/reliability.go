@@ -46,6 +46,9 @@ func FlakyJSON(w io.Writer, r reliability.FlakyReport) error {
 	}
 	for i := range r.Summaries {
 		r.Summaries[i].MeanSD = roundFloat(r.Summaries[i].MeanSD)
+		r.Summaries[i].PassAt1 = roundFloat(r.Summaries[i].PassAt1)
+		r.Summaries[i].PassAtK = roundPtr(r.Summaries[i].PassAtK)
+		r.Summaries[i].PassHatK = roundPtr(r.Summaries[i].PassHatK)
 	}
 	enc := json.NewEncoder(w)
 	enc.SetIndent("", "  ")
@@ -81,9 +84,15 @@ func FlakyText(w io.Writer, r reliability.FlakyReport) error {
 		return err
 	}
 	fmt.Fprintln(&b, "\nsummary:")
-	fmt.Fprintln(tw, "suite\tscorer\tcases\tflaky\tmean_sd")
+	fmt.Fprintln(tw, "suite\tscorer\tcases\tflaky\tmean_sd\tpass@1\tk\tk_cases\tpass@k\tpass^k")
 	for _, s := range r.Summaries {
-		fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%.3f\n", label(s.Suite), label(s.Scorer), s.Cases, s.Flaky, s.MeanSD)
+		number := func(x *float64) string {
+			if x == nil {
+				return "undefined"
+			}
+			return fmt.Sprintf("%.3f", *x)
+		}
+		fmt.Fprintf(tw, "%s\t%s\t%d\t%d\t%.3f\t%.3f\t%d\t%d\t%s\t%s\n", label(s.Suite), label(s.Scorer), s.Cases, s.Flaky, s.MeanSD, s.PassAt1, s.K, s.KCases, number(s.PassAtK), number(s.PassHatK))
 	}
 	if err := tw.Flush(); err != nil {
 		return err

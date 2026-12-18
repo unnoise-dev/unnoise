@@ -58,7 +58,7 @@
       "cohen_dz": -0.166506,
       "verdict": "inconclusive",
       "below_min_effect": false,
-      "cases_needed": 169,
+      "cases_needed": 216,
       "too_few_for_interval": false
     },
     {
@@ -81,7 +81,7 @@
       "cohen_dz": -0.0821626,
       "verdict": "inconclusive",
       "below_min_effect": false,
-      "cases_needed": 99,
+      "cases_needed": 131,
       "too_few_for_interval": false
     },
     {
@@ -104,7 +104,7 @@
       "cohen_dz": -0.0595532,
       "verdict": "inconclusive",
       "below_min_effect": false,
-      "cases_needed": 103,
+      "cases_needed": 136,
       "too_few_for_interval": false
     },
     {
@@ -149,7 +149,7 @@
       "cohen_dz": 0.168234,
       "verdict": "inconclusive",
       "below_min_effect": false,
-      "cases_needed": 82,
+      "cases_needed": 108,
       "too_few_for_interval": false
     }
   ],

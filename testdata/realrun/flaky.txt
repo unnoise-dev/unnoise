@@ -22,7 +22,7 @@ qa     quality  math-05    3       0.019  1.000      0       false
 qa     quality  math-04    3       0.019  1.000      0       false
 
 summary:
-suite  scorer   cases  flaky  mean_sd
-qa     correct  22     1      0.026
-qa     quality  30     3      0.046
+suite  scorer   cases  flaky  mean_sd  pass@1  k  k_cases  pass@k  pass^k
+qa     correct  22     1      0.026    0.939   3  22       0.955   0.909
+qa     quality  30     3      0.046    1.000   3  30       1.000   1.000
 errors: scorer=quality count=2

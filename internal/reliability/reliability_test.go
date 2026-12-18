@@ -48,7 +48,7 @@ func TestFlakyTrialRules(t *testing.T) {
 		{"SD flags without mixed passes", []schema.Record{record("c", 0, "a", 0.6), record("c", 1, "b", 1)}, math.Sqrt(0.08), 1, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			r, err := Flaky(input(t, tc.rs...), policy.Default(), 20, 0.1)
+			r, err := Flaky(input(t, tc.rs...), policy.Default(), 20, 0.1, 0)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -65,7 +65,7 @@ func TestFlakyTrialRules(t *testing.T) {
 	a, b, c := record("c", 0, "a", 0.9), record("c", 0, "b", 0.9), record("c", 1, "c", 0.9)
 	a.Pass = new(false)
 	b.Pass = new(false)
-	r, err := Flaky(input(t, a, b, c), policy.Default(), 20, 1)
+	r, err := Flaky(input(t, a, b, c), policy.Default(), 20, 1, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,7 +77,7 @@ func TestFlakyTrialRules(t *testing.T) {
 	a.Pass = new(false)
 	b.Pass = new(true)
 	c.Pass = new(true)
-	r, err = Flaky(input(t, a, b, c), policy.Default(), 20, 0)
+	r, err = Flaky(input(t, a, b, c), policy.Default(), 20, 0, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -94,7 +94,7 @@ func TestFlakyErrorsAndNamespaces(t *testing.T) {
 	for _, mode := range []string{"as_zero", "exclude"} {
 		p := policy.Default()
 		p.Errors = mode
-		r, err := Flaky(input(t, a, b), p, 20, 0.1)
+		r, err := Flaky(input(t, a, b), p, 20, 0.1, 0)
 		if mode == "exclude" {
 			if err == nil || !strings.Contains(err.Error(), "trial") {
 				t.Fatal("excluded errors must not supply trials")
@@ -111,7 +111,7 @@ func TestFlakyErrorsAndNamespaces(t *testing.T) {
 		}
 	}
 	for _, other := range []schema.Record{record("other", 1, "b", 1), func() schema.Record { r := b; r.Suite = "other"; return r }(), func() schema.Record { r := b; r.Scorer = "other"; return r }()} {
-		if _, err := Flaky(input(t, a, other), policy.Default(), 20, 0.1); err == nil {
+		if _, err := Flaky(input(t, a, other), policy.Default(), 20, 0.1, 0); err == nil {
 			t.Fatal("namespaces were combined")
 		}
 	}
@@ -119,7 +119,7 @@ func TestFlakyErrorsAndNamespaces(t *testing.T) {
 		top int
 		sd  float64
 	}{{0, 0.1}, {-1, 0.1}, {1, -0.1}, {1, math.NaN()}, {1, math.Inf(1)}} {
-		if _, err := Flaky(input(t, a, b), policy.Default(), flags.top, flags.sd); err == nil {
+		if _, err := Flaky(input(t, a, b), policy.Default(), flags.top, flags.sd, 0); err == nil {
 			t.Fatal("invalid cutoff accepted")
 		}
 	}
@@ -135,7 +135,7 @@ func TestFlakyRankingAndSummary(t *testing.T) {
 		}
 	}
 	run := input(t, rs...)
-	r, err := Flaky(run, policy.Default(), 2, 0.1)
+	r, err := Flaky(run, policy.Default(), 2, 0.1, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -143,7 +143,7 @@ func TestFlakyRankingAndSummary(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 	slices.Reverse(run.Records)
-	other, err := Flaky(run, policy.Default(), 2, 0.1)
+	other, err := Flaky(run, policy.Default(), 2, 0.1, 0)
 	if err != nil || !reflect.DeepEqual(r, other) {
 		t.Fatal("record order changed flakiness")
 	}
@@ -309,7 +309,7 @@ func TestSimulatedFlakyGroundTruth(t *testing.T) {
 				}
 			}
 		}
-		r, err := Flaky(input(t, rs...), policy.Default(), 100, 0.1)
+		r, err := Flaky(input(t, rs...), policy.Default(), 100, 0.1, 0)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -337,7 +337,7 @@ func TestFlakyErrorDoesNotSwitchPassRule(t *testing.T) {
 		rs[i].Judgment = i
 	}
 	rs[3].Judgment = 0
-	r, err := Flaky(input(t, rs...), policy.Default(), 20, 0.1)
+	r, err := Flaky(input(t, rs...), policy.Default(), 20, 0.1, 0)
 	if err != nil || r.Cases[0].PassRate != 0 || r.Cases[0].Flaky {
 		t.Fatalf("%+v %v", r, err)
 	}
@@ -346,12 +346,57 @@ func TestFlakyErrorDoesNotSwitchPassRule(t *testing.T) {
 func TestFlakyOrderInvariant(t *testing.T) {
 	rs := []schema.Record{record("c", 0, "c/0", 0.97), record("c", 0, "c/0", 0.12), record("c", 0, "c/0", 0.41), record("c", 1, "c/1", 0.4)}
 	rs[1].Judgment, rs[2].Judgment = 1, 2
-	a, err := Flaky(input(t, rs...), policy.Default(), 20, 0.1)
+	a, err := Flaky(input(t, rs...), policy.Default(), 20, 0.1, 0)
 	if err != nil {
 		t.Fatal(err)
 	}
-	b, err := Flaky(input(t, rs[0], rs[2], rs[1], rs[3]), policy.Default(), 20, 0.1)
+	b, err := Flaky(input(t, rs[0], rs[2], rs[1], rs[3]), policy.Default(), 20, 0.1, 0)
 	if err != nil || !reflect.DeepEqual(a, b) {
 		t.Fatalf("order changed the report:\n%+v\n%+v", a, b)
+	}
+}
+
+func TestFlakyPassMetrics(t *testing.T) {
+	var rs []schema.Record
+	for i, xs := range [][]float64{{0, 1}, {1, 1, 0}, {0, 0, 0, 0}} {
+		for trial, x := range xs {
+			r := record(fmt.Sprint(i), trial, "", x)
+			rs = append(rs, r)
+		}
+	}
+	for _, k := range []int{0, 1, 3, 5} {
+		r, err := Flaky(input(t, rs...), policy.Default(), 1, .1, k)
+		if err != nil {
+			t.Fatal(err)
+		}
+		s := r.Summaries[0]
+		closeFloat := func(got, want float64) {
+			t.Helper()
+			if math.Abs(got-want) > 1e-12 {
+				t.Fatalf("k=%d got %g want %g", k, got, want)
+			}
+		}
+		closeFloat(s.PassAt1, (.5+2.0/3)/3)
+		if k == 0 {
+			if s.K != 2 || s.KCases != 3 {
+				t.Fatal(s)
+			}
+			closeFloat(*s.PassAtK, 2.0/3)
+			closeFloat(*s.PassHatK, 1.0/9)
+		} else if k == 1 {
+			if s.KCases != 3 {
+				t.Fatal(s)
+			}
+			closeFloat(*s.PassAtK, s.PassAt1)
+			closeFloat(*s.PassHatK, s.PassAt1)
+		} else if k == 3 {
+			if s.KCases != 2 {
+				t.Fatal(s)
+			}
+			closeFloat(*s.PassAtK, .5)
+			closeFloat(*s.PassHatK, 0)
+		} else if s.KCases != 0 || s.PassAtK != nil || s.PassHatK != nil {
+			t.Fatal(s)
+		}
 	}
 }

@@ -1,0 +1,5 @@
+plan: base=scenario1-base head=scenario1-head errors=as_zero min_effect=0.03 confidence=0.95
+family: size=1 members=[demo/correctness/overall]
+id                        n   trials/case  repeated_cases  confidence  scope   cases@T=1  cases@T=2  cases@T=3  cases@T=5
+demo/correctness/overall  60  1/1          0               0.95        family  308        -          -          -
+demo/correctness/overall: no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available.

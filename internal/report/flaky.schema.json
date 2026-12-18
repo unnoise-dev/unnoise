@@ -104,7 +104,12 @@
               "scorer",
               "cases",
               "flaky",
-              "mean_sd"
+              "mean_sd",
+              "pass_at_1",
+              "pass_at_k",
+              "pass_hat_k",
+              "k",
+              "k_cases"
             ],
             "properties": {
               "suite": {
@@ -123,6 +128,35 @@
               },
               "mean_sd": {
                 "type": "number"
+              },
+              "pass_at_1": {
+                "type": "number"
+              },
+              "pass_at_k": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "pass_hat_k": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "k": {
+                "type": "integer"
+              },
+              "k_cases": {
+                "type": "integer"
               }
             }
           }

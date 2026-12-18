@@ -13,17 +13,23 @@ import (
 	"unnoise.dev/internal/compare"
 	"unnoise.dev/internal/ingest"
 	"unnoise.dev/internal/pair"
+	"unnoise.dev/internal/plan"
 	"unnoise.dev/internal/policy"
 	"unnoise.dev/internal/report"
 )
 
 func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
+// version is set by release builds (-X main.version=...).
+var version = "dev"
+
 const usage = `usage: unnoise compare [flags] BASE HEAD
        unnoise gate [flags] BASE HEAD
+       unnoise plan [flags] BASE HEAD
        unnoise flaky [flags] RUN...
        unnoise judge-check [flags] RUN...
        unnoise ingest FILE...
+       unnoise version
        unnoise help
 
 BASE and HEAD accept directories or comma-separated files. Flags go before arguments.
@@ -45,7 +51,10 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "help", "-h", "--help":
 		fmt.Fprint(stdout, usage)
 		return 0
-	case "compare", "gate":
+	case "version", "--version":
+		fmt.Fprintf(stdout, "unnoise %s\n", version)
+		return 0
+	case "compare", "gate", "plan":
 		return runCompare(args[0], args[1:], stdout, stderr)
 	case "flaky", "judge-check":
 		return runReliability(args[0], args[1:], stdout, stderr)
@@ -88,9 +97,11 @@ func runCompare(command string, args []string, stdout, stderr io.Writer) int {
 	}
 	maxBaseAge := p.Gate.MaxBaseAge
 	fs.StringVar(&policyPath, "policy", "", "policy file (default ./.unnoise.yaml if present)")
-	fs.StringVar(&format, "format", format, "output format: text, json, compact, markdown")
-	fs.StringVar(&baseCreated, "base-created", "", "base artifact creation time (RFC3339)")
-	fs.StringVar(&maxBaseAge, "max-base-age", maxBaseAge, "maximum base age before warning (days or Go duration)")
+	if command != "plan" {
+		fs.StringVar(&format, "format", format, "output format: text, json, compact, markdown")
+		fs.StringVar(&baseCreated, "base-created", "", "base artifact creation time (RFC3339)")
+		fs.StringVar(&maxBaseAge, "max-base-age", maxBaseAge, "maximum base age before warning (days or Go duration)")
+	}
 	if command == "gate" {
 		fs.StringVar(&markdownOut, "markdown-out", "", "also write PR-comment markdown to this file")
 	}
@@ -104,7 +115,9 @@ func runCompare(command string, args []string, stdout, stderr io.Writer) int {
 	fs.StringVar(&scorers, "scorers", "", "comma-separated gating scorers (default all)")
 	fs.StringVar(&slices, "slices", "", "comma-separated gating slice dimensions")
 	fs.BoolVar(&asJSON, "json", false, "write versioned JSON")
-	fs.BoolVar(&explain, "explain", false, "explain verdicts in text and markdown output")
+	if command != "plan" {
+		fs.BoolVar(&explain, "explain", false, "explain verdicts in text and markdown output")
+	}
 	if err := fs.Parse(args); err != nil {
 		if err == flag.ErrHelp {
 			fmt.Fprintf(stdout, "usage: unnoise %s [flags] BASE HEAD\n", command)
@@ -195,7 +208,23 @@ func runCompare(command string, args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return fail(err)
 	}
-	r, err := compare.Analyze(pair.Build(base, head, p.Errors), p, baseAge)
+	pairs := pair.Build(base, head, p.Errors)
+	if command == "plan" {
+		r, err := plan.Analyze(pairs, p)
+		if err != nil {
+			return fail(err)
+		}
+		if asJSON {
+			err = report.PlanJSON(stdout, r)
+		} else {
+			err = report.PlanText(stdout, r)
+		}
+		if err != nil {
+			return fail(err)
+		}
+		return 0
+	}
+	r, err := compare.Analyze(pairs, p, baseAge)
 	if err != nil {
 		return fail(err)
 	}

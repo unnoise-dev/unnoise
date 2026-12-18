@@ -98,6 +98,17 @@ def main():
         "version": krippendorff.__version__ if hasattr(krippendorff, "__version__") else "0.8",
         "cases": [alpha_case(classic_units), alpha_case(uneven), alpha_case(ordinal)],
     }
+    # pass@k (Chen et al. 2021): 1 - C(n-c, k)/C(n, k); pass^k: C(c, k)/C(n, k).
+    # Exact rational arithmetic via math.comb, rounded to float only at the end.
+    from fractions import Fraction
+    from math import comb
+    cases = []
+    for n, c, k in [(1, 0, 1), (1, 1, 1), (3, 1, 1), (3, 1, 2), (3, 2, 3), (5, 0, 2), (5, 5, 5),
+                    (10, 3, 5), (10, 9, 9), (200, 37, 10), (200, 199, 100), (1000, 1, 1)]:
+        cases.append({"n": n, "c": c, "k": k,
+                      "pass_at_k": float(1 - Fraction(comb(n - c, k), comb(n, k))),
+                      "pass_hat_k": float(Fraction(comb(c, k), comb(n, k)))})
+    fixtures["pass_at_k"] = cases
     path = Path(__file__).with_name("stats.json")
     path.write_text(json.dumps(fixtures, indent=2, allow_nan=False) + "\n", encoding="utf-8")
 

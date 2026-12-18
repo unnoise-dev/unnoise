@@ -54,7 +54,12 @@
       "scorer": "quality",
       "cases": 4,
       "flaky": 3,
-      "mean_sd": 0.259681
+      "mean_sd": 0.259681,
+      "pass_at_1": 0.520833,
+      "pass_at_k": 0.75,
+      "pass_hat_k": 0.3125,
+      "k": 3,
+      "k_cases": 4
     }
   ],
   "errors": [

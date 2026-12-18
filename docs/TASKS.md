@@ -56,3 +56,14 @@ Each task lists its check. Tick it only after the check passes. See `docs/PLAN.m
 - [x] T37. CLI `flaky` and `judge-check` with text and JSON output, schemas, exit codes. Check: CLI tests for the exit-2 explanations, `--run`, `--top`, `--min-sd`, gated unreliable scorer gives exit 1; goldens; schema parity.
 - [x] T38. Real run: `examples/realrun/gen.sh` (claude CLI), committed JSONL, golden outputs of both commands. Check: script runs end to end; golden test passes; results reviewed for plausibility.
 - [x] T39. Docs (`docs/reliability.md`: what each measures, consistency is not accuracy, thresholds), review gate (vet, staticcheck, Codex review), PLAN results, commit and push. Check: all clean, CI green.
+
+## M5: `plan`, docs, launch
+
+- [x] T40. `stats.PassAtK`/`PassHatK` + fixtures; `flaky` summary columns and `--k`. Check: reference tests exact; edge cases (k > n, c = 0, c = n); goldens updated.
+- [x] T41. `unnoise plan`: variance split, T table, single-trial note, text/JSON + schema. Check: unit tests against hand-computed values; T=1 equals the compare hint for the same rows; CLI goldens on the demo and realrun data.
+- [x] T42. Planning calibration simulation (`-tags calibration`). Check: rates within simulation error of 80% and at most 5% (+MC error), recorded in PLAN.
+- [x] T43. CI matrix (ubuntu/macos/windows) + `.gitattributes`; `nightly.yml` calibration; `.goreleaser.yaml` + `release.yml`. Check: matrix green on GitHub; nightly run green via workflow_dispatch; `goreleaser check` and a snapshot build pass locally.
+- [x] T44. Docs set: README (demo, golden-tested), tutorial + `examples/quickstart/`, how-tos, `docs/cli.md`, `docs/explanation.md` (incl. evalstats comparison, OQ3), `docs/agents.md`, `site/index.html` (go-import meta). Check: README test passes; tutorial commands run verbatim; links resolve; no em dashes.
+- [x] T45. `docs/launch.md` draft. Check: numbers match goldens.
+- [ ] T46. Review gate: Codex review of M5, full calibration rerun, techdebt sweep, PRD status update. Check: all clean, CI green.
+- [ ] T47. v0.1.0: after your go-ahead, push the tag and watch the release workflow. Check: release has 6 binaries + checksums; `unnoise --version` (via ldflags) reports v0.1.0.

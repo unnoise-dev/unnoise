@@ -1,0 +1,52 @@
+{
+  "schema": "unnoise/plan-v1",
+  "base_run_id": "scenario1-base",
+  "head_run_id": "scenario1-head",
+  "errors_mode": "as_zero",
+  "min_effect": 0.03,
+  "confidence": 0.95,
+  "family_member_ids": [
+    "demo/correctness/overall"
+  ],
+  "rows": [
+    {
+      "id": "demo/correctness/overall",
+      "suite": "demo",
+      "scorer": "correctness",
+      "slice": null,
+      "family": true,
+      "confidence": 0.95,
+      "n": 60,
+      "base_trials": 60,
+      "head_trials": 60,
+      "repeated_cases": 0,
+      "sigma2_b": 0.0263118,
+      "sigma2_w": null,
+      "estimates": [
+        {
+          "trials": 1,
+          "cases_needed": 308
+        }
+      ],
+      "note": "no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available."
+    }
+  ],
+  "unpaired": {
+    "base_only": [],
+    "head_only": []
+  },
+  "errors": {
+    "base": [
+      {
+        "scorer": "correctness",
+        "count": 0
+      }
+    ],
+    "head": [
+      {
+        "scorer": "correctness",
+        "count": 0
+      }
+    ]
+  }
+}

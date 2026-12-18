@@ -109,6 +109,12 @@ func TestBuildRules(t *testing.T) {
 			for i := range tc.groups {
 				want := tc.groups[i]
 				for j := range want.Cases {
+					if len(want.Cases[j].Base) == 1 {
+						want.Cases[j].BaseTrials = []int{0}
+					}
+					if len(want.Cases[j].Head) == 1 {
+						want.Cases[j].HeadTrials = []int{0}
+					}
 					if want.Cases[j].Slices == nil {
 						want.Cases[j].Slices = []Slice{}
 					}
@@ -173,5 +179,35 @@ func TestExcludedJudgmentsDoNotDropScoredGeneration(t *testing.T) {
 		if got := r.Groups[0].Cases[0]; len(got.Base) != 1 || got.Base[0] != tc.mean || !slices.Equal(got.Slices, []Slice{{"source", "failed"}}) {
 			t.Fatalf("%s: unexpected generation or lost excluded tag: %+v", tc.mode, got)
 		}
+	}
+}
+
+func TestGenerationTrialLabels(t *testing.T) {
+	rs := []schema.Record{record("a", .2), record("a", .3), record("a", .4)}
+	for i := range rs {
+		rs[i].Trial = []int{10, 2, 3}[i]
+	}
+	base := run(t, "b", rs)
+	// Output IDs sort lexically, so index order alone cannot pair trials.
+	got := generationTrials(base.Records, "as_zero")
+	if !slices.Equal(got, []int{10, 2, 3}) {
+		t.Fatal(got)
+	}
+	base.Records[1].Error = "timeout"
+	if got := generationTrials(base.Records, "exclude"); !slices.Equal(got, []int{10, 3}) {
+		t.Fatal(got)
+	}
+	base.Records[1].OutputID = base.Records[0].OutputID
+	if got := generationTrials(base.Records, "as_zero"); got != nil {
+		t.Fatal("ambiguous output labels paired", got)
+	}
+	if got := generationTrials(base.Records, "exclude"); !slices.Equal(got, []int{10, 3}) {
+		t.Fatal(got)
+	}
+	base.Records[1].Error = ""
+	base.Records[1].OutputID = "different"
+	base.Records[1].Trial = base.Records[0].Trial
+	if got := generationTrials(base.Records, "as_zero"); got != nil {
+		t.Fatal("ambiguous trial labels paired", got)
 	}
 }

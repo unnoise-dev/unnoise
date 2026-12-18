@@ -52,7 +52,7 @@
       "cohen_dz": -0.187002,
       "verdict": "inconclusive",
       "below_min_effect": false,
-      "cases_needed": 223,
+      "cases_needed": 308,
       "too_few_for_interval": false
     }
   ],

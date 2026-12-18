@@ -121,7 +121,7 @@ func assertStory(t *testing.T, scenario int, r compare.Report) {
 	if scenario == 1 {
 		if overall.N != 60 || overall.Verdict != "inconclusive" || math.Round(overall.Delta*100)/100 != -.03 ||
 			overall.Interval.Lo == nil || overall.Interval.Hi == nil || math.Abs(*overall.Interval.Lo+.07) > .01 || math.Abs(*overall.Interval.Hi-.01) > .01 ||
-			overall.CasesNeeded == nil || *overall.CasesNeeded < 200 || *overall.CasesNeeded > 240 || r.Exit.Code != 0 {
+			overall.CasesNeeded == nil || *overall.CasesNeeded < 290 || *overall.CasesNeeded > 330 || r.Exit.Code != 0 {
 			t.Fatalf("scenario 1 story changed: %+v / %+v", *overall, r.Exit)
 		}
 		if math.Abs(base-.82) > .005 || math.Abs(head-.79) > .005 || base < .80 || head >= .80 {
@@ -357,6 +357,14 @@ func TestUnknownGateNames(t *testing.T) {
 		var stdout, stderr bytes.Buffer
 		if code := run(args, &stdout, &stderr); code != 2 || !strings.Contains(stderr.String(), "available:") {
 			t.Fatalf("%v: code=%d stderr=%q", args, code, stderr.String())
+		}
+	}
+}
+
+func TestVersion(t *testing.T) {
+	for _, arg := range []string{"version", "--version"} {
+		if out := string(invoke(t, []string{arg}, 0)); out != "unnoise dev\n" {
+			t.Errorf("%s: %q", arg, out)
 		}
 	}
 }

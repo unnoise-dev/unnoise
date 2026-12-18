@@ -1,0 +1,313 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "base_run_id",
+    "head_run_id",
+    "errors_mode",
+    "min_effect",
+    "confidence",
+    "family_member_ids",
+    "rows",
+    "unpaired",
+    "errors"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "unnoise/plan-v1"
+    },
+    "base_run_id": {
+      "type": "string"
+    },
+    "head_run_id": {
+      "type": "string"
+    },
+    "errors_mode": {
+      "type": "string",
+      "enum": [
+        "as_zero",
+        "exclude"
+      ]
+    },
+    "min_effect": {
+      "type": "number"
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "family_member_ids": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "rows": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "suite",
+              "scorer",
+              "slice",
+              "family",
+              "confidence",
+              "n",
+              "base_trials",
+              "head_trials",
+              "repeated_cases",
+              "sigma2_b",
+              "sigma2_w",
+              "estimates",
+              "note"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "suite": {
+                "type": "string"
+              },
+              "scorer": {
+                "type": "string"
+              },
+              "slice": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/slice"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "family": {
+                "type": "boolean"
+              },
+              "confidence": {
+                "type": "number"
+              },
+              "n": {
+                "type": "integer"
+              },
+              "base_trials": {
+                "type": "integer"
+              },
+              "head_trials": {
+                "type": "integer"
+              },
+              "repeated_cases": {
+                "type": "integer"
+              },
+              "sigma2_b": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "sigma2_w": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "estimates": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "trials",
+                        "cases_needed"
+                      ],
+                      "properties": {
+                        "trials": {
+                          "type": "integer"
+                        },
+                        "cases_needed": {
+                          "anyOf": [
+                            {
+                              "type": "number"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "unpaired": {
+      "$ref": "#/$defs/unpaired"
+    },
+    "errors": {
+      "$ref": "#/$defs/errors"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://unnoise.dev/schema/plan-v1.json",
+  "$defs": {
+    "slice": {
+      "type": "object",
+      "properties": {
+        "dimension": {
+          "type": "string"
+        },
+        "value": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "dimension",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "case_ref": {
+      "type": "object",
+      "properties": {
+        "suite": {
+          "type": "string"
+        },
+        "scorer": {
+          "type": "string"
+        },
+        "case_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "suite",
+        "scorer",
+        "case_id"
+      ],
+      "additionalProperties": false
+    },
+    "unpaired": {
+      "type": "object",
+      "properties": {
+        "base_only": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/case_ref"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "head_only": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/case_ref"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "base_only",
+        "head_only"
+      ],
+      "additionalProperties": false
+    },
+    "error_count": {
+      "type": "object",
+      "properties": {
+        "scorer": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "scorer",
+        "count"
+      ],
+      "additionalProperties": false
+    },
+    "errors": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/error_count"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "head": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/error_count"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "base",
+        "head"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

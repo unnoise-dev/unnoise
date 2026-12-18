@@ -6,6 +6,6 @@ demo   quality  case-2  3       0.153  1.000      0       true
 demo   quality  case-3  3       0.050  0.000      0       false
 
 summary:
-suite  scorer   cases  flaky  mean_sd
-demo   quality  4      3      0.260
+suite  scorer   cases  flaky  mean_sd  pass@1  k  k_cases  pass@k  pass^k
+demo   quality  4      3      0.260    0.521   3  4        0.750   0.312
 errors: scorer=quality count=1

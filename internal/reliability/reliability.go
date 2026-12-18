@@ -33,11 +33,16 @@ type FlakyCase struct {
 
 // FlakySummary includes all eligible cases, even when the ranking is truncated.
 type FlakySummary struct {
-	Suite  string  `json:"suite"`
-	Scorer string  `json:"scorer"`
-	Cases  int     `json:"cases"`
-	Flaky  int     `json:"flaky"`
-	MeanSD float64 `json:"mean_sd"`
+	Suite    string   `json:"suite"`
+	Scorer   string   `json:"scorer"`
+	Cases    int      `json:"cases"`
+	Flaky    int      `json:"flaky"`
+	MeanSD   float64  `json:"mean_sd"`
+	PassAt1  float64  `json:"pass_at_1"`
+	PassAtK  *float64 `json:"pass_at_k"`
+	PassHatK *float64 `json:"pass_hat_k"`
+	K        int      `json:"k"`
+	KCases   int      `json:"k_cases"`
 }
 
 // FlakyReport records the cutoff so the ranking can be reproduced.
@@ -152,8 +157,8 @@ func sd(xs []float64) float64 {
 	return math.Sqrt(ss / float64(len(xs)-1))
 }
 
-// Flaky expects validated records; policy and ranking flags are checked here.
-func Flaky(run ingest.Run, p policy.Policy, top int, minSD float64) (FlakyReport, error) {
+// Flaky expects validated records; k=0 selects each scorer's smallest trial count.
+func Flaky(run ingest.Run, p policy.Policy, top int, minSD float64, k int) (FlakyReport, error) {
 	if err := p.Validate(); err != nil {
 		return FlakyReport{}, err
 	}
@@ -163,10 +168,14 @@ func Flaky(run ingest.Run, p policy.Policy, top int, minSD float64) (FlakyReport
 	if !(minSD >= 0) || math.IsInf(minSD, 0) {
 		return FlakyReport{}, fmt.Errorf("min-sd: must be finite and nonnegative")
 	}
+	if k < 0 {
+		return FlakyReport{}, fmt.Errorf("k: must be positive")
+	}
 	gs, errors := groups(run)
 	out := FlakyReport{RunID: run.ID, Seed: p.Seed, ErrorsMode: p.Errors, PassThreshold: p.PassThreshold, Top: top, MinSD: minSD, Cases: []FlakyCase{}, Summaries: []FlakySummary{}, Errors: errors}
 	for _, g := range gs {
-		summary := FlakySummary{Suite: g.suite, Scorer: g.scorer}
+		summary := FlakySummary{Suite: g.suite, Scorer: g.scorer, K: k}
+		var counts [][2]int
 		for start := 0; start < len(g.records); {
 			end := start + 1
 			for end < len(g.records) && g.records[end].CaseID == g.records[start].CaseID {
@@ -182,6 +191,14 @@ func Flaky(run ingest.Run, p policy.Policy, top int, minSD float64) (FlakyReport
 				}
 				c.Flaky = mixed(c.PassRate) || c.SD >= minSD
 				out.Cases = append(out.Cases, c)
+				passed := 0
+				for _, pass := range passes {
+					if pass == 1 {
+						passed++
+					}
+				}
+				counts = append(counts, [2]int{len(xs), passed})
+				summary.PassAt1 += stats.PassAtK(len(xs), passed, 1)
 				summary.Cases++
 				if c.Flaky {
 					summary.Flaky++
@@ -191,6 +208,26 @@ func Flaky(run ingest.Run, p policy.Policy, top int, minSD float64) (FlakyReport
 			start = end
 		}
 		if summary.Cases > 0 {
+			if summary.K == 0 {
+				summary.K = counts[0][0]
+				for _, count := range counts {
+					summary.K = min(summary.K, count[0])
+				}
+			}
+			at, hat := 0.0, 0.0
+			for _, count := range counts {
+				if count[0] < summary.K {
+					continue
+				}
+				summary.KCases++
+				at += stats.PassAtK(count[0], count[1], summary.K)
+				hat += stats.PassHatK(count[0], count[1], summary.K)
+			}
+			if summary.KCases > 0 {
+				summary.PassAtK = new(at / float64(summary.KCases))
+				summary.PassHatK = new(hat / float64(summary.KCases))
+			}
+			summary.PassAt1 /= float64(summary.Cases)
 			summary.MeanSD /= float64(summary.Cases)
 			out.Summaries = append(out.Summaries, summary)
 		}

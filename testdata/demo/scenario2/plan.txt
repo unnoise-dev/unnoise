@@ -1,0 +1,13 @@
+plan: base=scenario2-base head=scenario2-head errors=as_zero min_effect=0.03 confidence=0.95
+family: size=5 members=[demo/correctness/overall, demo/correctness/category=billing, demo/correctness/category=orders, demo/correctness/category=refunds, demo/correctness/category=support]
+id                                 n    trials/case  repeated_cases  confidence  scope   cases@T=1  cases@T=2  cases@T=3  cases@T=5
+demo/correctness/overall           200  1/1          0               0.99        family  216        -          -          -
+demo/correctness/category=billing  63   1/1          0               0.99        family  131        -          -          -
+demo/correctness/category=orders   63   1/1          0               0.99        family  136        -          -          -
+demo/correctness/category=refunds  12   1/1          0               0.99        family  36         -          -          -
+demo/correctness/category=support  62   1/1          0               0.99        family  108        -          -          -
+demo/correctness/overall: no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available.
+demo/correctness/category=billing: no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available.
+demo/correctness/category=orders: no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available.
+demo/correctness/category=refunds: no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available.
+demo/correctness/category=support: no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available.
