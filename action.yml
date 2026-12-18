@@ -38,6 +38,9 @@ inputs:
   token:
     description: Token for downloading the base artifact and commenting.
     default: ${{ github.token }}
+  comment-author:
+    description: Login that posts the comment with this token. Only that author's earlier comment is updated.
+    default: github-actions[bot]
 
 outputs:
   exit-code:
@@ -77,9 +80,13 @@ runs:
           exit 2
         }
         [ -n "$BASE_WORKFLOW" ] || fail "cached-base mode needs base-workflow: the workflow that uploads '$BASE_ARTIFACT' on $BASE_BRANCH."
-        run_id=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow "$BASE_WORKFLOW" --branch "$BASE_BRANCH" \
-          --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty') || fail "could not list runs of $BASE_WORKFLOW."
-        [ -n "$run_id" ] || fail "no successful run of $BASE_WORKFLOW on $BASE_BRANCH. Run it once on $BASE_BRANCH so it uploads '$BASE_ARTIFACT'."
+        # Trust only runs this repository started itself. Matching on the branch
+        # name alone would accept a fork's pull request from a branch named
+        # like the default branch, letting it plant a poisoned base artifact.
+        run_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$BASE_WORKFLOW/runs?branch=$BASE_BRANCH&status=success&per_page=50" \
+          --jq "[.workflow_runs[] | select((.event == \"push\" or .event == \"schedule\" or .event == \"workflow_dispatch\") and .head_repository.full_name == \"$GITHUB_REPOSITORY\")][0].id // empty") \
+          || fail "could not list runs of $BASE_WORKFLOW."
+        [ -n "$run_id" ] || fail "no successful push, schedule or manual run of $BASE_WORKFLOW on $BASE_BRANCH. Run it once on $BASE_BRANCH so it uploads '$BASE_ARTIFACT'."
         dir="$RUNNER_TEMP/unnoise-base"
         gh run download "$run_id" --repo "$GITHUB_REPOSITORY" --name "$BASE_ARTIFACT" --dir "$dir" \
           || fail "run $run_id of $BASE_WORKFLOW has no artifact named '$BASE_ARTIFACT'."
@@ -131,11 +138,13 @@ runs:
       env:
         GH_TOKEN: ${{ inputs.token }}
         PR: ${{ github.event.pull_request.number }}
+        AUTHOR: ${{ inputs.comment-author }}
       run: |
         body="$RUNNER_TEMP/unnoise.md"
-        # Update the comment this action posted before, so pushes do not stack comments.
+        # Update the comment this action posted before, so pushes do not stack
+        # comments. Match the author too: anyone can write the marker.
         id=$(gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$PR/comments" \
-          --jq '.[] | select(.body | startswith("<!-- unnoise -->")) | .id' | head -n 1)
+          --jq ".[] | select(.user.login == \"$AUTHOR\" and (.body | startswith(\"<!-- unnoise -->\"))) | .id" | head -n 1)
         if [ -n "$id" ]; then
           gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F "body=@$body" > /dev/null
         else
