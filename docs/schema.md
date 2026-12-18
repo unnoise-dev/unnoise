@@ -1,5 +1,13 @@
 # unnoise/v1 result schema
 
+Command output contracts are published separately:
+[`unnoise/compare-v1`](../internal/report/compare.schema.json),
+[`unnoise/flaky-v1`](../internal/report/flaky.schema.json), and
+[`unnoise/judge-check-v1`](../internal/report/judge-check.schema.json).
+JSON numbers use 6 significant digits. Judge alpha is null when all pairable
+judgments are identical; interval endpoints are null when a bootstrap sample
+has no variation and cannot supply a defined alpha.
+
 Emit newline-delimited JSON (JSONL), one scored observation per line. Scores are
 normalized to [0, 1], with higher always better. Emitters invert metrics where
 lower is better before writing them.
@@ -19,6 +27,7 @@ For example, a minimal scored record is:
 | `suite` | string | yes | Namespace for cases. |
 | `case_id` | string | yes | Stable across runs, allowing paired comparisons. |
 | `trial` | integer | no | Fresh generation number, 0 or greater; defaults to 0. |
+| `judgment` | integer | no | Repeated scoring of the same output by the same scorer, 0 or greater; defaults to 0. Used by `judge-check`. |
 | `output_id` | string | no | Identifies the output being judged; defaults to `case_id/trial`. |
 | `scorer` | string | yes | Scoring criterion. |
 | `score` | number | conditional | In [0, 1]; required unless a nonempty `error` or a `pass` is supplied. |
@@ -71,9 +80,8 @@ keys manually added to `Extra`.
 
 Pairing across runs uses `(suite, case_id, scorer)`. The duplicate key is more
 specific because it distinguishes observations within a run. Repeated judgments
-share an output identity and scorer; because duplicate records are forbidden,
-separate judgment runs can use different `run_id` values while retaining the
-same case, trial, and output identity.
+share an output identity and scorer and are told apart by `judgment`, so the
+duplicate key is `(run_id, suite, case_id, trial, judgment, output_id, scorer)`.
 
 ## JSON Schema
 
@@ -97,6 +105,7 @@ package; JSON Schema defaults are annotations and do not fill values.
     "suite": {"type": "string", "minLength": 1},
     "case_id": {"type": "string", "minLength": 1},
     "trial": {"type": "integer", "minimum": 0, "default": 0},
+    "judgment": {"type": "integer", "minimum": 0, "default": 0, "description": "Distinguishes repeated judgments of the same output_id by the same scorer."},
     "output_id": {"type": "string", "description": "Defaults to case_id/trial when omitted or empty."},
     "scorer": {"type": "string", "minLength": 1},
     "score": {"type": "number", "minimum": 0, "maximum": 1},

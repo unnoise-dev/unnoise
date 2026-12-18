@@ -268,3 +268,18 @@ func TestIntegralTrialNumbers(t *testing.T) {
 		t.Fatal("fractional trial accepted")
 	}
 }
+
+func TestJudgmentParsedExactly(t *testing.T) {
+	line := func(j string) string {
+		return `{"schema":"unnoise/v1","run_id":"r","suite":"s","case_id":"c","scorer":"q","score":1,"judgment":` + j + "}\n"
+	}
+	rs, err := Decode(strings.NewReader(line("9007199254740992") + line("9007199254740993") + line("2.0") + line("3e0")))
+	if err != nil || rs[0].Judgment == rs[1].Judgment || rs[2].Judgment != 2 || rs[3].Judgment != 3 {
+		t.Fatalf("%+v %v", rs, err)
+	}
+	for _, bad := range []string{"-1", "-1e-400", "1.00000000000000001", "0.5"} {
+		if _, err := Decode(strings.NewReader(line(bad))); err == nil {
+			t.Errorf("judgment %s accepted", bad)
+		}
+	}
+}

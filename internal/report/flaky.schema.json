@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "https://unnoise.dev/schema/flaky-v1.json",
+  "required": [
+    "schema",
+    "run_id",
+    "seed",
+    "errors_mode",
+    "pass_threshold",
+    "top",
+    "min_sd",
+    "cases",
+    "summaries",
+    "errors"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "unnoise/flaky-v1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errors_mode": {
+      "type": "string"
+    },
+    "pass_threshold": {
+      "type": "number"
+    },
+    "top": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "min_sd": {
+      "type": "number"
+    },
+    "cases": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "suite",
+              "scorer",
+              "case_id",
+              "trials",
+              "sd",
+              "pass_rate",
+              "errors",
+              "flaky"
+            ],
+            "properties": {
+              "suite": {
+                "type": "string"
+              },
+              "scorer": {
+                "type": "string"
+              },
+              "case_id": {
+                "type": "string"
+              },
+              "trials": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sd": {
+                "type": "number"
+              },
+              "pass_rate": {
+                "type": "number"
+              },
+              "errors": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "flaky": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "summaries": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "suite",
+              "scorer",
+              "cases",
+              "flaky",
+              "mean_sd"
+            ],
+            "properties": {
+              "suite": {
+                "type": "string"
+              },
+              "scorer": {
+                "type": "string"
+              },
+              "cases": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "flaky": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "mean_sd": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "errors": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scorer",
+              "count"
+            ],
+            "properties": {
+              "scorer": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "schema": "unnoise/judge-check-v1",
+  "run_id": "judge-check",
+  "seed": 42,
+  "errors_mode": "exclude",
+  "confidence": 0.95,
+  "resamples": 10000,
+  "rows": [
+    {
+      "suite": "demo",
+      "scorer": "consistent",
+      "outputs": 5,
+      "judgments": 15,
+      "alpha": 0.998834,
+      "interval": {
+        "lo": 0.990345,
+        "hi": 0.999306
+      },
+      "agreement": 0,
+      "mean_sd": 0.01,
+      "status": "reliable",
+      "gated": false
+    },
+    {
+      "suite": "demo",
+      "scorer": "constant",
+      "outputs": 5,
+      "judgments": 15,
+      "alpha": null,
+      "interval": {
+        "lo": null,
+        "hi": null
+      },
+      "agreement": 1,
+      "mean_sd": 0,
+      "status": "no_variation",
+      "gated": false
+    },
+    {
+      "suite": "demo",
+      "scorer": "noisy",
+      "outputs": 5,
+      "judgments": 15,
+      "alpha": -0.4,
+      "interval": {
+        "lo": -0.4,
+        "hi": -0.4
+      },
+      "agreement": 0,
+      "mean_sd": 0.5,
+      "status": "unreliable",
+      "gated": false
+    }
+  ],
+  "errors": [
+    {
+      "scorer": "consistent",
+      "count": 0
+    },
+    {
+      "scorer": "constant",
+      "count": 0
+    },
+    {
+      "scorer": "noisy",
+      "count": 1
+    }
+  ],
+  "exit_code": 0
+}

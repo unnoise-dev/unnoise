@@ -48,3 +48,11 @@ Each task lists its check. Tick it only after the check passes. See `docs/PLAN.m
 - [x] T32. `examples/goeval` + `examples/intended` (deps installed by me; lockfile committed) and an Intended golden stream under `testdata/intended/`. Check: both examples gate locally with the expected exit codes; golden ingest test passes.
 - [x] T33. `e2e` CI job; push and confirm green. Check: CI run shows both examples gating with asserted exit codes.
 - [x] T34. Review gate: vet, staticcheck, Codex review, PRD §6.7/OQ1 and docs (`docs/emit.md`), commit and push. Check: all clean.
+
+## M4: `flaky` and `judge-check`
+
+- [x] T35. `stats.KrippendorffInterval` + fixtures from the `krippendorff` Python package in `gen.py`. Check: reference tests match within 1e-9; edge cases (no pairable units, zero variance, unequal unit sizes).
+- [x] T36. `internal/reliability`: unit model, `Flaky`, `JudgeCheck` (bootstrap CI on alpha, agreement, statuses). Check: unit tests for each rule; simulated-ground-truth tests (alpha within tolerance of the true value over several seeds; planted flaky cases recovered, at most a few false flags).
+- [x] T37. CLI `flaky` and `judge-check` with text and JSON output, schemas, exit codes. Check: CLI tests for the exit-2 explanations, `--run`, `--top`, `--min-sd`, gated unreliable scorer gives exit 1; goldens; schema parity.
+- [x] T38. Real run: `examples/realrun/gen.sh` (claude CLI), committed JSONL, golden outputs of both commands. Check: script runs end to end; golden test passes; results reviewed for plausibility.
+- [x] T39. Docs (`docs/reliability.md`: what each measures, consistency is not accuracy, thresholds), review gate (vet, staticcheck, Codex review), PLAN results, commit and push. Check: all clean, CI green.

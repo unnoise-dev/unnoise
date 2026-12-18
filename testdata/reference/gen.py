@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.12"
-# dependencies = ["numpy==2.4.*", "scipy==1.17.*", "statsmodels==0.14.*"]
+# dependencies = ["numpy==2.4.*", "scipy==1.17.*", "statsmodels==0.14.*", "krippendorff==0.8.*"]
 # ///
 """Regenerate M0 reference fixtures with SciPy 1.17 and statsmodels 0.14.
 
@@ -16,6 +16,7 @@ import numpy as np
 import scipy
 from scipy import stats
 import statsmodels
+import krippendorff
 from statsmodels.stats.multitest import multipletests
 
 
@@ -66,6 +67,36 @@ def main():
         "base": base.tolist(), "head": head.tolist(),
         "mean": float(np.mean(ds)), "lo": float(lo), "hi": float(hi),
         "critical": float(stats.t.ppf(0.975, len(ds) - 1)),
+    }
+    # Krippendorff's alpha, interval metric. Units are lists of judgments of one
+    # output; the krippendorff package takes a raters x units matrix with NaN gaps.
+    def alpha_case(units):
+        width = max(len(u) for u in units)
+        matrix = np.full((width, len(units)), np.nan)
+        for j, u in enumerate(units):
+            matrix[: len(u), j] = u
+        return {"units": units, "alpha": float(krippendorff.alpha(reliability_data=matrix, level_of_measurement="interval"))}
+    nan = None
+    classic = [  # Krippendorff (2011), "Computing Krippendorff's Alpha-Reliability", interval alpha 0.849
+        [1, 2, 3, 3, 2, 1, 4, 1, 2, nan, nan, nan],
+        [1, 2, 3, 3, 2, 2, 4, 1, 2, 5, nan, 3],
+        [nan, 3, 3, 3, 2, 3, 4, 2, 2, 5, 1, nan],
+        [1, 2, 3, 3, 2, 4, 4, 1, 2, 5, 1, nan],
+    ]
+    classic_units = [[float(r[j]) for r in classic if r[j] is not None] for j in range(12)]
+    rng2 = np.random.default_rng(20261218)
+    uneven = []
+    for _ in range(50):
+        true = rng2.uniform(0, 1)
+        k = int(rng2.integers(1, 6))
+        uneven.append([float(np.clip(true + rng2.normal(0, 0.15), 0, 1)) for _ in range(k)])
+    ordinal = []
+    for _ in range(40):
+        true = rng2.integers(0, 5)
+        ordinal.append([float(np.clip(true + rng2.integers(-1, 2), 0, 4) / 4) for _ in range(3)])
+    fixtures["krippendorff_interval"] = {
+        "version": krippendorff.__version__ if hasattr(krippendorff, "__version__") else "0.8",
+        "cases": [alpha_case(classic_units), alpha_case(uneven), alpha_case(ordinal)],
     }
     path = Path(__file__).with_name("stats.json")
     path.write_text(json.dumps(fixtures, indent=2, allow_nan=False) + "\n", encoding="utf-8")

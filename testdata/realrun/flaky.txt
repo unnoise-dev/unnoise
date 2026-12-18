@@ -1,0 +1,28 @@
+flaky: run=realrun seed=0 errors=as_zero min_sd=0.100 top=20
+suite  scorer   case       trials  sd     pass_rate  errors  flaky
+qa     correct  reason-06  3       0.577  0.667      0       true
+qa     quality  math-02    3       0.192  1.000      1       true
+qa     quality  math-08    3       0.184  1.000      1       true
+qa     quality  fact-02    3       0.135  1.000      0       true
+qa     quality  write-05   3       0.088  1.000      0       false
+qa     quality  reason-05  3       0.088  1.000      0       false
+qa     quality  math-07    3       0.069  1.000      0       false
+qa     quality  reason-02  3       0.069  1.000      0       false
+qa     quality  write-06   3       0.058  1.000      0       false
+qa     quality  write-08   3       0.058  1.000      0       false
+qa     quality  math-03    3       0.058  1.000      0       false
+qa     quality  fact-08    3       0.038  1.000      0       false
+qa     quality  reason-06  3       0.038  1.000      0       false
+qa     quality  reason-04  3       0.038  1.000      0       false
+qa     quality  write-03   3       0.038  1.000      0       false
+qa     quality  write-04   3       0.033  1.000      0       false
+qa     quality  write-02   3       0.033  1.000      0       false
+qa     quality  math-01    3       0.019  1.000      0       false
+qa     quality  math-05    3       0.019  1.000      0       false
+qa     quality  math-04    3       0.019  1.000      0       false
+
+summary:
+suite  scorer   cases  flaky  mean_sd
+qa     correct  22     1      0.026
+qa     quality  30     3      0.046
+errors: scorer=quality count=2

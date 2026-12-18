@@ -1,0 +1,6 @@
+judge-check: run=realrun seed=0 confidence=0.950 resamples=10000 (errored judgments left out)
+Measures consistency, not accuracy. Unreliable scorers are too noisy to gate on.
+suite  scorer   outputs  judgments  alpha  interval        agreement  mean_sd  status    gated
+qa     quality  90       268        0.852  [0.774, 0.904]  0.703      0.027    reliable  false
+errors: scorer=quality count=2
+result: pass

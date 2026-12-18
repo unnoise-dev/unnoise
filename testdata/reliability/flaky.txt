@@ -1,0 +1,11 @@
+flaky: run=flaky seed=42 errors=as_zero min_sd=0.100 top=20
+suite  scorer   case    trials  sd     pass_rate  errors  flaky
+demo   quality  case-0  3       0.436  0.333      0       true
+demo   quality  case-1  4       0.400  0.750      1       true
+demo   quality  case-2  3       0.153  1.000      0       true
+demo   quality  case-3  3       0.050  0.000      0       false
+
+summary:
+suite  scorer   cases  flaky  mean_sd
+demo   quality  4      3      0.260
+errors: scorer=quality count=1

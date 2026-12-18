@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"math/big"
 	"strconv"
 )
 
@@ -29,6 +30,9 @@ type Record struct {
 	CaseID string `json:"case_id"`
 	// Trial distinguishes fresh generations of a case.
 	Trial int `json:"trial,omitempty"`
+	// Judgment distinguishes repeated scorings of the same output by the same
+	// scorer, so judges can be checked for self-consistency.
+	Judgment int `json:"judgment,omitempty"`
 	// OutputID groups repeated judgments of the same generation.
 	OutputID string `json:"output_id,omitempty"`
 	// Scorer separates scoring criteria for an output.
@@ -58,7 +62,7 @@ type Record struct {
 }
 
 var recordFields = [...]string{
-	"schema", "run_id", "suite", "case_id", "trial", "output_id", "scorer",
+	"schema", "run_id", "suite", "case_id", "trial", "judgment", "output_id", "scorer",
 	"score", "pass", "tags", "cost_usd", "latency_ms", "tokens", "model",
 	"config_hash", "commit", "error",
 }
@@ -98,11 +102,18 @@ func (r *Record) UnmarshalJSON(data []byte) error {
 		}
 	}
 	// JSON Schema treats 1.0 and 1e0 as integers, and Python emitters write
-	// floats that way, so accept any integral number for trial.
-	if trial, ok := known["trial"]; ok {
-		var f float64
-		if json.Unmarshal(trial, &f) == nil && f == math.Trunc(f) && math.Abs(f) <= 1<<53 {
-			known["trial"] = json.RawMessage(strconv.FormatInt(int64(f), 10))
+	// floats that way, so accept any integral number for trial and judgment.
+	// Parse exactly (big.Rat), not through float64, which would merge large
+	// integers and round 1.00000000000000001 or -1e-400 into valid values.
+	for _, name := range []string{"trial", "judgment"} {
+		if v, ok := known[name]; ok {
+			var num json.Number
+			if json.Unmarshal(v, &num) != nil {
+				continue
+			}
+			if r, ok := new(big.Rat).SetString(num.String()); ok && r.IsInt() && r.Num().IsInt64() {
+				known[name] = json.RawMessage(strconv.FormatInt(r.Num().Int64(), 10))
+			}
 		}
 	}
 	data, err := json.Marshal(known)
@@ -184,7 +195,7 @@ func Validate(rs []Record) error {
 func validate(rs []Record) (int, error) {
 	type key struct {
 		run, suite, caseID string
-		trial              int
+		trial, judgment    int
 		output, scorer     string
 	}
 	seen := make(map[key]bool, len(rs))
@@ -203,6 +214,9 @@ func validate(rs []Record) (int, error) {
 		}
 		if r.Trial < 0 {
 			return i, fmt.Errorf("trial: must be >= 0")
+		}
+		if r.Judgment < 0 {
+			return i, fmt.Errorf("judgment: must be >= 0")
 		}
 		if r.Score == nil && r.Pass != nil {
 			score := 0.0
@@ -228,9 +242,9 @@ func validate(rs []Record) (int, error) {
 		if r.OutputID == "" {
 			r.OutputID = r.CaseID + "/" + strconv.Itoa(r.Trial)
 		}
-		k := key{r.RunID, r.Suite, r.CaseID, r.Trial, r.OutputID, r.Scorer}
+		k := key{r.RunID, r.Suite, r.CaseID, r.Trial, r.Judgment, r.OutputID, r.Scorer}
 		if seen[k] {
-			return i, fmt.Errorf("run_id, suite, case_id, trial, output_id, scorer: duplicate record")
+			return i, fmt.Errorf("run_id, suite, case_id, trial, judgment, output_id, scorer: duplicate record")
 		}
 		seen[k] = true
 	}

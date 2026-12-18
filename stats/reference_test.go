@@ -9,6 +9,12 @@ import (
 )
 
 type references struct {
+	Krippendorff struct {
+		Cases []struct {
+			Units [][]float64
+			Alpha float64
+		}
+	} `json:"krippendorff_interval"`
 	McNemar []struct {
 		B, C int
 		P    float64
@@ -28,6 +34,43 @@ type references struct {
 		Base, Head             []float64
 		Mean, Lo, Hi, Critical float64
 	} `json:"paired_t"`
+}
+
+func TestKrippendorffReferences(t *testing.T) {
+	refs := loadReferences(t).Krippendorff.Cases
+	if len(refs) == 0 {
+		t.Fatal("missing Krippendorff references")
+	}
+	for _, ref := range refs {
+		got, ok := KrippendorffInterval(ref.Units)
+		if !ok {
+			t.Fatal("undefined reference alpha")
+		}
+		closeFloat(t, got, ref.Alpha, 1e-9)
+	}
+}
+
+func TestKrippendorffEdges(t *testing.T) {
+	for _, units := range [][][]float64{nil, {{}, {1}, {2}}, {{3, 3}, {3, 3, 3}, {99}}} {
+		if _, ok := KrippendorffInterval(units); ok {
+			t.Fatalf("expected undefined alpha for %v", units)
+		}
+	}
+	for _, tc := range []struct {
+		units [][]float64
+		want  float64
+	}{
+		{[][]float64{{0, 0}, {1, 1, 1}, {99}}, 1},
+		{[][]float64{{0, 1}}, 0},
+		{[][]float64{{0, 1}, {0, 1}}, -0.5},
+		{[][]float64{{1e12, 1e12 + 1}, {1e12, 1e12 + 1}}, -0.5},
+	} {
+		got, ok := KrippendorffInterval(tc.units)
+		if !ok {
+			t.Fatal("undefined alpha")
+		}
+		closeFloat(t, got, tc.want, 1e-12)
+	}
 }
 
 func loadReferences(t *testing.T) references {

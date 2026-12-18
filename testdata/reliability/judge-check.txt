@@ -1,0 +1,8 @@
+judge-check: run=judge-check seed=42 confidence=0.950 resamples=10000 (errored judgments left out)
+Measures consistency, not accuracy. Unreliable scorers are too noisy to gate on.
+suite  scorer      outputs  judgments  alpha      interval                agreement  mean_sd  status        gated
+demo   consistent  5        15         0.999      [0.990, 0.999]          0.000      0.010    reliable      false
+demo   constant    5        15         undefined  [undefined, undefined]  1.000      0.000    no_variation  false
+demo   noisy       5        15         -0.400     [-0.400, -0.400]        0.000      0.500    unreliable    false
+errors: scorer=noisy count=1
+result: pass

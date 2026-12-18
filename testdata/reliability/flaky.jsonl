@@ -1,0 +1,14 @@
+{"case_id":"case-0","output_id":"case-0/0","run_id":"flaky","schema":"unnoise/v1","score":0.1,"scorer":"quality","suite":"demo"}
+{"case_id":"case-0","output_id":"case-0/1","run_id":"flaky","schema":"unnoise/v1","score":0.9,"scorer":"quality","suite":"demo","trial":1}
+{"case_id":"case-0","output_id":"case-0/2","run_id":"flaky","schema":"unnoise/v1","score":0.2,"scorer":"quality","suite":"demo","trial":2}
+{"case_id":"case-1","output_id":"case-1/0","run_id":"flaky","schema":"unnoise/v1","score":0.8,"scorer":"quality","suite":"demo"}
+{"case_id":"case-1","output_id":"case-1/1","run_id":"flaky","schema":"unnoise/v1","score":0.81,"scorer":"quality","suite":"demo","trial":1}
+{"case_id":"case-1","output_id":"case-1/2","run_id":"flaky","schema":"unnoise/v1","score":0.79,"scorer":"quality","suite":"demo","trial":2}
+{"case_id":"case-2","output_id":"case-2/0","run_id":"flaky","schema":"unnoise/v1","score":0.6,"scorer":"quality","suite":"demo"}
+{"case_id":"case-2","output_id":"case-2/1","run_id":"flaky","schema":"unnoise/v1","score":0.9,"scorer":"quality","suite":"demo","trial":1}
+{"case_id":"case-2","output_id":"case-2/2","run_id":"flaky","schema":"unnoise/v1","score":0.8,"scorer":"quality","suite":"demo","trial":2}
+{"case_id":"case-3","output_id":"case-3/0","run_id":"flaky","schema":"unnoise/v1","score":0.3,"scorer":"quality","suite":"demo"}
+{"case_id":"case-3","output_id":"case-3/1","run_id":"flaky","schema":"unnoise/v1","score":0.4,"scorer":"quality","suite":"demo","trial":1}
+{"case_id":"case-3","output_id":"case-3/2","run_id":"flaky","schema":"unnoise/v1","score":0.35,"scorer":"quality","suite":"demo","trial":2}
+{"case_id":"single","output_id":"single/0","run_id":"flaky","schema":"unnoise/v1","score":1,"scorer":"quality","suite":"demo"}
+{"case_id":"case-1","error":"timeout","output_id":"case-1/3","run_id":"flaky","schema":"unnoise/v1","score":1,"scorer":"quality","suite":"demo","trial":3}

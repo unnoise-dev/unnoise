@@ -21,11 +21,14 @@ func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
 
 const usage = `usage: unnoise compare [flags] BASE HEAD
        unnoise gate [flags] BASE HEAD
+       unnoise flaky [flags] RUN...
+       unnoise judge-check [flags] RUN...
        unnoise ingest FILE...
        unnoise help
 
 BASE and HEAD accept directories or comma-separated files. Flags go before arguments.
 Use "unnoise compare -h" for comparison flags.
+Use "unnoise flaky -h" or "unnoise judge-check -h" for reliability flags.
 `
 
 func run(args []string, stdout, stderr io.Writer) int {
@@ -44,6 +47,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 		return 0
 	case "compare", "gate":
 		return runCompare(args[0], args[1:], stdout, stderr)
+	case "flaky", "judge-check":
+		return runReliability(args[0], args[1:], stdout, stderr)
 	case "ingest":
 		fs := flag.NewFlagSet("ingest", flag.ContinueOnError)
 		fs.SetOutput(io.Discard)

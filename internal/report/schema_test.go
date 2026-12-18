@@ -22,18 +22,28 @@ type schemaNode struct {
 }
 
 func TestJSONSchemaParity(t *testing.T) {
-	data, err := os.ReadFile("compare.schema.json")
+	checkSchemaParity(t, "compare.schema.json", JSONSchema, "unnoise/compare-v1", reflect.TypeFor[document]())
+}
+
+func TestReliabilitySchemaParity(t *testing.T) {
+	checkSchemaParity(t, "flaky.schema.json", FlakyJSONSchema, "unnoise/flaky-v1", reflect.TypeFor[flakyDocument]())
+	checkSchemaParity(t, "judge-check.schema.json", JudgeJSONSchema, "unnoise/judge-check-v1", reflect.TypeFor[judgeDocument]())
+}
+
+func checkSchemaParity(t *testing.T, path string, embedded []byte, version string, typ reflect.Type) {
+	t.Helper()
+	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !bytes.Equal(data, JSONSchema) {
+	if !bytes.Equal(data, embedded) {
 		t.Fatal("published schema differs from embedded schema")
 	}
 	var root schemaNode
-	if err := json.Unmarshal(JSONSchema, &root); err != nil {
+	if err := json.Unmarshal(embedded, &root); err != nil {
 		t.Fatal(err)
 	}
-	if root.Properties["schema"].Const != "unnoise/compare-v1" {
+	if root.Properties["schema"].Const != version {
 		t.Fatal("wrong schema version")
 	}
 	var check func(reflect.Type, *schemaNode, string)
@@ -100,5 +110,5 @@ func TestJSONSchemaParity(t *testing.T) {
 			}
 		}
 	}
-	check(reflect.TypeFor[document](), &root, "report")
+	check(typ, &root, "report")
 }

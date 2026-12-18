@@ -11,6 +11,7 @@
     "suite": {"type": "string", "minLength": 1},
     "case_id": {"type": "string", "minLength": 1},
     "trial": {"type": "integer", "minimum": 0, "default": 0},
+    "judgment": {"type": "integer", "minimum": 0, "default": 0, "description": "Distinguishes repeated judgments of the same output_id by the same scorer."},
     "output_id": {"type": "string", "description": "Defaults to case_id/trial when omitted or empty."},
     "scorer": {"type": "string", "minLength": 1},
     "score": {"type": "number", "minimum": 0, "maximum": 1},

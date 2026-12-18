@@ -111,6 +111,7 @@ Newline-delimited JSON, one record per line.
 | `suite` | string | yes | |
 | `case_id` | string | yes | Stable across runs. This is what makes pairing possible |
 | `trial` | int | no | Defaults to 0. Repeated generations of the same case |
+| `judgment` | int | no | Defaults to 0. Repeated scorings of the same output by the same scorer (judge noise), the counterpart of `trial` |
 | `output_id` | string | no | Identifies the generated output being scored. Records sharing an `output_id` and scorer are repeated judgments of the same output (used by `judge-check`). Defaults to `case_id/trial` |
 | `scorer` | string | yes | |
 | `score` | float | yes, unless `error` is set | Normalized to [0, 1], higher is better. Scorers where lower is better (toxicity, latency) are inverted by the emitter |
@@ -123,7 +124,7 @@ Newline-delimited JSON, one record per line.
 Validation rules:
 
 - Unknown fields are accepted and preserved, so emitters can add metadata without a version bump.
-- Two records with the same `(run_id, suite, case_id, trial, output_id, scorer)` are a validation error (exit 2), not silently averaged.
+- Two records with the same `(run_id, suite, case_id, trial, judgment, output_id, scorer)` are a validation error (exit 2), not silently averaged.
 - A `score` outside [0, 1] is a validation error.
 
 The schema is published as JSON Schema in `docs/schema.md`, versioned, and changes only with a version bump.

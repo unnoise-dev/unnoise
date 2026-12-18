@@ -275,3 +275,48 @@ Changes made during review:
   - A native record carrying `v`/`type` extension fields was misdetected as an Intended stream.
   - A `score.pass` metric clashed with the status scorer. The name is now reserved.
   - A FIFO in an input directory hung the read. Only regular files are read now.
+
+## M4: `flaky` and `judge-check`
+
+**Done when:** both commands are validated on simulated runs (known ground truth) and on one real run (PRD §11).
+
+### Decisions
+
+- **Input:** like `ingest`, one or more files or directories, in any supported format. With several `run_id`s, `--run` picks one; otherwise exit 2. Output formats: text (default) and `--json` (`unnoise/flaky-v1`, `unnoise/judge-check-v1`, with published schemas and goldens).
+- **Shared unit model** (PRD §5): a record belongs to (suite, scorer, case, trial, output_id). Judgments are the records that share an `output_id` and scorer. Trials are the distinct `trial` values of a case.
+- **`flaky`** (trial instability; judge noise is averaged out first):
+  - For each (suite, scorer, case) with at least 2 trials:
+    - **trial score:** the mean of that trial's judgments;
+    - **`sd`:** the between-trial sample SD of the trial scores;
+    - **`pass_rate`:** the share of trials that pass. A trial passes if its mean `pass` is at least 0.5, or, without `pass`, if its mean score is at least `pass_threshold`.
+  - A case is **flaky** when its trials both pass and fail, or when its `sd` is at least `--min-sd` (default 0.1, score units).
+  - Output: cases ranked by `sd`, descending; ties go to mixed pass outcomes, then to the id. It shows the top `--top` (default 20), then a per-scorer summary: cases with at least 2 trials, flaky count, and mean within-case SD.
+  - Errored records count as score 0, failing (as_zero), or are left out under `errors: exclude`, the same as in `compare`.
+  - Exit 0. Exit 2 when no case has 2 or more trials, explaining that `flaky` needs repeated trials.
+- **`judge-check`** (judge self-consistency, not accuracy; the docs say so plainly):
+  - For each (suite, scorer), the units are the `output_id`s with at least 2 non-error judgments.
+  - **Krippendorff's alpha (interval metric)** with unequal numbers of judgments per unit. It lives in the public `stats` package as `stats.KrippendorffInterval`, checked against fixtures from the `krippendorff` Python package via `gen.py`.
+  - A 95% percentile bootstrap interval resamples units (10,000 resamples, fixed seed).
+  - Also reported: **exact agreement** (the share of within-unit judgment pairs with identical scores; this is the ordinal self-consistency) and the mean within-output SD.
+  - Status uses Krippendorff's thresholds on the point estimate: `reliable` (α ≥ 0.8), `tentative` (0.667 ≤ α < 0.8), `unreliable` (α < 0.667), or `no_variation` (every judgment identical, so alpha is undefined).
+  - Exit 1 when a scorer named in a policy file's `gate.scorers` is `unreliable`, so CI can block gating on a noisy judge. Otherwise exit 0.
+  - Exit 2 when no output has 2 or more judgments, with an explanation (PRD §6.3).
+- **Validation:**
+  - Simulated: a generator with a known true-score variance and judge noise, so the expected alpha is σ²_true / (σ²_true + σ²_noise). Tests check alpha and the flaky detector against that ground truth (recall of planted flaky cases, few false flags).
+  - Real: `examples/realrun/`. A script uses the `claude` CLI (Haiku) to generate 3 trials for each of about 30 short prompts, then judges each output 3 times on a 0 to 10 rubric, normalized to [0, 1]. The resulting JSONL and the script are committed, and both commands run on it in a golden test.
+- **Not in M4:** `pass@k` / `pass^k` (PRD §6.3 agentic metrics), which go to M5 with `plan`, and ordinal and pairwise scores (PRD OQ4 and OQ5).
+
+### M4 results
+
+- `flaky`, `judge-check` and `stats.KrippendorffInterval` are done. Krippendorff's published 0.849 example is reproduced, along with two more `krippendorff`-package fixtures within 1e-9.
+- **Schema:** an optional `judgment` field is added to the duplicate key. Repeated judgments of one output now live in one run instead of separate `run_id`s. The change is additive: existing files stay valid.
+- **Real run** (`examples/realrun`, committed in `testdata/realrun`): Haiku answered 30 prompts × 3 trials, and each answer was judged 3 times (336 records). Results:
+  - The judge is `reliable`: α = 0.852 [0.774, 0.904].
+  - `flaky` finds `reason-06` (correct in 2 of 3 trials). It also shows two cases flagged only because of a judge format error, which the new `errors` column makes visible.
+- **The real data found a bug the simulations missed:** `judge-check` counted errored judgments as 0, which dropped alpha to 0.50. Errored judgments are now always left out of alpha.
+- **The Codex review found five problems, all fixed:**
+  - a race in the generator;
+  - an error that changed the trial pass rule;
+  - results that depended on record order;
+  - Krippendorff underflow and overflow;
+  - lossy integer parsing for `trial` and `judgment`.

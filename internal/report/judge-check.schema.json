@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "$id": "https://unnoise.dev/schema/judge-check-v1.json",
+  "required": [
+    "schema",
+    "run_id",
+    "seed",
+    "errors_mode",
+    "confidence",
+    "resamples",
+    "rows",
+    "errors",
+    "exit_code"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "unnoise/judge-check-v1"
+    },
+    "run_id": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errors_mode": {
+      "type": "string"
+    },
+    "confidence": {
+      "type": "number"
+    },
+    "resamples": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rows": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "suite",
+              "scorer",
+              "outputs",
+              "judgments",
+              "alpha",
+              "interval",
+              "agreement",
+              "mean_sd",
+              "status",
+              "gated"
+            ],
+            "properties": {
+              "suite": {
+                "type": "string"
+              },
+              "scorer": {
+                "type": "string"
+              },
+              "outputs": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "judgments": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "alpha": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "interval": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "lo",
+                  "hi"
+                ],
+                "properties": {
+                  "lo": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "hi": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              },
+              "agreement": {
+                "type": "number"
+              },
+              "mean_sd": {
+                "type": "number"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "reliable",
+                  "tentative",
+                  "unreliable",
+                  "no_variation"
+                ]
+              },
+              "gated": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "errors": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scorer",
+              "count"
+            ],
+            "properties": {
+              "scorer": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "exit_code": {
+      "type": "integer",
+      "enum": [
+        0,
+        1
+      ]
+    }
+  }
+}

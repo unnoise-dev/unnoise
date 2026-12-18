@@ -1,0 +1,66 @@
+{
+  "schema": "unnoise/flaky-v1",
+  "run_id": "flaky",
+  "seed": 42,
+  "errors_mode": "as_zero",
+  "pass_threshold": 0.5,
+  "top": 20,
+  "min_sd": 0.1,
+  "cases": [
+    {
+      "suite": "demo",
+      "scorer": "quality",
+      "case_id": "case-0",
+      "trials": 3,
+      "sd": 0.43589,
+      "pass_rate": 0.333333,
+      "errors": 0,
+      "flaky": true
+    },
+    {
+      "suite": "demo",
+      "scorer": "quality",
+      "case_id": "case-1",
+      "trials": 4,
+      "sd": 0.400083,
+      "pass_rate": 0.75,
+      "errors": 1,
+      "flaky": true
+    },
+    {
+      "suite": "demo",
+      "scorer": "quality",
+      "case_id": "case-2",
+      "trials": 3,
+      "sd": 0.152753,
+      "pass_rate": 1,
+      "errors": 0,
+      "flaky": true
+    },
+    {
+      "suite": "demo",
+      "scorer": "quality",
+      "case_id": "case-3",
+      "trials": 3,
+      "sd": 0.05,
+      "pass_rate": 0,
+      "errors": 0,
+      "flaky": false
+    }
+  ],
+  "summaries": [
+    {
+      "suite": "demo",
+      "scorer": "quality",
+      "cases": 4,
+      "flaky": 3,
+      "mean_sd": 0.259681
+    }
+  ],
+  "errors": [
+    {
+      "scorer": "quality",
+      "count": 1
+    }
+  ]
+}
