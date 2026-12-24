@@ -387,3 +387,21 @@ Changes made during review:
 - **Docs:** `tools/sitegen` is adapted from unsuite's (goldmark, GFM) and is a separate module, so the main module stays dependency-light. It renders `README`-linked user docs, and leaves out PLAN, TASKS and launch.
 - **`go install unnoise.dev/...`:** the `go` tool fetches the exact package URL, so sitegen writes `cmd/unnoise/`, `emit/`, `stats/` and `schema/` stub pages with `go-import`/`go-source`. The 404 page carries them too.
 - **Deploy:** `pages.yml` on pushes to `main`. GitHub Pages on a private repo needs a paid plan, so it goes live when the repo is public.
+
+## Promptfoo import
+
+**Goal:** `unnoise compare old.json new.json` works on promptfoo output with no conversion, flag or new command.
+
+**Approach:** detect the format in `internal/ingest`, as for Intended. Rejected: a separate converter (keeps the step this removes) and a `--from` flag (the format is unambiguous).
+
+Decisions, checked against real output from promptfoo 0.121.0 and 0.128.0:
+
+- **Input:** `-o out.json` (an object with `results.results`) and `-o out.jsonl` (one result per line).
+- **Case ID:** description plus variables. `testIdx` and `repeatGroupId` are positions, so reordering tests would pair the wrong cases. Two tests that share both are an input error.
+- **Run ID:** `<provider label or id>#<column>`, one per prompt and provider pair, so `--base-run` and `--head-run` also compare two prompts in one file.
+- **Trial:** `repeatIndex`, which promptfoo leaves out without `--repeat`.
+- **Scorers:** `pass` from `success`, plus one per named metric. promptfoo's combined `score` is ignored: it mixes metrics and can exceed 1.
+- **Metrics outside [0, 1]:** left out for the whole file with a warning on stderr. Failing would block users who track a count as a metric.
+- **Errors:** `failureReason` 2 is an error on `pass`, on the metrics the test declares, and on those its other repeats produced. A grader that throws is recorded by promptfoo as an ordinary failure, so unnoise cannot tell them apart.
+- **Tags:** `metadata` strings, numbers, booleans and lists of them, as `key:value`. Keys starting with `_` are internal.
+- **Not covered:** npm binary packaging, other runners, promptfoo before 0.121 (missing fields are an input error).

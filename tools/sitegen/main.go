@@ -76,6 +76,8 @@ func (p *page) NavLabel() string {
 		return "CLI reference"
 	case "docs/github-action.md":
 		return "Gate pull requests"
+	case "docs/promptfoo.md":
+		return "Compare promptfoo runs"
 	case "docs/planning.md":
 		return "Plan suite size"
 	case "docs/reliability.md":
@@ -299,7 +301,7 @@ func sidebar(pages []*page) []section {
 		return out
 	}
 	start := pick("docs/README.md", "docs/tutorial.md", "docs/explanation.md")
-	howTo := pick("docs/github-action.md", "docs/planning.md", "docs/reliability.md", "docs/emit.md")
+	howTo := pick("docs/promptfoo.md", "docs/github-action.md", "docs/planning.md", "docs/reliability.md", "docs/emit.md")
 	reference := pick("docs/cli.md", "docs/schema.md", "docs/agents.md")
 	for _, p := range pages {
 		reference = append(reference, pick(p.Source)...)

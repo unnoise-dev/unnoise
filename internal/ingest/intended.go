@@ -27,10 +27,16 @@ type intendedEvent struct {
 	} `json:"error"`
 }
 
-func decode(r io.Reader, ids map[string]bool) ([]schema.Record, error) {
+// decode detects the format; the strings are warnings about input left out.
+func decode(r io.Reader, ids map[string]bool) ([]schema.Record, []string, error) {
 	data, err := io.ReadAll(r)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
+	}
+	if rows, ok, err := promptfooResults(data); err != nil {
+		return nil, nil, err
+	} else if ok {
+		return mapPromptfoo(rows)
 	}
 	for line := range bytes.SplitSeq(data, []byte("\n")) {
 		if len(bytes.TrimSpace(line)) == 0 {
@@ -43,11 +49,13 @@ func decode(r io.Reader, ids map[string]bool) ([]schema.Record, error) {
 		}
 		// A native record may carry v/type as extension fields; "schema" decides.
 		if json.Unmarshal(line, &header) == nil && header.Schema == nil && header.Version == 1 && header.Type == "run:start" {
-			return decodeIntended(data, ids)
+			records, err := decodeIntended(data, ids)
+			return records, nil, err
 		}
 		break
 	}
-	return schema.Decode(bytes.NewReader(data))
+	records, err := schema.Decode(bytes.NewReader(data))
+	return records, nil, err
 }
 
 func decodeIntended(data []byte, ids map[string]bool) ([]schema.Record, error) {

@@ -1,0 +1,2030 @@
+{
+  "evalId": "eval-4ih-2026-12-24T22:33:03",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-24T22:33:03.279Z",
+    "prompts": [
+      {
+        "id": "9e882153a7e27d6103c4715abde4ec6b8a04261989f381735d7be5fcf7b62fd8",
+        "raw": "Answer: {{q}}",
+        "label": "Answer: {{q}}",
+        "provider": "fake",
+        "metrics": {
+          "score": 5.8,
+          "testPassCount": 2,
+          "testFailCount": 2,
+          "testErrorCount": 2,
+          "testCacheHitCount": 0,
+          "assertPassCount": 6,
+          "assertFailCount": 2,
+          "totalLatencyMs": 11,
+          "tokenUsage": {
+            "prompt": 32,
+            "completion": 16,
+            "cached": 0,
+            "total": 48,
+            "numRequests": 6,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {
+            "correctness": 2,
+            "tone": 1.4,
+            "count": 14
+          },
+          "namedScoresCount": {
+            "correctness": 4,
+            "tone": 2,
+            "count": 2
+          },
+          "namedScoreWeights": {
+            "correctness": 4,
+            "tone": 2,
+            "count": 2
+          },
+          "cost": 0.004
+        }
+      },
+      {
+        "id": "0daded1d5e04a5e15eb1ac652e04b811e014cd5610c76eb0be8495d084d3da9e",
+        "raw": "Be brief: {{q}}",
+        "label": "Be brief: {{q}}",
+        "provider": "fake",
+        "metrics": {
+          "score": 5.8,
+          "testPassCount": 2,
+          "testFailCount": 2,
+          "testErrorCount": 2,
+          "testCacheHitCount": 0,
+          "assertPassCount": 6,
+          "assertFailCount": 2,
+          "totalLatencyMs": 10,
+          "tokenUsage": {
+            "prompt": 32,
+            "completion": 16,
+            "cached": 0,
+            "total": 48,
+            "numRequests": 6,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {
+            "correctness": 2,
+            "tone": 1.4,
+            "count": 14
+          },
+          "namedScoresCount": {
+            "correctness": 4,
+            "tone": 2,
+            "count": 2
+          },
+          "namedScoreWeights": {
+            "correctness": 4,
+            "tone": 2,
+            "count": 2
+          },
+          "cost": 0.004
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0.001,
+        "gradingResult": {
+          "pass": true,
+          "score": 2.9,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1,
+            "tone": 0.7,
+            "count": 7
+          },
+          "namedScoreWeights": {
+            "correctness": 1,
+            "tone": 1,
+            "count": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Paris",
+                "metric": "correctness"
+              }
+            },
+            {
+              "pass": true,
+              "score": 0.7,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "0.7",
+                "metric": "tone"
+              }
+            },
+            {
+              "pass": true,
+              "score": 7,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "7",
+                "metric": "count"
+              }
+            }
+          ]
+        },
+        "id": "a837bbdc-1e87-4b9c-a71c-27ac8601a3e0",
+        "latencyMs": 3,
+        "namedScores": {
+          "correctness": 1,
+          "tone": 0.7,
+          "count": 7
+        },
+        "prompt": {
+          "raw": "Answer: Paris?",
+          "label": "Answer: {{q}}",
+          "config": {}
+        },
+        "promptId": "9e882153a7e27d6103c4715abde4ec6b8a04261989f381735d7be5fcf7b62fd8",
+        "promptIdx": 0,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "output": "Paris is it",
+          "tokenUsage": {
+            "prompt": 8,
+            "completion": 4,
+            "cached": 0,
+            "total": 12,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.001
+        },
+        "score": 2.9,
+        "success": true,
+        "testCase": {
+          "description": "capital",
+          "vars": {
+            "q": "Paris?"
+          },
+          "metadata": {
+            "category": [
+              "geo",
+              "eu"
+            ],
+            "n": 3,
+            "_private": "x"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Paris",
+              "metric": "correctness"
+            },
+            {
+              "type": "javascript",
+              "value": "0.7",
+              "metric": "tone"
+            },
+            {
+              "type": "javascript",
+              "value": "7",
+              "metric": "count"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 8,
+          "completion": 4,
+          "cached": 0,
+          "total": 12,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "Paris?"
+        },
+        "metadata": {
+          "category": [
+            "geo",
+            "eu"
+          ],
+          "n": 3,
+          "_private": "x",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.001,
+        "gradingResult": {
+          "pass": true,
+          "score": 2.9,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1,
+            "tone": 0.7,
+            "count": 7
+          },
+          "namedScoreWeights": {
+            "correctness": 1,
+            "tone": 1,
+            "count": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Paris",
+                "metric": "correctness"
+              }
+            },
+            {
+              "pass": true,
+              "score": 0.7,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "0.7",
+                "metric": "tone"
+              }
+            },
+            {
+              "pass": true,
+              "score": 7,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "7",
+                "metric": "count"
+              }
+            }
+          ]
+        },
+        "id": "35c7e582-4db1-4ccc-b27e-0df8a7d32d02",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1,
+          "tone": 0.7,
+          "count": 7
+        },
+        "prompt": {
+          "raw": "Be brief: Paris?",
+          "label": "Be brief: {{q}}",
+          "config": {}
+        },
+        "promptId": "0daded1d5e04a5e15eb1ac652e04b811e014cd5610c76eb0be8495d084d3da9e",
+        "promptIdx": 1,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "output": "Paris is it",
+          "tokenUsage": {
+            "prompt": 8,
+            "completion": 4,
+            "cached": 0,
+            "total": 12,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.001
+        },
+        "score": 2.9,
+        "success": true,
+        "testCase": {
+          "description": "capital",
+          "vars": {
+            "q": "Paris?"
+          },
+          "metadata": {
+            "category": [
+              "geo",
+              "eu"
+            ],
+            "n": 3,
+            "_private": "x"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Paris",
+              "metric": "correctness"
+            },
+            {
+              "type": "javascript",
+              "value": "0.7",
+              "metric": "tone"
+            },
+            {
+              "type": "javascript",
+              "value": "7",
+              "metric": "count"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 8,
+          "completion": 4,
+          "cached": 0,
+          "total": 12,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "Paris?"
+        },
+        "metadata": {
+          "category": [
+            "geo",
+            "eu"
+          ],
+          "n": 3,
+          "_private": "x",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.001,
+        "gradingResult": {
+          "pass": true,
+          "score": 2.9,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1,
+            "tone": 0.7,
+            "count": 7
+          },
+          "namedScoreWeights": {
+            "correctness": 1,
+            "tone": 1,
+            "count": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Paris",
+                "metric": "correctness"
+              }
+            },
+            {
+              "pass": true,
+              "score": 0.7,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "0.7",
+                "metric": "tone"
+              }
+            },
+            {
+              "pass": true,
+              "score": 7,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "7",
+                "metric": "count"
+              }
+            }
+          ]
+        },
+        "id": "cdeed61d-d839-4239-93ad-3fe19b93cc47",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1,
+          "tone": 0.7,
+          "count": 7
+        },
+        "prompt": {
+          "raw": "Answer: Paris?",
+          "label": "Answer: {{q}}",
+          "config": {}
+        },
+        "promptId": "9e882153a7e27d6103c4715abde4ec6b8a04261989f381735d7be5fcf7b62fd8",
+        "promptIdx": 0,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "output": "Paris is it",
+          "tokenUsage": {
+            "prompt": 8,
+            "completion": 4,
+            "cached": 0,
+            "total": 12,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.001
+        },
+        "score": 2.9,
+        "success": true,
+        "testCase": {
+          "description": "capital",
+          "vars": {
+            "q": "Paris?"
+          },
+          "metadata": {
+            "category": [
+              "geo",
+              "eu"
+            ],
+            "n": 3,
+            "_private": "x"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Paris",
+              "metric": "correctness"
+            },
+            {
+              "type": "javascript",
+              "value": "0.7",
+              "metric": "tone"
+            },
+            {
+              "type": "javascript",
+              "value": "7",
+              "metric": "count"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 8,
+          "completion": 4,
+          "cached": 0,
+          "total": 12,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "Paris?"
+        },
+        "metadata": {
+          "category": [
+            "geo",
+            "eu"
+          ],
+          "n": 3,
+          "_private": "x",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.001,
+        "gradingResult": {
+          "pass": true,
+          "score": 2.9,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1,
+            "tone": 0.7,
+            "count": 7
+          },
+          "namedScoreWeights": {
+            "correctness": 1,
+            "tone": 1,
+            "count": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "contains",
+                "value": "Paris",
+                "metric": "correctness"
+              }
+            },
+            {
+              "pass": true,
+              "score": 0.7,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "0.7",
+                "metric": "tone"
+              }
+            },
+            {
+              "pass": true,
+              "score": 7,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "javascript",
+                "value": "7",
+                "metric": "count"
+              }
+            }
+          ]
+        },
+        "id": "59ee73f8-5314-4ea4-bab8-3f9808947802",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1,
+          "tone": 0.7,
+          "count": 7
+        },
+        "prompt": {
+          "raw": "Be brief: Paris?",
+          "label": "Be brief: {{q}}",
+          "config": {}
+        },
+        "promptId": "0daded1d5e04a5e15eb1ac652e04b811e014cd5610c76eb0be8495d084d3da9e",
+        "promptIdx": 1,
+        "repeatGroupId": "test-0-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "output": "Paris is it",
+          "tokenUsage": {
+            "prompt": 8,
+            "completion": 4,
+            "cached": 0,
+            "total": 12,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.001
+        },
+        "score": 2.9,
+        "success": true,
+        "testCase": {
+          "description": "capital",
+          "vars": {
+            "q": "Paris?"
+          },
+          "metadata": {
+            "category": [
+              "geo",
+              "eu"
+            ],
+            "n": 3,
+            "_private": "x"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Paris",
+              "metric": "correctness"
+            },
+            {
+              "type": "javascript",
+              "value": "0.7",
+              "metric": "tone"
+            },
+            {
+              "type": "javascript",
+              "value": "7",
+              "metric": "count"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 8,
+          "completion": 4,
+          "cached": 0,
+          "total": 12,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "Paris?"
+        },
+        "metadata": {
+          "category": [
+            "geo",
+            "eu"
+          ],
+          "n": 3,
+          "_private": "x",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.001,
+        "error": "Expected output to contain \"Rome\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to contain \"Rome\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to contain \"Rome\"",
+              "assertion": {
+                "type": "contains",
+                "value": "Rome",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "d96d3ea0-d534-4f39-b210-4fae87a766bf",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Answer: Rome?",
+          "label": "Answer: {{q}}",
+          "config": {}
+        },
+        "promptId": "9e882153a7e27d6103c4715abde4ec6b8a04261989f381735d7be5fcf7b62fd8",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "output": "dunno",
+          "tokenUsage": {
+            "prompt": 8,
+            "completion": 4,
+            "cached": 0,
+            "total": 12,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.001
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "q": "Rome?"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Rome",
+              "metric": "correctness"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 8,
+          "completion": 4,
+          "cached": 0,
+          "total": 12,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "Rome?"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.001,
+        "error": "Expected output to contain \"Rome\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to contain \"Rome\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to contain \"Rome\"",
+              "assertion": {
+                "type": "contains",
+                "value": "Rome",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "22ef92c0-0f2e-4c24-a9ce-e7deaa57569c",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Be brief: Rome?",
+          "label": "Be brief: {{q}}",
+          "config": {}
+        },
+        "promptId": "0daded1d5e04a5e15eb1ac652e04b811e014cd5610c76eb0be8495d084d3da9e",
+        "promptIdx": 1,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "output": "dunno",
+          "tokenUsage": {
+            "prompt": 8,
+            "completion": 4,
+            "cached": 0,
+            "total": 12,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.001
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "q": "Rome?"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Rome",
+              "metric": "correctness"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 8,
+          "completion": 4,
+          "cached": 0,
+          "total": 12,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "Rome?"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.001,
+        "error": "Expected output to contain \"Rome\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to contain \"Rome\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to contain \"Rome\"",
+              "assertion": {
+                "type": "contains",
+                "value": "Rome",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "318307e0-79a0-4d75-8838-0c4cd3dab5b5",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Answer: Rome?",
+          "label": "Answer: {{q}}",
+          "config": {}
+        },
+        "promptId": "9e882153a7e27d6103c4715abde4ec6b8a04261989f381735d7be5fcf7b62fd8",
+        "promptIdx": 0,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "output": "dunno",
+          "tokenUsage": {
+            "prompt": 8,
+            "completion": 4,
+            "cached": 0,
+            "total": 12,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.001
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "q": "Rome?"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Rome",
+              "metric": "correctness"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 8,
+          "completion": 4,
+          "cached": 0,
+          "total": 12,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "Rome?"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.001,
+        "error": "Expected output to contain \"Rome\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output to contain \"Rome\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output to contain \"Rome\"",
+              "assertion": {
+                "type": "contains",
+                "value": "Rome",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "3bd76b75-5b90-4d88-8563-bf6a0419b183",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Be brief: Rome?",
+          "label": "Be brief: {{q}}",
+          "config": {}
+        },
+        "promptId": "0daded1d5e04a5e15eb1ac652e04b811e014cd5610c76eb0be8495d084d3da9e",
+        "promptIdx": 1,
+        "repeatGroupId": "test-1-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "output": "dunno",
+          "tokenUsage": {
+            "prompt": 8,
+            "completion": 4,
+            "cached": 0,
+            "total": 12,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "cost": 0.001
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "q": "Rome?"
+          },
+          "assert": [
+            {
+              "type": "contains",
+              "value": "Rome",
+              "metric": "correctness"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 8,
+          "completion": 4,
+          "cached": 0,
+          "total": 12,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "Rome?"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0,
+        "error": "simulated API error",
+        "gradingResult": null,
+        "id": "3a4225bb-9127-4dd4-8bc6-95fd4a981676",
+        "latencyMs": 1,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Answer: boom",
+          "label": "Answer: {{q}}",
+          "config": {}
+        },
+        "promptId": "9e882153a7e27d6103c4715abde4ec6b8a04261989f381735d7be5fcf7b62fd8",
+        "promptIdx": 0,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "error": "simulated API error"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "q": "boom"
+          },
+          "assert": [
+            {
+              "type": "assert-set",
+              "assert": [
+                {
+                  "type": "contains",
+                  "value": "x",
+                  "metric": "correctness"
+                }
+              ]
+            },
+            {
+              "type": "javascript",
+              "value": "7",
+              "metric": "count"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "boom"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 2
+      },
+      {
+        "cost": 0,
+        "error": "simulated API error",
+        "gradingResult": null,
+        "id": "5f5df5c8-6848-4b9a-b799-c49e5f4bef73",
+        "latencyMs": 1,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Be brief: boom",
+          "label": "Be brief: {{q}}",
+          "config": {}
+        },
+        "promptId": "0daded1d5e04a5e15eb1ac652e04b811e014cd5610c76eb0be8495d084d3da9e",
+        "promptIdx": 1,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 0,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "error": "simulated API error"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "q": "boom"
+          },
+          "assert": [
+            {
+              "type": "assert-set",
+              "assert": [
+                {
+                  "type": "contains",
+                  "value": "x",
+                  "metric": "correctness"
+                }
+              ]
+            },
+            {
+              "type": "javascript",
+              "value": "7",
+              "metric": "count"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "boom"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 2
+      },
+      {
+        "cost": 0,
+        "error": "simulated API error",
+        "gradingResult": null,
+        "id": "af34a93a-1071-4920-9a70-0d0592c3f8aa",
+        "latencyMs": 1,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Answer: boom",
+          "label": "Answer: {{q}}",
+          "config": {}
+        },
+        "promptId": "9e882153a7e27d6103c4715abde4ec6b8a04261989f381735d7be5fcf7b62fd8",
+        "promptIdx": 0,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "error": "simulated API error"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "q": "boom"
+          },
+          "assert": [
+            {
+              "type": "assert-set",
+              "assert": [
+                {
+                  "type": "contains",
+                  "value": "x",
+                  "metric": "correctness"
+                }
+              ]
+            },
+            {
+              "type": "javascript",
+              "value": "7",
+              "metric": "count"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 5,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "boom"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 2
+      },
+      {
+        "cost": 0,
+        "error": "simulated API error",
+        "gradingResult": null,
+        "id": "d21aa113-80f9-43b1-906e-0b5c67c01268",
+        "latencyMs": 1,
+        "namedScores": {},
+        "prompt": {
+          "raw": "Be brief: boom",
+          "label": "Be brief: {{q}}",
+          "config": {}
+        },
+        "promptId": "0daded1d5e04a5e15eb1ac652e04b811e014cd5610c76eb0be8495d084d3da9e",
+        "promptIdx": 1,
+        "repeatGroupId": "test-2-vars-0",
+        "repeatIndex": 1,
+        "provider": {
+          "id": "file://provider.js",
+          "label": "fake"
+        },
+        "response": {
+          "error": "simulated API error"
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "vars": {
+            "q": "boom"
+          },
+          "assert": [
+            {
+              "type": "assert-set",
+              "assert": [
+                {
+                  "type": "contains",
+                  "value": "x",
+                  "metric": "correctness"
+                }
+              ]
+            },
+            {
+              "type": "javascript",
+              "value": "7",
+              "metric": "count"
+            }
+          ],
+          "options": {},
+          "metadata": {}
+        },
+        "testIdx": 5,
+        "tokenUsage": {
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "total": 0,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "q": "boom"
+        },
+        "metadata": {
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 2
+      }
+    ],
+    "stats": {
+      "successes": 4,
+      "failures": 4,
+      "errors": 4,
+      "tokenUsage": {
+        "prompt": 64,
+        "completion": 32,
+        "cached": 0,
+        "total": 96,
+        "numRequests": 12,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 0,
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "numRequests": 0,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 69,
+      "evaluationDurationMs": 69
+    },
+    "repeatStability": {
+      "totalGroups": 6,
+      "unstableGroups": 0,
+      "groupsWithErrors": 2,
+      "cachedResults": 0,
+      "groups": [
+        {
+          "repeatGroupId": "test-0-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "file://provider.js",
+            "label": "fake"
+          },
+          "description": "capital",
+          "promptLabel": "Answer: {{q}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-0-vars-0",
+          "promptIdx": 1,
+          "provider": {
+            "id": "file://provider.js",
+            "label": "fake"
+          },
+          "description": "capital",
+          "promptLabel": "Be brief: {{q}}",
+          "repetitions": 2,
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 1,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0.34238022750665303,
+            "upper": 1
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "file://provider.js",
+            "label": "fake"
+          },
+          "promptLabel": "Answer: {{q}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-1-vars-0",
+          "promptIdx": 1,
+          "provider": {
+            "id": "file://provider.js",
+            "label": "fake"
+          },
+          "promptLabel": "Be brief: {{q}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 2,
+          "errors": 0,
+          "cached": 0,
+          "unstable": false,
+          "passRate": 0,
+          "passRateConfidenceInterval": {
+            "confidenceLevel": 0.95,
+            "lower": 0,
+            "upper": 0.6576197724933469
+          }
+        },
+        {
+          "repeatGroupId": "test-2-vars-0",
+          "promptIdx": 0,
+          "provider": {
+            "id": "file://provider.js",
+            "label": "fake"
+          },
+          "promptLabel": "Answer: {{q}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 0,
+          "errors": 2,
+          "cached": 0,
+          "unstable": false
+        },
+        {
+          "repeatGroupId": "test-2-vars-0",
+          "promptIdx": 1,
+          "provider": {
+            "id": "file://provider.js",
+            "label": "fake"
+          },
+          "promptLabel": "Be brief: {{q}}",
+          "repetitions": 2,
+          "passed": 0,
+          "failed": 0,
+          "errors": 2,
+          "cached": 0,
+          "unstable": false
+        }
+      ]
+    }
+  },
+  "config": {
+    "tags": {},
+    "prompts": [
+      "Answer: {{q}}",
+      "Be brief: {{q}}"
+    ],
+    "providers": [
+      {
+        "id": "file://provider.js",
+        "label": "fake"
+      }
+    ],
+    "tests": [
+      {
+        "description": "capital",
+        "vars": {
+          "q": "Paris?"
+        },
+        "metadata": {
+          "category": [
+            "geo",
+            "eu"
+          ],
+          "n": 3,
+          "_private": "x"
+        },
+        "assert": [
+          {
+            "type": "contains",
+            "value": "Paris",
+            "metric": "correctness"
+          },
+          {
+            "type": "javascript",
+            "value": "0.7",
+            "metric": "tone"
+          },
+          {
+            "type": "javascript",
+            "value": "7",
+            "metric": "count"
+          }
+        ]
+      },
+      {
+        "vars": {
+          "q": "Rome?"
+        },
+        "assert": [
+          {
+            "type": "contains",
+            "value": "Rome",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "vars": {
+          "q": "boom"
+        },
+        "assert": [
+          {
+            "type": "assert-set",
+            "assert": [
+              {
+                "type": "contains",
+                "value": "x",
+                "metric": "correctness"
+              }
+            ]
+          },
+          {
+            "type": "javascript",
+            "value": "7",
+            "metric": "count"
+          }
+        ]
+      }
+    ],
+    "env": {},
+    "outputPath": [
+      "edges.json",
+      "edges.jsonl"
+    ],
+    "extensions": [],
+    "metadata": {},
+    "evaluateOptions": {},
+    "defaultTest": {
+      "vars": {}
+    },
+    "basePath": "."
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.128.0",
+    "nodeVersion": "v22.22.3",
+    "platform": "darwin",
+    "arch": "arm64",
+    "exportedAt": "2026-12-24T22:33:03.369Z",
+    "evaluationCreatedAt": "2026-12-24T22:33:03.279Z"
+  },
+  "vars": [
+    "q"
+  ],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "showProgressBar": true,
+    "repeat": 2,
+    "maxConcurrency": 4,
+    "cache": false,
+    "providerSelectorMode": "runtime-first"
+  }
+}

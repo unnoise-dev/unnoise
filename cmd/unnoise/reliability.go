@@ -86,6 +86,7 @@ func runReliability(command string, args []string, dir string, stdout, stderr io
 	if err != nil {
 		return fail(fmt.Errorf("%s", strings.ReplaceAll(err.Error(), "--base-run or --head-run", "--run")))
 	}
+	warn(stderr, run.Warnings)
 	if command == "flaky" {
 		r, err := reliability.Flaky(run, p, top, minSD, k)
 		if err != nil {

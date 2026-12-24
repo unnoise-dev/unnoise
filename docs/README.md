@@ -9,6 +9,7 @@ unnoise tells you whether a change to an LLM or agent system made it better, or 
 
 ## How-to guides
 
+- [Compare promptfoo runs](promptfoo.md) straight from its JSON output.
 - [Gate pull requests](github-action.md) with the GitHub Action, using a cached base run.
 - [Plan how many cases you need](planning.md), and whether extra trials beat extra cases.
 - [Find flaky cases and check judges](reliability.md): `unnoise flaky` and `unnoise judge-check`.

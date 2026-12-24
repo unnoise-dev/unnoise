@@ -1,0 +1,5768 @@
+{
+  "evalId": "eval-HPd-2026-12-24T22:33:02",
+  "results": {
+    "version": 3,
+    "timestamp": "2026-12-24T22:33:02.070Z",
+    "prompts": [
+      {
+        "id": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "raw": "Route this ticket: #{{id}} {{text}}",
+        "label": "Route this ticket: #{{id}} {{text}}",
+        "provider": "ticket-router",
+        "metrics": {
+          "score": 23,
+          "testPassCount": 23,
+          "testFailCount": 13,
+          "testErrorCount": 0,
+          "testCacheHitCount": 0,
+          "assertPassCount": 23,
+          "assertFailCount": 13,
+          "totalLatencyMs": 67,
+          "tokenUsage": {
+            "prompt": 648,
+            "completion": 72,
+            "cached": 0,
+            "total": 720,
+            "numRequests": 36,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          },
+          "namedScores": {
+            "correctness": 23
+          },
+          "namedScoresCount": {
+            "correctness": 36
+          },
+          "namedScoreWeights": {
+            "correctness": 36
+          },
+          "cost": 0.0035999999999999977
+        }
+      }
+    ],
+    "results": [
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "2d788fb1-2768-4fdd-b613-444e6ec492ba",
+        "latencyMs": 3,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #1 I want a refund for order 100",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "refunds",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "refunds-1",
+          "vars": {
+            "id": 1,
+            "text": "I want a refund for order 100"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 0,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 1,
+          "text": "I want a refund for order 100"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"shipping\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"shipping\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"shipping\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "219dc1b4-e224-45db-b388-97143d7c2f97",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #2 Please send my money back for order 101",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-2",
+          "vars": {
+            "id": 2,
+            "text": "Please send my money back for order 101"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 1,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 2,
+          "text": "Please send my money back for order 101"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"shipping\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"shipping\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"shipping\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "d92e8b6e-8c4a-4dad-93df-810e3f14f023",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #3 I want a refund for order 102",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-3",
+          "vars": {
+            "id": 3,
+            "text": "I want a refund for order 102"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 2,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 3,
+          "text": "I want a refund for order 102"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"shipping\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"shipping\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"shipping\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "cb1b3b6f-e312-49d3-909e-f6a8cb3116ca",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #4 Please send my money back for order 103",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-4",
+          "vars": {
+            "id": 4,
+            "text": "Please send my money back for order 103"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 3,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 4,
+          "text": "Please send my money back for order 103"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"shipping\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"shipping\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"shipping\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "46a0443d-6f94-495e-9125-4878604da4e1",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #5 I want a refund for order 104",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-5",
+          "vars": {
+            "id": 5,
+            "text": "I want a refund for order 104"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 4,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 5,
+          "text": "I want a refund for order 104"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"shipping\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"shipping\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"shipping\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "46408adb-97fa-435c-ae38-0f677bec45d7",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #6 Please send my money back for order 105",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-6",
+          "vars": {
+            "id": 6,
+            "text": "Please send my money back for order 105"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 5,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 6,
+          "text": "Please send my money back for order 105"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"shipping\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"shipping\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"shipping\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "8b96bc38-29b8-48b7-a717-29b2fd05f637",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #7 I want a refund for order 106",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-7",
+          "vars": {
+            "id": 7,
+            "text": "I want a refund for order 106"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 6,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 7,
+          "text": "I want a refund for order 106"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"shipping\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"shipping\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"shipping\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "30c98555-ba6e-48f1-8742-dc81f26744d6",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #8 Please send my money back for order 107",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-8",
+          "vars": {
+            "id": 8,
+            "text": "Please send my money back for order 107"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 7,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 8,
+          "text": "Please send my money back for order 107"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"shipping\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"shipping\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"shipping\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "ffcf9a17-e264-4120-a5ac-a7fbfe6c46bb",
+        "latencyMs": 3,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #9 I want a refund for order 108",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-9",
+          "vars": {
+            "id": 9,
+            "text": "I want a refund for order 108"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 8,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 9,
+          "text": "I want a refund for order 108"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"shipping\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"shipping\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"shipping\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "cde72b89-520b-4f28-902d-2ca997e2d642",
+        "latencyMs": 3,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #10 Please send my money back for order 109",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-10",
+          "vars": {
+            "id": 10,
+            "text": "Please send my money back for order 109"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 9,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 10,
+          "text": "Please send my money back for order 109"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"shipping\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"shipping\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"shipping\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "fd42f449-b935-4d6c-938c-e5fe4d5d841d",
+        "latencyMs": 3,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #11 I want a refund for order 110",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-11",
+          "vars": {
+            "id": 11,
+            "text": "I want a refund for order 110"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 10,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 11,
+          "text": "I want a refund for order 110"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"unknown\" to equal \"refunds\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"unknown\" to equal \"refunds\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"unknown\" to equal \"refunds\"",
+              "assertion": {
+                "type": "equals",
+                "value": "refunds",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "a0b7f464-7146-4b53-8e58-727f0fb844b4",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #12 Please send my money back for order 111",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "unknown",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "refunds-12",
+          "vars": {
+            "id": 12,
+            "text": "Please send my money back for order 111"
+          },
+          "metadata": {
+            "category": "refunds"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "refunds",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 11,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 12,
+          "text": "Please send my money back for order 111"
+        },
+        "metadata": {
+          "category": "refunds",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "5c1b29cf-88d2-40dc-9263-6ff068f89654",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #1 I forgot my password for account 100",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-1",
+          "vars": {
+            "id": 1,
+            "text": "I forgot my password for account 100"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 12,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 1,
+          "text": "I forgot my password for account 100"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "a37ab23b-7aed-4731-b5e6-e3112b395084",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #2 I cannot log in to account 101",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-2",
+          "vars": {
+            "id": 2,
+            "text": "I cannot log in to account 101"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 13,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 2,
+          "text": "I cannot log in to account 101"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "887e09ce-5ac8-475d-ac40-28cad2141970",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #3 I forgot my password for account 102",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-3",
+          "vars": {
+            "id": 3,
+            "text": "I forgot my password for account 102"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 14,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 3,
+          "text": "I forgot my password for account 102"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "4ac08dd2-f097-4523-8fcf-1c357d6e8a39",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #4 I cannot log in to account 103",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-4",
+          "vars": {
+            "id": 4,
+            "text": "I cannot log in to account 103"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 15,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 4,
+          "text": "I cannot log in to account 103"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "44892f0b-3aa9-49b3-a4bf-71589c372433",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #5 I forgot my password for account 104",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-5",
+          "vars": {
+            "id": 5,
+            "text": "I forgot my password for account 104"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 16,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 5,
+          "text": "I forgot my password for account 104"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "1e3d81c8-1a44-42fb-81a7-43e1eeeed298",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #6 I cannot log in to account 105",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-6",
+          "vars": {
+            "id": 6,
+            "text": "I cannot log in to account 105"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 17,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 6,
+          "text": "I cannot log in to account 105"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "8da4c4ef-c549-4801-837f-aeaa06f167eb",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #7 I forgot my password for account 106",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-7",
+          "vars": {
+            "id": 7,
+            "text": "I forgot my password for account 106"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 18,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 7,
+          "text": "I forgot my password for account 106"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "92b31f53-1951-4809-bf1c-5cadbcec3d74",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #8 I cannot log in to account 107",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-8",
+          "vars": {
+            "id": 8,
+            "text": "I cannot log in to account 107"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 19,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 8,
+          "text": "I cannot log in to account 107"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "811f2b3f-8ac5-4fab-8558-238fc9e336cf",
+        "latencyMs": 3,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #9 I forgot my password for account 108",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-9",
+          "vars": {
+            "id": 9,
+            "text": "I forgot my password for account 108"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 20,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 9,
+          "text": "I forgot my password for account 108"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "9e9a5a57-437a-49ed-8b76-51a00a86c3ba",
+        "latencyMs": 3,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #10 I cannot log in to account 109",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-10",
+          "vars": {
+            "id": 10,
+            "text": "I cannot log in to account 109"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 21,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 10,
+          "text": "I cannot log in to account 109"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "fd4931f4-5dad-4fb7-afcb-e5c82863789d",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #11 I forgot my password for account 110",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "account",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "account-11",
+          "vars": {
+            "id": 11,
+            "text": "I forgot my password for account 110"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 22,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 11,
+          "text": "I forgot my password for account 110"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"unknown\" to equal \"account\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"unknown\" to equal \"account\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"unknown\" to equal \"account\"",
+              "assertion": {
+                "type": "equals",
+                "value": "account",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "fa18becf-2a96-40c3-8478-445cc341bedf",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #12 I cannot log in to account 111",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "unknown",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "account-12",
+          "vars": {
+            "id": 12,
+            "text": "I cannot log in to account 111"
+          },
+          "metadata": {
+            "category": "account"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "account",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 23,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 12,
+          "text": "I cannot log in to account 111"
+        },
+        "metadata": {
+          "category": "account",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "c6e7fb44-787b-4dd3-8fe2-e2198b899459",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #1 Where is my parcel 100",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-1",
+          "vars": {
+            "id": 1,
+            "text": "Where is my parcel 100"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 24,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 1,
+          "text": "Where is my parcel 100"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "164ff4e8-8115-405b-8c0a-4f1f1a0ab08f",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #2 My delivery is late, parcel 101",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-2",
+          "vars": {
+            "id": 2,
+            "text": "My delivery is late, parcel 101"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 25,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 2,
+          "text": "My delivery is late, parcel 101"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "b8864ce9-6483-4f00-a8f6-365be643f2ff",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #3 Where is my parcel 102",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-3",
+          "vars": {
+            "id": 3,
+            "text": "Where is my parcel 102"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 26,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 3,
+          "text": "Where is my parcel 102"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "9a7e9afc-a258-4f01-b02b-574748c6a34a",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #4 My delivery is late, parcel 103",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-4",
+          "vars": {
+            "id": 4,
+            "text": "My delivery is late, parcel 103"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 27,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 4,
+          "text": "My delivery is late, parcel 103"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "d8e042bc-34cf-402f-bf41-6bdb73bbcad5",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #5 Where is my parcel 104",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-5",
+          "vars": {
+            "id": 5,
+            "text": "Where is my parcel 104"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 28,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 5,
+          "text": "Where is my parcel 104"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "2a8c8f25-94ce-4445-9a34-45b389041a1b",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #6 My delivery is late, parcel 105",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-6",
+          "vars": {
+            "id": 6,
+            "text": "My delivery is late, parcel 105"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 29,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 6,
+          "text": "My delivery is late, parcel 105"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "a63fd97e-9525-48ed-8933-d2e5f427743a",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #7 Where is my parcel 106",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-7",
+          "vars": {
+            "id": 7,
+            "text": "Where is my parcel 106"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 30,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 7,
+          "text": "Where is my parcel 106"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "7bca38bb-fb20-4e09-84f4-560a4c5631dd",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #8 My delivery is late, parcel 107",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-8",
+          "vars": {
+            "id": 8,
+            "text": "My delivery is late, parcel 107"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 31,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 8,
+          "text": "My delivery is late, parcel 107"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "40804e73-c761-4342-901f-bcc05f9d2b12",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #9 Where is my parcel 108",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-9",
+          "vars": {
+            "id": 9,
+            "text": "Where is my parcel 108"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 32,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 9,
+          "text": "Where is my parcel 108"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "b5be3cf6-3c2d-4d40-a591-5723ea086678",
+        "latencyMs": 2,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #10 My delivery is late, parcel 109",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-10",
+          "vars": {
+            "id": 10,
+            "text": "My delivery is late, parcel 109"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 33,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 10,
+          "text": "My delivery is late, parcel 109"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "gradingResult": {
+          "pass": true,
+          "score": 1,
+          "reason": "All assertions passed",
+          "namedScores": {
+            "correctness": 1
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": true,
+              "score": 1,
+              "reason": "Assertion passed",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "50fe5a49-b943-4556-a6dc-b38b6ef3f9ee",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 1
+        },
+        "prompt": {
+          "raw": "Route this ticket: #11 Where is my parcel 110",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "shipping",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 1,
+        "success": true,
+        "testCase": {
+          "description": "shipping-11",
+          "vars": {
+            "id": 11,
+            "text": "Where is my parcel 110"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 34,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 11,
+          "text": "Where is my parcel 110"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 0
+      },
+      {
+        "cost": 0.0001,
+        "error": "Expected output \"unknown\" to equal \"shipping\"",
+        "gradingResult": {
+          "pass": false,
+          "score": 0,
+          "reason": "Expected output \"unknown\" to equal \"shipping\"",
+          "namedScores": {
+            "correctness": 0
+          },
+          "namedScoreWeights": {
+            "correctness": 1
+          },
+          "tokensUsed": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0
+          },
+          "componentResults": [
+            {
+              "pass": false,
+              "score": 0,
+              "reason": "Expected output \"unknown\" to equal \"shipping\"",
+              "assertion": {
+                "type": "equals",
+                "value": "shipping",
+                "metric": "correctness"
+              }
+            }
+          ]
+        },
+        "id": "42414990-562d-4b60-bf36-7dfaf8d9b035",
+        "latencyMs": 1,
+        "namedScores": {
+          "correctness": 0
+        },
+        "prompt": {
+          "raw": "Route this ticket: #12 My delivery is late, parcel 111",
+          "label": "Route this ticket: #{{id}} {{text}}",
+          "config": {}
+        },
+        "promptId": "1cda458dfe7988d5ac3277251352ece3b1a9773b1debe048e25debbbd66f01ee",
+        "promptIdx": 0,
+        "provider": {
+          "id": "ticket-router",
+          "label": ""
+        },
+        "response": {
+          "output": "unknown",
+          "cost": 0.0001,
+          "tokenUsage": {
+            "prompt": 18,
+            "completion": 2,
+            "cached": 0,
+            "total": 20,
+            "numRequests": 1,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            },
+            "assertions": {
+              "total": 0,
+              "prompt": 0,
+              "completion": 0,
+              "cached": 0,
+              "numRequests": 0,
+              "completionDetails": {
+                "reasoning": 0,
+                "acceptedPrediction": 0,
+                "rejectedPrediction": 0,
+                "cacheReadInputTokens": 0,
+                "cacheCreationInputTokens": 0
+              }
+            }
+          }
+        },
+        "score": 0,
+        "success": false,
+        "testCase": {
+          "description": "shipping-12",
+          "vars": {
+            "id": 12,
+            "text": "My delivery is late, parcel 111"
+          },
+          "metadata": {
+            "category": "shipping"
+          },
+          "assert": [
+            {
+              "type": "equals",
+              "value": "shipping",
+              "metric": "correctness"
+            }
+          ],
+          "options": {}
+        },
+        "testIdx": 35,
+        "tokenUsage": {
+          "prompt": 18,
+          "completion": 2,
+          "cached": 0,
+          "total": 20,
+          "numRequests": 1,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          },
+          "assertions": {
+            "total": 0,
+            "prompt": 0,
+            "completion": 0,
+            "cached": 0,
+            "numRequests": 0,
+            "completionDetails": {
+              "reasoning": 0,
+              "acceptedPrediction": 0,
+              "rejectedPrediction": 0,
+              "cacheReadInputTokens": 0,
+              "cacheCreationInputTokens": 0
+            }
+          }
+        },
+        "vars": {
+          "id": 12,
+          "text": "My delivery is late, parcel 111"
+        },
+        "metadata": {
+          "category": "shipping",
+          "_promptfooFileMetadata": {}
+        },
+        "failureReason": 1
+      }
+    ],
+    "stats": {
+      "successes": 23,
+      "failures": 13,
+      "errors": 0,
+      "tokenUsage": {
+        "prompt": 648,
+        "completion": 72,
+        "cached": 0,
+        "total": 720,
+        "numRequests": 36,
+        "completionDetails": {
+          "reasoning": 0,
+          "acceptedPrediction": 0,
+          "rejectedPrediction": 0,
+          "cacheReadInputTokens": 0,
+          "cacheCreationInputTokens": 0
+        },
+        "assertions": {
+          "total": 0,
+          "prompt": 0,
+          "completion": 0,
+          "cached": 0,
+          "numRequests": 0,
+          "completionDetails": {
+            "reasoning": 0,
+            "acceptedPrediction": 0,
+            "rejectedPrediction": 0,
+            "cacheReadInputTokens": 0,
+            "cacheCreationInputTokens": 0
+          }
+        }
+      },
+      "durationMs": 115,
+      "evaluationDurationMs": 115
+    }
+  },
+  "config": {
+    "prompts": [
+      "Route this ticket: #{{id}} {{text}}"
+    ],
+    "providers": [
+      "file://provider.js"
+    ],
+    "tests": [
+      {
+        "description": "refunds-1",
+        "vars": {
+          "id": 1,
+          "text": "I want a refund for order 100"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-2",
+        "vars": {
+          "id": 2,
+          "text": "Please send my money back for order 101"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-3",
+        "vars": {
+          "id": 3,
+          "text": "I want a refund for order 102"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-4",
+        "vars": {
+          "id": 4,
+          "text": "Please send my money back for order 103"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-5",
+        "vars": {
+          "id": 5,
+          "text": "I want a refund for order 104"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-6",
+        "vars": {
+          "id": 6,
+          "text": "Please send my money back for order 105"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-7",
+        "vars": {
+          "id": 7,
+          "text": "I want a refund for order 106"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-8",
+        "vars": {
+          "id": 8,
+          "text": "Please send my money back for order 107"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-9",
+        "vars": {
+          "id": 9,
+          "text": "I want a refund for order 108"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-10",
+        "vars": {
+          "id": 10,
+          "text": "Please send my money back for order 109"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-11",
+        "vars": {
+          "id": 11,
+          "text": "I want a refund for order 110"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "refunds-12",
+        "vars": {
+          "id": 12,
+          "text": "Please send my money back for order 111"
+        },
+        "metadata": {
+          "category": "refunds"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "refunds",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-1",
+        "vars": {
+          "id": 1,
+          "text": "I forgot my password for account 100"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-2",
+        "vars": {
+          "id": 2,
+          "text": "I cannot log in to account 101"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-3",
+        "vars": {
+          "id": 3,
+          "text": "I forgot my password for account 102"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-4",
+        "vars": {
+          "id": 4,
+          "text": "I cannot log in to account 103"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-5",
+        "vars": {
+          "id": 5,
+          "text": "I forgot my password for account 104"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-6",
+        "vars": {
+          "id": 6,
+          "text": "I cannot log in to account 105"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-7",
+        "vars": {
+          "id": 7,
+          "text": "I forgot my password for account 106"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-8",
+        "vars": {
+          "id": 8,
+          "text": "I cannot log in to account 107"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-9",
+        "vars": {
+          "id": 9,
+          "text": "I forgot my password for account 108"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-10",
+        "vars": {
+          "id": 10,
+          "text": "I cannot log in to account 109"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-11",
+        "vars": {
+          "id": 11,
+          "text": "I forgot my password for account 110"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "account-12",
+        "vars": {
+          "id": 12,
+          "text": "I cannot log in to account 111"
+        },
+        "metadata": {
+          "category": "account"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "account",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-1",
+        "vars": {
+          "id": 1,
+          "text": "Where is my parcel 100"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-2",
+        "vars": {
+          "id": 2,
+          "text": "My delivery is late, parcel 101"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-3",
+        "vars": {
+          "id": 3,
+          "text": "Where is my parcel 102"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-4",
+        "vars": {
+          "id": 4,
+          "text": "My delivery is late, parcel 103"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-5",
+        "vars": {
+          "id": 5,
+          "text": "Where is my parcel 104"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-6",
+        "vars": {
+          "id": 6,
+          "text": "My delivery is late, parcel 105"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-7",
+        "vars": {
+          "id": 7,
+          "text": "Where is my parcel 106"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-8",
+        "vars": {
+          "id": 8,
+          "text": "My delivery is late, parcel 107"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-9",
+        "vars": {
+          "id": 9,
+          "text": "Where is my parcel 108"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-10",
+        "vars": {
+          "id": 10,
+          "text": "My delivery is late, parcel 109"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-11",
+        "vars": {
+          "id": 11,
+          "text": "Where is my parcel 110"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      },
+      {
+        "description": "shipping-12",
+        "vars": {
+          "id": 12,
+          "text": "My delivery is late, parcel 111"
+        },
+        "metadata": {
+          "category": "shipping"
+        },
+        "assert": [
+          {
+            "type": "equals",
+            "value": "shipping",
+            "metric": "correctness"
+          }
+        ]
+      }
+    ],
+    "outputPath": [
+      "head.json"
+    ],
+    "extensions": [],
+    "defaultTest": {
+      "vars": {}
+    },
+    "basePath": "."
+  },
+  "shareableUrl": null,
+  "metadata": {
+    "promptfooVersion": "0.128.0",
+    "nodeVersion": "v22.22.3",
+    "platform": "darwin",
+    "arch": "arm64",
+    "exportedAt": "2026-12-24T22:33:02.204Z",
+    "evaluationCreatedAt": "2026-12-24T22:33:02.070Z"
+  },
+  "vars": [
+    "id",
+    "text"
+  ],
+  "runtimeOptions": {
+    "eventSource": "cli",
+    "showProgressBar": true,
+    "repeat": 1,
+    "maxConcurrency": 4,
+    "cache": false,
+    "providerSelectorMode": "runtime-first"
+  }
+}
