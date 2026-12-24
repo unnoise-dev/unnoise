@@ -1,0 +1,3 @@
+prompts: ["Route this ticket: #{{id}} {{text}}"]
+providers: ["file://provider.js"]
+tests: file://tests.js

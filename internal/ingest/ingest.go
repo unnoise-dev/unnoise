@@ -16,31 +16,36 @@ type Run struct {
 	ID      string
 	RunIDs  []string
 	Records []schema.Record
+	// Warnings report input that was left out, for the caller to print.
+	Warnings []string
 }
 
 // Read validates the complete input before selecting a run, catching duplicates
 // even when they occur in separate files.
 func Read(files []string, runID string) (Run, error) {
 	ids := make(map[string]bool)
-	records, err := load(files, ids)
+	records, warnings, err := load(files, ids)
 	if err != nil {
 		return Run{}, err
 	}
-	return selectRun(records, ids, runID)
+	run, err := selectRun(records, ids, runID)
+	run.Warnings = warnings
+	return run, err
 }
 
 // Load validates all files together so duplicates across process outputs fail.
-func Load(paths []string) ([]schema.Record, error) {
+// The strings are warnings about input that was left out.
+func Load(paths []string) ([]schema.Record, []string, error) {
 	return load(paths, make(map[string]bool))
 }
 
-func load(paths []string, ids map[string]bool) ([]schema.Record, error) {
+func load(paths []string, ids map[string]bool) ([]schema.Record, []string, error) {
 	var records []schema.Record
-	var files []string
+	var files, warnings []string
 	for _, path := range paths {
 		info, err := os.Stat(path)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %w", path, err)
+			return nil, nil, fmt.Errorf("%s: %w", path, err)
 		}
 		if !info.IsDir() {
 			files = append(files, path)
@@ -48,7 +53,7 @@ func load(paths []string, ids map[string]bool) ([]schema.Record, error) {
 		}
 		entries, err := os.ReadDir(path) // ReadDir sorts by filename.
 		if err != nil {
-			return nil, fmt.Errorf("%s: %w", path, err)
+			return nil, nil, fmt.Errorf("%s: %w", path, err)
 		}
 		start := len(files)
 		for _, entry := range entries {
@@ -59,34 +64,37 @@ func load(paths []string, ids map[string]bool) ([]schema.Record, error) {
 			}
 		}
 		if len(files) == start {
-			return nil, fmt.Errorf("%s: no .jsonl or .ndjson files", path)
+			return nil, nil, fmt.Errorf("%s: no .jsonl or .ndjson files", path)
 		}
 	}
 	for _, path := range files {
 		f, err := os.Open(path)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %w", path, err)
+			return nil, nil, fmt.Errorf("%s: %w", path, err)
 		}
-		rs, decodeErr := decode(f, ids)
+		rs, warns, decodeErr := decode(f, ids)
 		closeErr := f.Close()
 		if decodeErr != nil {
-			return nil, fmt.Errorf("%s: %w", path, decodeErr)
+			return nil, nil, fmt.Errorf("%s: %w", path, decodeErr)
 		}
 		if closeErr != nil {
-			return nil, fmt.Errorf("%s: %w", path, closeErr)
+			return nil, nil, fmt.Errorf("%s: %w", path, closeErr)
 		}
 		records = append(records, rs...)
+		for _, w := range warns {
+			warnings = append(warnings, path+": "+w)
+		}
 		for _, r := range rs {
 			ids[r.RunID] = true
 		}
 	}
 	if err := schema.Validate(records); err != nil {
-		return nil, fmt.Errorf("merged files: %w", err)
+		return nil, nil, fmt.Errorf("merged files: %w", err)
 	}
 	if len(ids) == 0 {
-		return nil, fmt.Errorf("no run ids found in input files")
+		return nil, nil, fmt.Errorf("no run ids found in input files")
 	}
-	return records, nil
+	return records, warnings, nil
 }
 
 func selectRun(records []schema.Record, ids map[string]bool, runID string) (Run, error) {

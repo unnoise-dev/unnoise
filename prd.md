@@ -12,7 +12,7 @@
 
 unnoise answers one question: **"Did my change make this LLM or agent system better, or is that noise?"**
 
-Every eval runner reports scores. Almost none tell you whether a difference between two runs is real. unnoise is a runner-agnostic CLI and Go library that ingests results from any eval runner, compares two runs with paired statistics, flags flaky cases and noisy judges, and gates CI on *statistically meaningful* regressions instead of fixed thresholds.
+A moved average does not tell you whether a change is real. unnoise is a runner-agnostic CLI and Go library that ingests results from any eval runner, compares two runs with paired statistics, flags flaky cases and noisy judges, and gates CI on *statistically meaningful* regressions instead of fixed thresholds.
 
 It is deliberately **not** another eval runner. It sits after the runner, the way unsuite sits after your existing test suite.
 
@@ -47,9 +47,16 @@ The existing landscape is crowded with runners and scorers. In Go: llmtest, Eval
 | [evalproof](https://github.com/technobasant/evalproof) | 1 | Exact McNemar, paired bootstrap, permutation test for repeated trials, gate on "above tolerance and significant", distinct exit codes, imports results from promptfoo, Inspect, DeepEval and lm-eval, GitHub Action, npm package | A full runner and judge-calibration tool. No `inconclusive` verdict. Large surface |
 | holdout, llm-eval-guard, assaygate, evalkit, evalprobe, EVALOPS, evalbench | 0-1 each | Paired bootstrap / McNemar / permutation with a CI gate; llm-eval-guard uses a non-inferiority margin; evalkit uses Holm | Mostly recent single-author projects |
 
+**Update, 2026-12-24.** The check above missed or predates:
+
+- **MLflow** `genai.compare_evaluations` (experimental in 3.18): McNemar or Wilcoxon, BCa intervals and a CI assertion.
+- **NVIDIA NeMo Evaluator** `nel compare`: McNemar, PASS / WARN / BLOCK / INCONCLUSIVE, exit codes and a category breakdown.
+- **[evalsig](https://github.com/HZDF-2026/evalsig)** (1 star): paired compare and sample-size planning, in Python with Go and C++ ports.
+- **[OSEL](https://github.com/orridian/osel)** (2 stars): paired tests on promptfoo and lm-eval output.
+
 **What is still open:**
 
-- **Go.** No Go tool does paired statistical comparison of eval runs (the only hit, evalbench, has 0 stars). Go teams currently need a Python toolchain in CI to get this.
+- **Go.** No longer open: evalsig has a Go port. unnoise adds a CI gate, a policy file and per-category correction.
 - **A single static binary** that only interprets results: no runner, no model calls, no Python. Every competitor above is either a runner with stats attached or a Python library.
 - **A shared, versioned result schema** that runners emit to. No competitor publishes one as a standard; each has its own run-file format.
 - **Judge self-consistency** (repeated judgments of the same output). Competitors measure judge *accuracy* against human labels instead (calibration, PPI). The two are complementary: consistency needs no labels but cannot detect a consistently biased judge.

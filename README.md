@@ -2,7 +2,7 @@
 
 **Did my change make this LLM or agent system better, or is that noise?**
 
-Every eval runner reports scores. Almost none tell you whether a difference between two runs is real. unnoise reads results from any runner, compares two runs with paired statistics, flags flaky cases and noisy judges, and gates CI on *statistically meaningful* regressions instead of fixed thresholds.
+A moved average does not tell you whether a change is real. unnoise reads results from any runner, compares two runs with paired statistics, flags flaky cases and noisy judges, and gates CI on *statistically meaningful* regressions instead of fixed thresholds.
 
 One Go binary, one JSONL schema, no network, no telemetry.
 
@@ -80,6 +80,7 @@ Exit codes: 0 pass, 1 a gated finding failed, 2 usage or input error.
 
 ## Integrations
 
+- **[promptfoo](https://www.promptfoo.dev):** `unnoise compare old.json new.json`, straight from `promptfoo eval -o` ([promptfoo](docs/promptfoo.md)). Newer than v0.1.0.
 - **Any runner:** write `unnoise/v1` JSONL ([schema](docs/schema.md)).
 - **Go:** `emit.Record(t, emit.Result{Scorer: "correctness", Score: s})` in your tests ([emit](docs/emit.md)).
 - **[Intended](https://intendedjs.com):** `intended --reporter ndjson=run.ndjson`, then point unnoise at the file. Scores come from `t.metric('score.correctness', s)` ([emit](docs/emit.md#intended)).
@@ -89,7 +90,7 @@ Exit codes: 0 pass, 1 a gated finding failed, 2 usage or input error.
 ## Docs
 
 - [Tutorial](docs/tutorial.md): your first verdict in five minutes.
-- How-to: [gate a PR](docs/github-action.md), [plan case and trial counts](docs/planning.md), [find flaky cases and check judges](docs/reliability.md), [emit results](docs/emit.md).
+- How-to: [compare promptfoo runs](docs/promptfoo.md), [gate a PR](docs/github-action.md), [plan case and trial counts](docs/planning.md), [find flaky cases and check judges](docs/reliability.md), [emit results](docs/emit.md).
 - Reference: [CLI and policy file](docs/cli.md), [schema](docs/schema.md).
 - [Explanation](docs/explanation.md): why fixed thresholds mislead, how the verdict rule works, and what unnoise refuses to conclude.
 - [For coding agents](docs/agents.md): a snippet for your `AGENTS.md`.

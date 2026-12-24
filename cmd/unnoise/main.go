@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -72,7 +73,7 @@ func run(args []string, dir string, stdout, stderr io.Writer) int {
 		if fs.NArg() == 0 {
 			return fail(fmt.Errorf("ingest requires at least one file"))
 		}
-		if err := normalize(resolvePaths(dir, fs.Args()), stdout); err != nil {
+		if err := normalize(resolvePaths(dir, fs.Args()), stdout, stderr); err != nil {
 			return fail(err)
 		}
 		return 0
@@ -209,6 +210,7 @@ func runCompare(command string, args []string, dir string, stdout, stderr io.Wri
 	if err != nil {
 		return fail(err)
 	}
+	warn(stderr, append(base.Warnings, head.Warnings...))
 	pairs := pair.Build(base, head, p.Errors)
 	if command == "plan" {
 		r, err := plan.Analyze(pairs, p)
@@ -265,11 +267,21 @@ func commaList(s string) ([]string, error) {
 	return parts, nil
 }
 
-func normalize(files []string, w io.Writer) error {
-	records, err := ingest.Load(files)
+// warn prints each distinct warning once: BASE and HEAD can be the same file.
+func warn(w io.Writer, warnings []string) {
+	for i, warning := range warnings {
+		if !slices.Contains(warnings[:i], warning) {
+			fmt.Fprintf(w, "unnoise: warning: %s\n", warning)
+		}
+	}
+}
+
+func normalize(files []string, w, stderr io.Writer) error {
+	records, warnings, err := ingest.Load(files)
 	if err != nil {
 		return err
 	}
+	warn(stderr, warnings)
 	enc := json.NewEncoder(w)
 	for _, record := range records {
 		if err := enc.Encode(record); err != nil {

@@ -20,7 +20,7 @@
         <div class="hero-copy">
           <p class="kicker">Statistics for LLM and agent evals</p>
           <h1>Real change, <span>or noise?</span></h1>
-          <p class="lede">Every eval runner reports scores. Almost none tell you whether the difference between two runs is real. unnoise compares the runs case by case and gives an honest verdict, including “the suite is too small to tell”.</p>
+          <p class="lede">A moved average does not tell you whether a change is real. unnoise compares the runs case by case and gives an honest verdict, including “the suite is too small to tell”.</p>
           <div class="hero-actions">
             <a class="button button-primary" href="#demo">See two real cases <span aria-hidden="true">↓</span></a>
             <a class="button button-text" href="/docs/tutorial/">Five-minute tutorial <span aria-hidden="true">↗</span></a>
@@ -164,8 +164,14 @@
       <section id="integrations">
         <p class="section-label">04 / Integrations</p>
         <h2>Works with the runner you already have.</h2>
-        <p class="prose">unnoise reads one JSON line per score (<a href="/docs/schema/">the schema</a>). These emit it for you.</p>
+        <p class="prose">unnoise reads promptfoo and Intended output directly, and one JSON line per score (<a href="/docs/schema/">the schema</a>) from anything else.</p>
         <div class="integrations">
+          <div class="integration">
+            <h3>promptfoo</h3>
+            <p>Compare two saved evals with no conversion. Test <code>metadata</code> becomes categories to gate on.</p>
+<pre tabindex="0"><code>promptfoo eval --no-cache -o new.json
+unnoise compare old.json new.json</code></pre>
+          </div>
           <div class="integration">
             <h3>Go tests</h3>
             <p>Record a score from any test. Does nothing unless <code>UNNOISE_OUT</code> is set.</p>
@@ -210,7 +216,7 @@ unnoise compare base.ndjson run.ndjson</code></pre>
 <pre tabindex="0"><code>unnoise compare --json BASE HEAD</code></pre>
           </div>
         </div>
-        <p class="prose">Guides: <a href="/docs/emit/">emit results</a>, <a href="/docs/github-action/">gate pull requests</a>, <a href="/docs/agents/">agent instructions</a>.</p>
+        <p class="prose">Guides: <a href="/docs/promptfoo/">compare promptfoo runs</a>, <a href="/docs/emit/">emit results</a>, <a href="/docs/github-action/">gate pull requests</a>, <a href="/docs/agents/">agent instructions</a>.</p>
       </section>
 
       <section id="limits">

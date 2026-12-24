@@ -11,7 +11,7 @@ unnoise version
 unnoise help
 ```
 
-Flags go before arguments. `BASE`, `HEAD` and `RUN` are each one or more inputs: a file, a comma-separated list of files, or a directory (every `*.jsonl` and `*.ndjson` file in it, sorted). Each file is `unnoise/v1` JSONL ([schema](schema.md)) or an Intended `ndjson` event stream ([emit](emit.md#intended)), detected automatically. If an input holds more than one `run_id`, pick one with `--base-run`/`--head-run` (or `--run`); otherwise it is an error. unnoise writes nothing to disk unless asked (`--markdown-out`) and never uses the network.
+Flags go before arguments. `BASE`, `HEAD` and `RUN` are each one or more inputs: a file, a comma-separated list of files, or a directory (every `*.jsonl` and `*.ndjson` file in it, sorted). Each file is `unnoise/v1` JSONL ([schema](schema.md)), promptfoo `.json` or `.jsonl` output ([promptfoo](promptfoo.md)) or an Intended `ndjson` event stream ([emit](emit.md#intended)), detected automatically. If an input holds more than one `run_id`, pick one with `--base-run`/`--head-run` (or `--run`); otherwise it is an error. unnoise writes nothing to disk unless asked (`--markdown-out`) and never uses the network.
 
 ## Exit codes
 
@@ -68,7 +68,7 @@ See [flaky cases and judge reliability](reliability.md).
 
 ## ingest
 
-`unnoise ingest FILE...` validates the inputs and prints them as normalized `unnoise/v1` JSONL, with defaults filled in. Use it to check an emitter or convert an Intended stream.
+`unnoise ingest FILE...` validates the inputs and prints them as normalized `unnoise/v1` JSONL, with defaults filled in. Use it to check an emitter or convert promptfoo or Intended output.
 
 ## Policy file
 

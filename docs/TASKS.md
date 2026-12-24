@@ -76,3 +76,10 @@ Each task lists its check. Tick it only after the check passes. See `docs/PLAN.m
 - [x] S4. `go-import` stubs per public package plus the 404 page. Check: each stub page has the meta (sitegen test). `go install unnoise.dev/cmd/unnoise@latest` can only be verified once DNS points at the site.
 - [x] S5. `pages.yml`, `site/CNAME`. Check: actionlint.
 - [x] S6. Browser pass in light and dark at 1440 and 390 px on landing and two docs pages; fix every visual defect. Then commit and push with CI green.
+
+## Promptfoo import
+
+- [x] P1. `examples/promptfoo` (offline provider) and real output in `testdata/promptfoo`, with `config.basePath` set to `.`. Check: `grep -rE "/Users|/private|/home" testdata/promptfoo` finds nothing.
+- [x] P2. promptfoo decoder in `internal/ingest`. Check: a test per rule in PLAN, on real output and hand-edited rows.
+- [x] P3. Warnings reach stderr from every command. Check: CLI test; stdout stays valid JSON with `--json`.
+- [x] P4. Docs: `docs/promptfoo.md` with a CI example, README, site; correct the "Almost none" and "No Go tool" claims. Check: site build passes and the documented commands run.
