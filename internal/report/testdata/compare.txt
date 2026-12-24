@@ -8,17 +8,17 @@ s/q/inconclusive          60  bootstrap  -0.123  [-0.235, +0.012]  -0.12      in
 s/q/regressed             60  bootstrap  -0.123  [-0.235, +0.012]  -0.12      regressed             exploratory  below min effect
 s/q/inconclusive          4   sign_flip  -0.123  [-inf, +inf]      unbounded  inconclusive          exploratory  too few for interval
 
-Regressed: the confidence interval is entirely below zero, so the head scores lower. https://unnoise.dev/docs/verdicts#regressed
+Regressed: the confidence interval is entirely below zero, so the head scores lower. https://unnoise.dev/docs/explanation/#the-verdict-rule
 
-Improved: the confidence interval is entirely above zero, so the head scores higher. https://unnoise.dev/docs/verdicts#improved
+Improved: the confidence interval is entirely above zero, so the head scores higher. https://unnoise.dev/docs/explanation/#the-verdict-rule
 
-No meaningful change: the confidence interval stays within the smallest change you care about in either direction. https://unnoise.dev/docs/verdicts#no_meaningful_change
+No meaningful change: the confidence interval stays within the smallest change you care about in either direction. https://unnoise.dev/docs/explanation/#the-verdict-rule
 
-Inconclusive: these cases cannot yet tell a meaningful change from no meaningful change. Add cases and analyze them together with the existing cases. https://unnoise.dev/docs/verdicts#inconclusive
+Inconclusive: these cases cannot yet tell a meaningful change from no meaningful change. Add cases and analyze them together with the existing cases. https://unnoise.dev/docs/explanation/#the-verdict-rule
 
-Below min effect: the head scores lower, but the whole confidence interval is smaller than the change you care about. https://unnoise.dev/docs/verdicts#below_min_effect
+Below min effect: the head scores lower, but the whole confidence interval is smaller than the change you care about. https://unnoise.dev/docs/explanation/#the-verdict-rule
 
-Too few for interval: there are too few cases to bound the change at this confidence. Add cases and analyze them together with the existing cases. https://unnoise.dev/docs/verdicts#too_few_for_interval
+Too few for interval: there are too few cases to bound the change at this confidence. Add cases and analyze them together with the existing cases. https://unnoise.dev/docs/explanation/#the-verdict-rule
 
 unpaired cases:
   missing from head: suite=s scorer=q case=missing

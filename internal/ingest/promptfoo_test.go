@@ -125,7 +125,19 @@ func TestPromptfooRules(t *testing.T) {
 				t.Fatalf("%q %q", a, b)
 			}
 		}},
-		{name: "no identity", input: row("", `{}`, 0, ""), wantErr: "no description or variables"},
+		{name: "one test without identity", input: row("", `{}`, 0, ""), check: func(t *testing.T, r Run) {
+			if r.Records[0].CaseID != "(no variables)" {
+				t.Fatalf("%+v", r.Records)
+			}
+		}},
+		{name: "two tests without identity", input: row("", `{}`, 0, "") + "\n" + row("", `{}`, 0, ""), wantErr: "give each test its own description"},
+		// JSON.stringify of what promptfoo's Node API returns.
+		{name: "Node API summary", input: `{"version":3,"results":[` + row("d", `{}`, 0, "") + `],"stats":{}}`, check: func(t *testing.T, r Run) {
+			if len(r.Records) != 1 || r.ID != "p#1" {
+				t.Fatalf("%+v", r)
+			}
+		}},
+		{name: "another tool's results array", input: `{"results":[{"name":"x"}]}`, wantErr: "schema"},
 		{name: "reserved metric", input: row("d", `{}`, 0, `"namedScores":{"pass":1}`), wantErr: `metric "pass" is reserved`},
 		{name: "null metric", input: row("d", `{}`, 0, `"namedScores":{"m":null}`), check: func(t *testing.T, r Run) {
 			if len(r.Records) != 1 || len(r.Warnings) != 1 {

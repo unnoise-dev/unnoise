@@ -43,20 +43,30 @@ type promptfooResult struct {
 	} `json:"tokenUsage"`
 }
 
-// promptfooResults returns ok=false when data is not promptfoo output, which is
-// either one object holding results.results or one result per line.
+// promptfooResults returns ok=false when data is not promptfoo output: a saved
+// eval (results.results), the Node API's summary (results), or one result per line.
 func promptfooResults(data []byte) (rows []promptfooResult, ok bool, err error) {
 	var file struct {
-		Schema  *string `json:"schema"`
-		Results struct {
-			Results json.RawMessage `json:"results"`
-		} `json:"results"`
+		Schema  *string         `json:"schema"`
+		Results json.RawMessage `json:"results"`
 	}
-	if json.Unmarshal(data, &file) == nil && file.Schema == nil && file.Results.Results != nil {
-		if err := json.Unmarshal(file.Results.Results, &rows); err != nil {
-			return nil, true, fmt.Errorf("promptfoo results: %w", err)
+	if json.Unmarshal(data, &file) == nil && file.Schema == nil && file.Results != nil {
+		var saved struct {
+			Results json.RawMessage `json:"results"`
 		}
-		return rows, true, nil
+		var summary []map[string]json.RawMessage
+		list := file.Results
+		if json.Unmarshal(list, &saved) == nil && saved.Results != nil {
+			list, ok = saved.Results, true
+		} else if json.Unmarshal(list, &summary) == nil && len(summary) > 0 {
+			ok = summary[0]["promptIdx"] != nil && summary[0]["testCase"] != nil
+		}
+		if ok {
+			if err := json.Unmarshal(list, &rows); err != nil {
+				return nil, true, fmt.Errorf("promptfoo results: %w", err)
+			}
+			return rows, true, nil
+		}
 	}
 	for i, line := range bytes.Split(data, []byte("\n")) {
 		if len(bytes.TrimSpace(line)) == 0 {
@@ -194,7 +204,7 @@ func promptfooCaseID(row promptfooResult) (string, error) {
 		id = strings.TrimSpace(id + " " + b.String())
 	}
 	if id == "" {
-		return "", fmt.Errorf("test has no description or variables to match it by; add a description")
+		id = "(no variables)" // fine for one test; a second one is reported as a duplicate
 	}
 	if runes := []rune(id); len(runes) > 100 {
 		id = fmt.Sprintf("%s~%.6x", string(runes[:80]), sha256.Sum256([]byte(id)))
