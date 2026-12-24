@@ -1,2 +1,2 @@
 unnoise: pass (1 row, family 1, 1 warning)
-warn: demo/correctness/overall inconclusive n=60 delta=-0.030 interval=[-0.071, +0.010]; add about 248 cases and analyze together (308 total)
+warn: demo/correctness/overall inconclusive n=60 delta=-0.030 interval=[-0.071, +0.010]; 60 cases can detect changes of about 0.069 or more; detecting 0.03 (min_effect) needs about 308 in total

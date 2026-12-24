@@ -59,6 +59,7 @@
       "verdict": "inconclusive",
       "below_min_effect": false,
       "cases_needed": 216,
+      "detectable_effect": 0.0313581,
       "too_few_for_interval": false
     },
     {
@@ -82,6 +83,7 @@
       "verdict": "inconclusive",
       "below_min_effect": false,
       "cases_needed": 131,
+      "detectable_effect": 0.044229,
       "too_few_for_interval": false
     },
     {
@@ -105,6 +107,7 @@
       "verdict": "inconclusive",
       "below_min_effect": false,
       "cases_needed": 136,
+      "detectable_effect": 0.0451021,
       "too_few_for_interval": false
     },
     {
@@ -150,6 +153,7 @@
       "verdict": "inconclusive",
       "below_min_effect": false,
       "cases_needed": 108,
+      "detectable_effect": 0.0404184,
       "too_few_for_interval": false
     }
   ],

@@ -9,10 +9,10 @@ Most teams gate LLM changes with a rule like "the average eval score must stay a
 **It fails builds on noise.** LLM outputs are random and so are LLM judges. On a 60-case suite, a prompt tweak moved the average from 0.816 to 0.786, and the gate went red. unnoise looks at the same data and says:
 
 ```text
-demo/correctness/overall  60  bootstrap  -0.030  [-0.071, +0.010]  -0.19  inconclusive  family  need about 308 cases total; add cases and analyze together
+demo/correctness/overall  60  bootstrap  -0.030  [-0.071, +0.010]  -0.19  inconclusive  family  60 cases can detect changes of about 0.069 or more; detecting 0.03 (min_effect) needs about 308 in total
 ```
 
-The change could be anything from a 0.071 drop to a 0.010 gain. These 60 cases cannot tell a real 0.03 drop from noise, and the tool says how many cases would.
+The change could be anything from a 0.071 drop to a 0.010 gain. These 60 cases cannot tell a real 0.03 drop from noise. The tool says so, along with the smallest drop they can detect and how many cases 0.03 would take.
 
 **It passes real regressions.** On a 200-case suite, a change broke refund handling: that 12-case category fell from 0.915 to 0.595. The overall average moved from 0.841 to 0.822, so the threshold gate passed. unnoise checks the categories you choose to gate on:
 

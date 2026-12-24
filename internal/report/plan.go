@@ -32,6 +32,7 @@ func PlanJSON(w io.Writer, r plan.Report) error {
 	for i := range r.Rows {
 		row := &r.Rows[i]
 		row.Confidence = roundFloat(row.Confidence)
+		row.DetectableEffect = roundPtr(row.DetectableEffect)
 		row.Sigma2B = roundPtr(row.Sigma2B)
 		row.Sigma2W = roundPtr(row.Sigma2W)
 		row.Estimates = slices.Clone(row.Estimates)
@@ -50,7 +51,7 @@ func PlanText(w io.Writer, r plan.Report) error {
 	fmt.Fprintf(&b, "plan: base=%s head=%s errors=%s min_effect=%g confidence=%g\n", label(r.BaseRunID), label(r.HeadRunID), r.ErrorsMode, roundFloat(r.MinEffect), roundFloat(r.Confidence))
 	fmt.Fprintf(&b, "family: size=%d members=[%s]\n", len(r.FamilyMemberIDs), strings.Join(r.FamilyMemberIDs, ", "))
 	tw := tabwriter.NewWriter(&b, 0, 4, 2, ' ', 0)
-	fmt.Fprintln(tw, "id\tn\ttrials/case\trepeated_cases\tconfidence\tscope\tcases@T=1\tcases@T=2\tcases@T=3\tcases@T=5")
+	fmt.Fprintln(tw, "id\tn\ttrials/case\trepeated_cases\tconfidence\tscope\tdetects\tcases@T=1\tcases@T=2\tcases@T=3\tcases@T=5")
 	for _, row := range r.Rows {
 		counts := map[int]string{}
 		for _, t := range []int{1, 2, 3, 5} {
@@ -67,6 +68,12 @@ func PlanText(w io.Writer, r plan.Report) error {
 		if row.Family {
 			scope = "family"
 		}
+		detects := "-"
+		if d := row.DetectableEffect; d != nil && *d >= 1 {
+			detects = "none" // scores lie in [0, 1], so no change is this large
+		} else if d != nil {
+			detects = fmt.Sprintf("%.2g", *d)
+		}
 		// Mean trials per case, base/head; JSON keeps the totals.
 		perCase := func(total int) string {
 			if row.N == 0 {
@@ -74,7 +81,7 @@ func PlanText(w io.Writer, r plan.Report) error {
 			}
 			return fmt.Sprintf("%.3g", float64(total)/float64(row.N))
 		}
-		fmt.Fprintf(tw, "%s\t%d\t%s/%s\t%d\t%g\t%s\t%s\t%s\t%s\t%s\n", row.ID, row.N, perCase(row.BaseTrials), perCase(row.HeadTrials), row.RepeatedCases, roundFloat(row.Confidence), scope, counts[1], counts[2], counts[3], counts[5])
+		fmt.Fprintf(tw, "%s\t%d\t%s/%s\t%d\t%g\t%s\t%s\t%s\t%s\t%s\t%s\n", row.ID, row.N, perCase(row.BaseTrials), perCase(row.HeadTrials), row.RepeatedCases, roundFloat(row.Confidence), scope, detects, counts[1], counts[2], counts[3], counts[5])
 	}
 	if err := tw.Flush(); err != nil {
 		return err

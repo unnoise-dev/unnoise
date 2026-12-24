@@ -24,12 +24,13 @@ func TestCompactCleanAndFindings(t *testing.T) {
 		needed float64
 		want   string
 	}{
-		{60, 218, "add about 158 cases and analyze together (218 total)"},
+		{60, 218, "60 cases can detect changes of about 0.057 or more; detecting 0.03 (min_effect) needs about 218 in total"},
 		{200, 169, "already past the planned 169 cases"},
 		{169, 169, "already past the planned 169 cases"},
 	} {
 		r = fixture()
 		r.Rows[0].Verdict, r.Rows[0].N, r.Rows[0].CasesNeeded = "inconclusive", tc.n, new(tc.needed)
+		r.Rows[0].DetectableEffect = new(.0573)
 		r.Exit.Reasons = []compare.Reason{{Kind: "inconclusive", Action: "warn", RowID: r.Rows[0].ID}, {Kind: "missing_cases", Action: "fail"}}
 		out.Reset()
 		if err := Compact(&out, r); err != nil {

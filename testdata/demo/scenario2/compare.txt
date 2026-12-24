@@ -1,11 +1,11 @@
 compare: base=scenario2-base head=scenario2-head seed=0 confidence=0.95 min_effect=0.03
 gating family: size=5 members=[demo/correctness/overall, demo/correctness/category=billing, demo/correctness/category=orders, demo/correctness/category=refunds, demo/correctness/category=support] adjusted confidence=0.99
 id                                 n    method     delta   interval          d_z    verdict       scope   notes
-demo/correctness/overall           200  bootstrap  -0.019  [-0.041, +0.001]  -0.17  inconclusive  family  need about 216 cases total; add cases and analyze together
-demo/correctness/category=billing  63   bootstrap  -0.007  [-0.035, +0.022]  -0.08  inconclusive  family  need about 131 cases total; add cases and analyze together
-demo/correctness/category=orders   63   bootstrap  -0.005  [-0.034, +0.024]  -0.06  inconclusive  family  need about 136 cases total; add cases and analyze together
+demo/correctness/overall           200  bootstrap  -0.019  [-0.041, +0.001]  -0.17  inconclusive  family  200 cases can detect changes of about 0.031 or more; detecting 0.03 (min_effect) needs about 216 in total
+demo/correctness/category=billing  63   bootstrap  -0.007  [-0.035, +0.022]  -0.08  inconclusive  family  63 cases can detect changes of about 0.044 or more; detecting 0.03 (min_effect) needs about 131 in total
+demo/correctness/category=orders   63   bootstrap  -0.005  [-0.034, +0.024]  -0.06  inconclusive  family  63 cases can detect changes of about 0.045 or more; detecting 0.03 (min_effect) needs about 136 in total
 demo/correctness/category=refunds  12   sign_flip  -0.320  [-0.363, -0.278]  -6.91  regressed     family
-demo/correctness/category=support  62   bootstrap  +0.014  [-0.012, +0.040]  +0.17  inconclusive  family  need about 108 cases total; add cases and analyze together
+demo/correctness/category=support  62   bootstrap  +0.014  [-0.012, +0.040]  +0.17  inconclusive  family  62 cases can detect changes of about 0.04 or more; detecting 0.03 (min_effect) needs about 108 in total
 
 exit reasons:
   warn: inconclusive demo/correctness/overall

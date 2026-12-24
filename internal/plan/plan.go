@@ -29,8 +29,10 @@ type Row struct {
 	RepeatedCases int         `json:"repeated_cases"`
 	Sigma2B       *float64    `json:"sigma2_b"`
 	Sigma2W       *float64    `json:"sigma2_w"`
-	Estimates     []Estimate  `json:"estimates"`
-	Note          string      `json:"note"`
+	// DetectableEffect describes the pilot itself, at its own trial counts.
+	DetectableEffect *float64   `json:"detectable_effect"`
+	Estimates        []Estimate `json:"estimates"`
+	Note             string     `json:"note"`
 }
 
 // Report omits verdicts because planning precedes a fresh comparison.
@@ -57,6 +59,7 @@ func Analyze(pairs pair.Result, p policy.Policy) (Report, error) {
 	r := Report{BaseRunID: pairs.Base.ID, HeadRunID: pairs.Head.ID, ErrorsMode: p.Errors, MinEffect: p.MinEffect, Confidence: p.Confidence, FamilyMemberIDs: []string{}, Rows: []Row{}, Unpaired: compare.Unpaired{BaseOnly: pairs.BaseOnly, HeadOnly: pairs.HeadOnly}, Errors: pairs.Errors}
 	for _, a := range analysis {
 		row := split(a)
+		row.DetectableEffect = compare.DetectableEffect(a.Cases, row.Confidence)
 		if row.Family {
 			r.FamilyMemberIDs = append(r.FamilyMemberIDs, row.ID)
 		}

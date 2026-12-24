@@ -38,7 +38,7 @@ A regression whose whole interval lies between `-m` and 0 is real but small. It 
 
 ### What `inconclusive` means
 
-`inconclusive` is the verdict most tools lack, and the most useful one. It says the suite is too small or too noisy to answer the question at the `min_effect` you chose. Every `inconclusive` row says how many cases in total would settle it: enough for about 90% power to detect a true change of `min_effect`, and 80% power to reach `no_meaningful_change` when nothing changed (checked by a calibration simulation). [`unnoise plan`](planning.md) computes the same thing up front, and shows how extra trials trade off against extra cases.
+`inconclusive` is the verdict most tools lack, and the most useful one. It says the suite is too small or too noisy to answer the question at the `min_effect` you chose. Every `inconclusive` row says the smallest change the suite can detect (about 90% of the time), and how many cases in total would settle the question at your `min_effect`: enough for about 90% power to detect a true change of `min_effect`, and 80% power to reach `no_meaningful_change` when nothing changed (checked by a calibration simulation). Both numbers come from how noisy the cases are, never from the observed delta: a lead that is not yet conclusive is usually exaggerated, so planning around it would ask for too few cases. If your `min_effect` is smaller than any change you care about, set a larger one. [`unnoise plan`](planning.md) computes the same thing up front, and shows how extra trials trade off against extra cases.
 
 ## Why re-running until green is a trap
 

@@ -70,6 +70,7 @@
               "repeated_cases",
               "sigma2_b",
               "sigma2_w",
+              "detectable_effect",
               "estimates",
               "note"
             ],
@@ -122,6 +123,16 @@
                 ]
               },
               "sigma2_w": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "detectable_effect": {
                 "anyOf": [
                   {
                     "type": "number"

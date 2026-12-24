@@ -30,7 +30,7 @@ func TestBuildRepository(t *testing.T) {
 		}
 	}
 	home := read("index.html")
-	for _, want := range []string{"need about 308 cases total", `<span class="v v-regression">regression</span>`, "<header", "<footer"} {
+	for _, want := range []string{"60 cases can detect changes of about 0.069 or more", `<span class="v v-regression">regression</span>`, "<header", "<footer"} {
 		if !strings.Contains(home, want) {
 			t.Errorf("index.html: missing %q", want)
 		}

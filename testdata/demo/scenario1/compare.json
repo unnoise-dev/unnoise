@@ -53,6 +53,7 @@
       "verdict": "inconclusive",
       "below_min_effect": false,
       "cases_needed": 308,
+      "detectable_effect": 0.0690233,
       "too_few_for_interval": false
     }
   ],

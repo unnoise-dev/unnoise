@@ -355,6 +355,16 @@
             }
           ]
         },
+        "detectable_effect": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "too_few_for_interval": {
           "type": "boolean"
         },
