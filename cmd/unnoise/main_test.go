@@ -304,7 +304,7 @@ func TestCommaSeparatedFilesAndExplain(t *testing.T) {
 		t.Fatal("split files changed output")
 	}
 	explained := invoke(t, append([]string{"compare", "--explain"}, args[1:]...), 0)
-	if !bytes.Contains(explained, []byte("https://unnoise.dev/docs/verdicts#inconclusive")) {
+	if !bytes.Contains(explained, []byte("Inconclusive: ")) {
 		t.Fatal("missing explanation")
 	}
 	if strings.Contains(string(explained), "#regressed") {

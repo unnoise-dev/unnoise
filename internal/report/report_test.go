@@ -164,10 +164,14 @@ func TestOptionalSectionsAndExplanations(t *testing.T) {
 	if err := Text(&out, r, true); err != nil {
 		t.Fatal(err)
 	}
-	for _, kind := range []string{"regressed", "improved", "no_meaningful_change", "inconclusive", "below_min_effect", "too_few_for_interval"} {
-		if strings.Count(out.String(), "https://unnoise.dev/docs/verdicts#"+kind+"\n") != 1 {
+	for _, kind := range []string{"Regressed", "Improved", "No meaningful change", "Inconclusive", "Below min effect", "Too few for interval"} {
+		if strings.Count(out.String(), "\n"+kind+": ") != 1 {
 			t.Errorf("expected exactly one %s explanation", kind)
 		}
+	}
+	// The explanations link to this heading.
+	if doc, err := os.ReadFile("../../docs/explanation.md"); err != nil || !strings.Contains(string(doc), "\n## The verdict rule\n") {
+		t.Errorf("docs/explanation.md must keep the heading that --explain links to: %v", err)
 	}
 	r.Rows = r.Rows[:1]
 	out.Reset()

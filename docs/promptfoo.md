@@ -9,7 +9,7 @@ npx promptfoo eval --no-cache -o new.json
 unnoise compare old.json new.json
 ```
 
-Both `.json` and `.jsonl` output work, from promptfoo 0.121 or newer. Use `--no-cache`: a cached answer is the same answer again, not a second sample.
+Both `.json` and `.jsonl` output work, and so does the summary that promptfoo's Node API returns, saved as JSON. Use `--no-cache`: a cached answer is the same answer again, not a second sample.
 
 The importer is newer than v0.1.0. Until the next release, install it with `go install unnoise.dev/cmd/unnoise@main`.
 

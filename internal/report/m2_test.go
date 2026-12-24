@@ -60,7 +60,7 @@ func TestMarkdownSectionsAndEscaping(t *testing.T) {
 	for _, want := range []string{
 		"<!-- unnoise -->\n", "## unnoise: fail", "| id | n | delta | interval | verdict | note |",
 		"<details>\n<summary>Exploratory regressions", "</details>", "### Warnings", "### Failures",
-		"s/q/unsafe\\|&lt;b&gt;<br>next", "a\\|b", "&lt;script&gt;", "\\`head\\`", "base age: 8.0 days", "abc", "hash", "https://unnoise.dev/docs/verdicts#inconclusive",
+		"s/q/unsafe\\|&lt;b&gt;<br>next", "a\\|b", "&lt;script&gt;", "\\`head\\`", "base age: 8.0 days", "abc", "hash", "https://unnoise.dev/docs/explanation/#the-verdict-rule",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("missing %q in\n%s", want, text)

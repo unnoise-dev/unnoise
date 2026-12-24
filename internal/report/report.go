@@ -234,7 +234,7 @@ func writeExplanations(w io.Writer, r compare.Report) {
 		{"too_few_for_interval", "Too few for interval: there are too few cases to bound the change at this confidence. Add cases and analyze them together with the existing cases."},
 	} {
 		if seen[explanation.kind] {
-			fmt.Fprintf(w, "\n%s https://unnoise.dev/docs/verdicts#%s\n", explanation.text, explanation.kind)
+			fmt.Fprintf(w, "\n%s https://unnoise.dev/docs/explanation/#the-verdict-rule\n", explanation.text)
 		}
 	}
 }

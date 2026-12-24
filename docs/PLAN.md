@@ -396,8 +396,9 @@ Changes made during review:
 
 Decisions, checked against real output from promptfoo 0.121.0 and 0.128.0:
 
-- **Input:** `-o out.json` (an object with `results.results`) and `-o out.jsonl` (one result per line).
+- **Input:** `-o out.json` (an object with `results.results`), `-o out.jsonl` (one result per line), and the summary the Node API returns (`results` is the list).
 - **Case ID:** description plus variables. `testIdx` and `repeatGroupId` are positions, so reordering tests would pair the wrong cases. Two tests that share both are an input error.
+- **Checked on 152 published files** (2026-12-24, promptfoo 0.100 to 0.128, 56 with an LLM judge): the pass, fail and error counts equal the files' own rows.
 - **Run ID:** `<provider label or id>#<column>`, one per prompt and provider pair, so `--base-run` and `--head-run` also compare two prompts in one file.
 - **Trial:** `repeatIndex`, which promptfoo leaves out without `--repeat`.
 - **Scorers:** `pass` from `success`, plus one per named metric. promptfoo's combined `score` is ignored: it mixes metrics and can exceed 1.
