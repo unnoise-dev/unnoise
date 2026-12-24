@@ -4,9 +4,9 @@ id                        n   method     delta   interval          d_z        ve
 s/q/overall               60  bootstrap  -0.123  [-0.235, +0.012]  -0.12      regressed             family
 s/q/improved              60  bootstrap  -0.123  [-0.235, +0.012]  -0.12      improved              exploratory
 s/q/no_meaningful_change  60  bootstrap  -0.123  [-0.235, +0.012]  -0.12      no_meaningful_change  exploratory
-s/q/inconclusive          60  bootstrap  -0.123  [-0.235, +0.012]  -0.12      inconclusive          exploratory  need about 218 cases total; add cases and analyze together
+s/q/inconclusive          60  bootstrap  -0.123  [-0.235, +0.012]  -0.12      inconclusive          exploratory  detecting 0.03 (min_effect) needs about 218 in total
 s/q/regressed             60  bootstrap  -0.123  [-0.235, +0.012]  -0.12      regressed             exploratory  below min effect
-s/q/inconclusive          4   sign_flip  -0.123  [-inf, +inf]      unbounded  inconclusive          exploratory  too few for interval
+s/q/inconclusive          4   sign_flip  -0.123  [-inf, +inf]      unbounded  inconclusive          exploratory  too few for interval; add cases and analyze together
 
 Regressed: the confidence interval is entirely below zero, so the head scores lower. https://unnoise.dev/docs/explanation/#the-verdict-rule
 
@@ -14,7 +14,7 @@ Improved: the confidence interval is entirely above zero, so the head scores hig
 
 No meaningful change: the confidence interval stays within the smallest change you care about in either direction. https://unnoise.dev/docs/explanation/#the-verdict-rule
 
-Inconclusive: these cases cannot yet tell a meaningful change from no meaningful change. Add cases and analyze them together with the existing cases. https://unnoise.dev/docs/explanation/#the-verdict-rule
+Inconclusive: these cases cannot yet tell a meaningful change from no meaningful change. Add cases and analyze them together with the existing cases. If min_effect is smaller than any change you care about, set a larger one. https://unnoise.dev/docs/explanation/#the-verdict-rule
 
 Below min effect: the head scores lower, but the whole confidence interval is smaller than the change you care about. https://unnoise.dev/docs/explanation/#the-verdict-rule
 

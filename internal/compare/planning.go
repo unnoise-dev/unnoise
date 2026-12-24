@@ -14,11 +14,52 @@ const zEquivalence80 = 1.2815515655446004
 func RequiredCases(variance, confidence, minEffect float64) *float64 {
 	z := math.Sqrt2 * math.Erfinv(confidence)
 	ratio := math.Sqrt(variance) / (minEffect / (z + zEquivalence80))
-	// Even zero pilot variance needs enough cases for a finite sign-flip
-	// interval: the smallest n with 2^(1-n) < 1 - confidence (strictly; at
-	// 0.75 confidence 3 cases give no finite bound, 4 do).
-	floor := math.Floor(math.Log2(2/(1-confidence))) + 1
-	return finite(math.Max(floor, math.Ceil(float64(ratio*ratio))))
+	// Even zero pilot variance needs enough cases for a finite interval.
+	return finite(math.Max(minCases(confidence), math.Ceil(float64(ratio*ratio))))
+}
+
+// DetectableEffect is the true change that a fresh sample like cs detects about
+// 90% of the time. Like RequiredCases it ignores the observed delta, which small
+// samples exaggerate. It is nil when cs cannot bound an interval, or shows no
+// variance to judge noise by.
+func DetectableEffect(cs []pair.Case, confidence float64) *float64 {
+	n := float64(len(cs))
+	variance := DeltaVariance(cs)
+	if n < minCases(confidence) || !(variance > 0) {
+		return nil
+	}
+	// Student's t in place of z: a small sample also misjudges its own noise.
+	t := func(z float64) float64 { return z + z*(z*z+1)/(4*(n-1)) }
+	z := t(math.Sqrt2*math.Erfinv(confidence)) + t(zEquivalence80)
+	k := z * z / n
+	// A pass rate only moves by flipping trials, and flips are noise too: a
+	// change of d adds up to (d - d*d) / trials. Solve
+	// d*d = k * (variance + flips*(d - d*d)), with flips = 0 for other scores.
+	f := k * flipNoise(cs)
+	return finite((f + math.Sqrt(f*f+4*(1+f)*k*variance)) / (2 * (1 + f)))
+}
+
+// flipNoise is 1 / (mean head trials per case) for pass/fail scores, else 0.
+func flipNoise(cs []pair.Case) float64 {
+	trials := 0
+	for _, c := range cs {
+		trials += len(c.Head)
+		for _, xs := range [][]float64{c.Base, c.Head} {
+			for _, x := range xs {
+				if x != 0 && x != 1 {
+					return 0
+				}
+			}
+		}
+	}
+	return float64(len(cs)) / float64(trials)
+}
+
+// minCases is the fewest cases with a finite sign-flip interval: the smallest n
+// with 2^(1-n) < 1 - confidence (strictly; at 0.75 confidence 3 cases give no
+// finite bound, 4 do).
+func minCases(confidence float64) float64 {
+	return math.Floor(math.Log2(2/(1-confidence))) + 1
 }
 
 // DeltaVariance preserves cases as independent units, matching the bootstrap.

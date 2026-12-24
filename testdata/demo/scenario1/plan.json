@@ -22,6 +22,7 @@
       "repeated_cases": 0,
       "sigma2_b": 0.0263118,
       "sigma2_w": null,
+      "detectable_effect": 0.0690233,
       "estimates": [
         {
           "trials": 1,

@@ -26,6 +26,7 @@
       "repeated_cases": 0,
       "sigma2_b": 0.0130211,
       "sigma2_w": null,
+      "detectable_effect": 0.0313581,
       "estimates": [
         {
           "trials": 1,
@@ -50,6 +51,7 @@
       "repeated_cases": 0,
       "sigma2_b": 0.00789744,
       "sigma2_w": null,
+      "detectable_effect": 0.044229,
       "estimates": [
         {
           "trials": 1,
@@ -74,6 +76,7 @@
       "repeated_cases": 0,
       "sigma2_b": 0.00821234,
       "sigma2_w": null,
+      "detectable_effect": 0.0451021,
       "estimates": [
         {
           "trials": 1,
@@ -98,6 +101,7 @@
       "repeated_cases": 0,
       "sigma2_b": 0.00214545,
       "sigma2_w": null,
+      "detectable_effect": 0.0585831,
       "estimates": [
         {
           "trials": 1,
@@ -122,6 +126,7 @@
       "repeated_cases": 0,
       "sigma2_b": 0.00648556,
       "sigma2_w": null,
+      "detectable_effect": 0.0404184,
       "estimates": [
         {
           "trials": 1,

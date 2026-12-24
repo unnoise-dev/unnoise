@@ -380,3 +380,49 @@ func TestRequiredCasesFloorMatchesSignFlip(t *testing.T) {
 		}
 	}
 }
+
+func TestDetectableEffect(t *testing.T) {
+	t.Parallel()
+	// Half the cases move by +step and half by -step, so the mean delta is 0.
+	sample := func(n, trials int, step float64) []pair.Case {
+		cs := make([]pair.Case, n)
+		for i := range cs {
+			lo, hi := make([]float64, trials), make([]float64, trials)
+			for j := range hi {
+				hi[j] = step
+			}
+			cs[i] = pair.Case{Base: lo, Head: hi}
+			if i%2 == 1 {
+				cs[i] = pair.Case{Base: hi, Head: lo}
+			}
+		}
+		return cs
+	}
+	// At the size needed for an effect, about that effect is detectable.
+	scores := sample(400, 1, .4)
+	d := DetectableEffect(scores, .95)
+	if d == nil {
+		t.Fatal("400 cases: no detectable effect")
+	}
+	if n := *RequiredCases(DeltaVariance(scores), .95, *d); math.Abs(n-400) > 5 {
+		t.Fatalf("detects %g, which needs %g cases, want about 400", *d, n)
+	}
+	// Flips add noise to pass/fail scores; repeated trials average it out.
+	once, thrice := DetectableEffect(sample(60, 1, 1), .95), DetectableEffect(sample(60, 3, 1), .95)
+	plain := DetectableEffect(sample(60, 1, .999), .95)
+	if !(*plain < *thrice && *thrice < *once) {
+		t.Fatalf("want scores < 3 trials < 1 trial, got %g, %g, %g", *plain, *thrice, *once)
+	}
+	for name, got := range map[string]*float64{
+		"no cases":                DetectableEffect(nil, .95),
+		"too few for an interval": DetectableEffect(sample(5, 1, .4), .95),
+		"no variance":             DetectableEffect(sample(60, 1, 0), .95),
+	} {
+		if got != nil {
+			t.Errorf("%s: got %g, want none", name, *got)
+		}
+	}
+	if DetectableEffect(sample(6, 1, .4), .95) == nil {
+		t.Error("6 cases bound the interval at 95% confidence")
+	}
+}

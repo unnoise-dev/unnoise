@@ -200,16 +200,18 @@ func TestWriterErrors(t *testing.T) {
 func TestCasesNeededHint(t *testing.T) {
 	t.Parallel()
 	for _, tc := range []struct {
-		n, needed float64
-		want      string
+		n, needed  float64
+		detectable *float64
+		want       string
 	}{
-		{60, 218, "need about 218 cases total"},
-		{200, 169, "already past the planned 169 cases"},
+		{60, 218, new(.0573), "60 cases can detect changes of about 0.057 or more; detecting 0.03 (min_effect) needs about 218 in total"},
+		{9, 9000, new(1.08), "9 cases are too few to detect any change; detecting 0.03 (min_effect) needs about 9000 in total"},
+		{200, 169, new(.0276), "already past the planned 169 cases"},
 	} {
 		r := fixture()
 		for i := range r.Rows {
 			if r.Rows[i].CasesNeeded != nil {
-				r.Rows[i].N, r.Rows[i].CasesNeeded = int(tc.n), new(tc.needed)
+				r.Rows[i].N, r.Rows[i].CasesNeeded, r.Rows[i].DetectableEffect = int(tc.n), new(tc.needed), tc.detectable
 			}
 		}
 		var b bytes.Buffer

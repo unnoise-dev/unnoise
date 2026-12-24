@@ -22,7 +22,7 @@ unnoise compare noise/base.jsonl noise/head.jsonl
 compare: base=scenario1-base head=scenario1-head seed=0 confidence=0.95 min_effect=0.03
 gating family: size=1 members=[demo/correctness/overall] adjusted confidence=0.95
 id                        n   method     delta   interval          d_z    verdict       scope   notes
-demo/correctness/overall  60  bootstrap  -0.030  [-0.071, +0.010]  -0.19  inconclusive  family  need about 308 cases total; add cases and analyze together
+demo/correctness/overall  60  bootstrap  -0.030  [-0.071, +0.010]  -0.19  inconclusive  family  60 cases can detect changes of about 0.069 or more; detecting 0.03 (min_effect) needs about 308 in total
 
 exit reasons:
   warn: inconclusive demo/correctness/overall

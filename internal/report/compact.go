@@ -57,20 +57,26 @@ func interval(row compare.Row) string {
 	return "[" + lo + ", " + hi + "]"
 }
 
-func notes(row compare.Row) string {
+func notes(row compare.Row, minEffect float64) string {
 	var parts []string
 	if row.BelowMinEffect {
 		parts = append(parts, "below min effect")
 	}
-	if row.TooFewForInterval {
+	switch {
+	case row.TooFewForInterval:
 		parts = append(parts, "too few for interval; add cases and analyze together")
-	}
-	if row.CasesNeeded != nil {
-		if *row.CasesNeeded > float64(row.N) {
-			parts = append(parts, fmt.Sprintf("add about %g cases and analyze together (%g total)", *row.CasesNeeded-float64(row.N), *row.CasesNeeded))
-		} else {
-			parts = append(parts, fmt.Sprintf("already past the planned %g cases; the change is likely between 0 and min_effect", *row.CasesNeeded))
+	case row.CasesNeeded == nil:
+	case *row.CasesNeeded <= float64(row.N):
+		// The planned size assumes a true change of 0 or min_effect; still
+		// inconclusive past it, the change most likely lies in between.
+		parts = append(parts, fmt.Sprintf("already past the planned %g cases; the change is likely between 0 and min_effect", *row.CasesNeeded))
+	default:
+		if d := row.DetectableEffect; d != nil && *d >= 1 { // scores lie in [0, 1]
+			parts = append(parts, fmt.Sprintf("%d cases are too few to detect any change", row.N))
+		} else if d != nil {
+			parts = append(parts, fmt.Sprintf("%d cases can detect changes of about %.2g or more", row.N, *d))
 		}
+		parts = append(parts, fmt.Sprintf("detecting %g (min_effect) needs about %.0f in total", minEffect, *row.CasesNeeded))
 	}
 	return strings.Join(parts, "; ")
 }
@@ -79,7 +85,7 @@ func finding(r compare.Report, reason compare.Reason) string {
 	for _, row := range r.Rows {
 		if reason.RowID != "" && row.ID == reason.RowID {
 			s := fmt.Sprintf("%s %s n=%d delta=%s interval=%s", row.ID, reason.Kind, row.N, signed(row.Delta), interval(row))
-			if note := notes(row); note != "" {
+			if note := notes(row, r.Policy.MinEffect); note != "" {
 				s += "; " + note
 			}
 			return s

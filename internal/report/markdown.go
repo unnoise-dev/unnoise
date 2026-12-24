@@ -90,7 +90,7 @@ func markdownTable(w io.Writer, r compare.Report, family bool) {
 		if row.Family != family || (!family && row.Verdict != stats.Regressed) {
 			continue
 		}
-		note := notes(row)
+		note := notes(row, r.Policy.MinEffect)
 		if row.Method == "sign_flip" {
 			if note != "" {
 				note += "; "

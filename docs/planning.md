@@ -12,10 +12,12 @@ unnoise plan noise/base.jsonl noise/head.jsonl
 ```text
 plan: base=scenario1-base head=scenario1-head errors=as_zero min_effect=0.03 confidence=0.95
 family: size=1 members=[demo/correctness/overall]
-id                        n   trials/case  repeated_cases  confidence  scope   cases@T=1  cases@T=2  cases@T=3  cases@T=5
-demo/correctness/overall  60  1/1          0               0.95        family  308        -          -          -
+id                        n   trials/case  repeated_cases  confidence  scope   detects  cases@T=1  cases@T=2  cases@T=3  cases@T=5
+demo/correctness/overall  60  1/1          0               0.95        family  0.069    308        -          -          -
 demo/correctness/overall: no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available.
 ```
+
+`detects` is the smallest true change the pilot's own cases detect about 90% of the time (less often with fewer than about 20 cases, which also misjudge their own noise). Here 60 cases can miss a drop of 0.05. `none` means not even a change from 0 to 1, and `-` means there are too few cases, or no variance, to say.
 
 `cases@T=1` is the number of cases needed, at one trial each, for an interval tight enough to settle the question at your `min_effect`. At that size:
 

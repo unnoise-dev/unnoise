@@ -42,7 +42,9 @@ type Row struct {
 	Verdict        string      `json:"verdict"`
 	BelowMinEffect bool        `json:"below_min_effect"`
 	// CasesNeeded is an integral float so large finite planning counts fit.
-	CasesNeeded       *float64 `json:"cases_needed,omitempty"`
+	CasesNeeded *float64 `json:"cases_needed,omitempty"`
+	// DetectableEffect is the smallest true change this many cases reliably detect.
+	DetectableEffect  *float64 `json:"detectable_effect,omitempty"`
 	TooFewForInterval bool     `json:"too_few_for_interval"`
 	McNemarP          *float64 `json:"mcnemar_p,omitempty"`
 }
@@ -201,6 +203,7 @@ func Analyze(pairs pair.Result, p policy.Policy, baseAge *time.Duration) (Report
 		row.TooFewForInterval = row.Interval.Lo == nil || row.Interval.Hi == nil
 		if row.Verdict == stats.Inconclusive {
 			row.CasesNeeded = RequiredCases(DeltaVariance(rc.Cases), row.Confidence, p.MinEffect)
+			row.DetectableEffect = DetectableEffect(rc.Cases, row.Confidence)
 		}
 		row.McNemarP = mcnemar(cs)
 		r.Rows = append(r.Rows, row)

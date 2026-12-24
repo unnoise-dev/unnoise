@@ -406,3 +406,15 @@ Decisions, checked against real output from promptfoo 0.121.0 and 0.128.0:
 - **Errors:** `failureReason` 2 is an error on `pass`, on the metrics the test declares, and on those its other repeats produced. A grader that throws is recorded by promptfoo as an ordinary failure, so unnoise cannot tell them apart.
 - **Tags:** `metadata` strings, numbers, booleans and lists of them, as `key:value`. Keys starting with `_` are internal.
 - **Not covered:** npm binary packaging, other runners, promptfoo before 0.121 (missing fields are an input error).
+
+## Detectable effect
+
+An `inconclusive` row used to say only how many cases `min_effect` needs. On a real 23-case eval that read "need about 2077 cases", with no hint that 2077 came from the 0.03 default.
+
+- **`detectable_effect`** solves `d^2 = (t + t_0.90)^2 / n * (variance + flips)`: the true change n cases detect about 90% of the time. It is close to the inverse of `cases_needed`, with two corrections that simulation showed are needed:
+  - Student's t in place of z, because small samples misjudge their own noise.
+  - For pass/fail scores, `flips = (d - d^2) / trials`, because a pass rate only moves by flipping cases, which adds noise. Without it, detection was 57% to 79% instead of 90%.
+- **Shown** by `compare` and `gate` on inconclusive rows, and by `plan` as `detects`.
+- **Rejected: planning from the observed delta.** Leads in small samples are exaggerated, so it would promise too few cases.
+- **Below the fewest cases with a finite interval** the note says only "too few": any number would be a guess.
+- **Checked nightly** by `TestDetectableEffectCalibration`: scores, pass/fail and pass/fail with 3 trials, at 23, 60 and 200 cases, detect 87% to 94%. With about 8 to 12 cases it is optimistic (70% to 88%).

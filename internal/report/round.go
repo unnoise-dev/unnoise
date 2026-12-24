@@ -39,6 +39,7 @@ func rounded(r compare.Report) compare.Report {
 		row.Interval.Lo, row.Interval.Hi = roundPtr(row.Interval.Lo), roundPtr(row.Interval.Hi)
 		row.CohenDz = roundPtr(row.CohenDz)
 		row.CasesNeeded = roundPtr(row.CasesNeeded)
+		row.DetectableEffect = roundPtr(row.DetectableEffect)
 		row.McNemarP = roundPtr(row.McNemarP)
 	}
 	for _, means := range []*compare.ResourceMeans{&r.Means.Base, &r.Means.Head} {

@@ -62,29 +62,13 @@ func Text(w io.Writer, r compare.Report, explain bool) error {
 		if row.Family {
 			scope = "family"
 		}
-		var notes []string
-		if row.BelowMinEffect {
-			notes = append(notes, "below min effect")
-		}
-		if row.TooFewForInterval {
-			notes = append(notes, "too few for interval")
-		}
-		if row.CasesNeeded != nil {
-			if *row.CasesNeeded > float64(row.N) {
-				notes = append(notes, fmt.Sprintf("need about %g cases total; add cases and analyze together", *row.CasesNeeded))
-			} else {
-				// The planned size assumes a true change of 0 or min_effect; still
-				// inconclusive past it, the change most likely lies in between.
-				notes = append(notes, fmt.Sprintf("already past the planned %g cases; the change is likely between 0 and min_effect", *row.CasesNeeded))
-			}
-		}
 		dz := "unbounded"
 		if row.CohenDz != nil {
 			dz = fixed(*row.CohenDz, 2)
 		}
 		fmt.Fprintf(tw, "%s\t%d\t%s\t%s\t[%s, %s]\t%s\t%s\t%s", row.ID, row.N, row.Method, signed(row.Delta), lo, hi, dz, row.Verdict, scope)
-		if len(notes) > 0 {
-			fmt.Fprintf(tw, "\t%s", strings.Join(notes, "; "))
+		if note := notes(row, r.Policy.MinEffect); note != "" {
+			fmt.Fprintf(tw, "\t%s", note)
 		}
 		fmt.Fprintln(tw)
 	}
@@ -229,7 +213,7 @@ func writeExplanations(w io.Writer, r compare.Report) {
 		{"regressed", "Regressed: the confidence interval is entirely below zero, so the head scores lower."},
 		{"improved", "Improved: the confidence interval is entirely above zero, so the head scores higher."},
 		{"no_meaningful_change", "No meaningful change: the confidence interval stays within the smallest change you care about in either direction."},
-		{"inconclusive", "Inconclusive: these cases cannot yet tell a meaningful change from no meaningful change. Add cases and analyze them together with the existing cases."},
+		{"inconclusive", "Inconclusive: these cases cannot yet tell a meaningful change from no meaningful change. Add cases and analyze them together with the existing cases. If min_effect is smaller than any change you care about, set a larger one."},
 		{"below_min_effect", "Below min effect: the head scores lower, but the whole confidence interval is smaller than the change you care about."},
 		{"too_few_for_interval", "Too few for interval: there are too few cases to bound the change at this confidence. Add cases and analyze them together with the existing cases."},
 	} {

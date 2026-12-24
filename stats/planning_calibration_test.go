@@ -8,6 +8,7 @@ import (
 	"math/rand/v2"
 	"testing"
 
+	"unnoise.dev/internal/compare"
 	"unnoise.dev/internal/pair"
 	"unnoise.dev/internal/plan"
 	"unnoise.dev/internal/policy"
@@ -56,6 +57,64 @@ func TestPlanningCalibration(t *testing.T) {
 					if rate > limit {
 						t.Errorf("boundary equivalence rate %.4f exceeds %.4f", rate, limit)
 					}
+				}
+			})
+		}
+	}
+}
+
+// TestDetectableEffectCalibration plants the change a pilot says it can detect
+// in a fresh sample of the same size, and expects to find it about 90% of the time.
+func TestDetectableEffectCalibration(t *testing.T) {
+	const reps = 1000
+	const confidence = .95
+	passFail := func(rng *rand.Rand, n, trials int, drop float64) []pair.Case {
+		cs := make([]pair.Case, n)
+		for i := range cs {
+			p := .7 + .3*rng.Float64()
+			for range trials {
+				b, h := 0., 0.
+				if rng.Float64() < p {
+					b = 1
+				}
+				if rng.Float64() < p-drop {
+					h = 1
+				}
+				cs[i].Base, cs[i].Head = append(cs[i].Base, b), append(cs[i].Head, h)
+			}
+		}
+		return cs
+	}
+	for name, sample := range map[string]func(*rand.Rand, int, float64) []pair.Case{
+		"scores": func(rng *rand.Rand, n int, drop float64) []pair.Case {
+			return planningPilot(rng, n, 1, -drop).Groups[0].Cases
+		},
+		"pass/fail":          func(rng *rand.Rand, n int, drop float64) []pair.Case { return passFail(rng, n, 1, drop) },
+		"pass/fail 3 trials": func(rng *rand.Rand, n int, drop float64) []pair.Case { return passFail(rng, n, 3, drop) },
+	} {
+		for _, n := range []int{23, 60, 200} {
+			t.Run(fmt.Sprintf("%s/n=%d", name, n), func(t *testing.T) {
+				t.Parallel()
+				rng := rand.New(rand.NewPCG(uint64(n), 90))
+				detected, claims := 0, 0
+				for rep := range reps {
+					d := compare.DetectableEffect(sample(rng, n, 0), confidence)
+					if d == nil || *d >= 1 {
+						continue // no claim is shown
+					}
+					claims++
+					cs := make([]stats.PairedCase, n)
+					for i, c := range sample(rng, n, *d) {
+						cs[i] = stats.PairedCase{Base: c.Base, Head: c.Head}
+					}
+					if stats.Compare(cs, stats.Config{Seed: uint64(rep + 1), Confidence: confidence}).Interval.Hi < 0 {
+						detected++
+					}
+				}
+				rate := float64(detected) / float64(claims)
+				t.Logf("claims=%d detected=%.4f", claims, rate)
+				if claims < reps*9/10 || rate < .85 || rate > .97 {
+					t.Errorf("claims=%d, detection rate %.4f outside 0.85 to 0.97", claims, rate)
 				}
 			})
 		}
