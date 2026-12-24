@@ -19,6 +19,8 @@ jobs:
       - run: go run honnef.co/go/tools/cmd/staticcheck@latest ./...
       # Every test must stay parallel-safe: no t.Chdir, shared files or package state.
       - run: go run github.com/Go-Unsuite/unsuite/cmd/unsuite@v0.1.1 analyze --summary --trust go.yaml.in/yaml/v3 ./...
+      # The race detector disables the speed limit in the test job, so check it here, alone.
+      - run: go test -count=1 -run '^TestCompareSpeed$' -v ./cmd/unnoise
       # The site generator is its own module; its build fails on a broken docs link.
       - name: site
         run: |

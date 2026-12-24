@@ -66,7 +66,7 @@ Each task lists its check. Tick it only after the check passes. See `docs/PLAN.m
 - [x] T44. Docs set: README (demo, golden-tested), tutorial + `examples/quickstart/`, how-tos, `docs/cli.md`, `docs/explanation.md` (incl. evalstats comparison, OQ3), `docs/agents.md`, `site/index.html` (go-import meta). Check: README test passes; tutorial commands run verbatim; links resolve; no em dashes.
 - [x] T45. `docs/launch.md` draft. Check: numbers match goldens.
 - [x] T46. Review gate: Codex review of M5, full calibration rerun, techdebt sweep, PRD status update. Check: all clean, CI green.
-- [ ] T47. v0.1.0: after your go-ahead, push the tag and watch the release workflow. Check: release has 6 binaries + checksums; `unnoise --version` (via ldflags) reports v0.1.0.
+- [x] T47. v0.1.0: after your go-ahead, push the tag and watch the release workflow. Check: release has 6 binaries + checksums; `unnoise --version` (via ldflags) reports v0.1.0.
 
 ## Site
 
