@@ -202,7 +202,7 @@ func Analyze(pairs pair.Result, p policy.Policy, baseAge *time.Duration) (Report
 		row.Verdict, row.BelowMinEffect = verdict.Kind, verdict.BelowMinEffect
 		row.TooFewForInterval = row.Interval.Lo == nil || row.Interval.Hi == nil
 		if row.Verdict == stats.Inconclusive {
-			row.CasesNeeded = RequiredCases(DeltaVariance(rc.Cases), row.Confidence, p.MinEffect)
+			row.CasesNeeded = RequiredCases(DeltaVariance(rc.Cases), FlipNoise(rc.Cases), row.Confidence, p.MinEffect)
 			row.DetectableEffect = DetectableEffect(rc.Cases, row.Confidence)
 		}
 		row.McNemarP = mcnemar(cs)

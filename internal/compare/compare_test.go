@@ -185,13 +185,13 @@ func TestResolutionHint(t *testing.T) {
 	z95 := 1.959963984540054
 	// A 60-case pilot with SE=.04/z95 has variance n*SE^2.
 	v := 60 * math.Pow(.04/z95, 2)
-	if got := RequiredCases(v, .95, .03); got == nil || *got != 292 {
+	if got := RequiredCases(v, 0, .95, .03); got == nil || *got != 292 {
 		t.Fatalf("hint = %v, want 292", got)
 	}
-	if got := RequiredCases(v, .99, .03); got == nil || *got <= 292 {
+	if got := RequiredCases(v, 0, .99, .03); got == nil || *got <= 292 {
 		t.Fatalf("family hint = %v", got)
 	}
-	if got := RequiredCases(v, .95, 0); got != nil {
+	if got := RequiredCases(v, 0, .95, 0); got != nil {
 		t.Fatal("zero effect supplied finite hint")
 	}
 	var base, head []schema.Record
@@ -205,7 +205,7 @@ func TestResolutionHint(t *testing.T) {
 		t.Fatalf("finite inconclusive row lacks a hint: %+v", row)
 	}
 	pairs := pair.Build(selected(t, "base", base), selected(t, "head", head), r.Policy.Errors)
-	want := RequiredCases(DeltaVariance(pairs.Groups[0].Cases), row.Confidence, r.Policy.MinEffect)
+	want := RequiredCases(DeltaVariance(pairs.Groups[0].Cases), FlipNoise(pairs.Groups[0].Cases), row.Confidence, r.Policy.MinEffect)
 	if *row.CasesNeeded != *want {
 		t.Fatalf("hint = %g, want %g", *row.CasesNeeded, *want)
 	}
@@ -231,7 +231,7 @@ func TestResolutionFloorUsesRowConfidence(t *testing.T) {
 	}
 	for _, tc := range []struct{ confidence, want float64 }{{.9, 5}, {.95, 6}, {.99, 8}, {.9375, 6}} { // 0.9375: 5 cases give 2^-4 = alpha exactly, still unbounded
 		for _, v := range []float64{0, 1e-8} {
-			if got := RequiredCases(v, tc.confidence, .03); got == nil || *got != tc.want {
+			if got := RequiredCases(v, 0, tc.confidence, .03); got == nil || *got != tc.want {
 				t.Fatalf("variance=%g confidence=%g: want %g, got %v", v, tc.confidence, tc.want, got)
 			}
 		}
@@ -247,11 +247,11 @@ func TestUnboundedIntervalsAreJSONSafe(t *testing.T) {
 	}
 	r := analyze(t, base, head, policy.Default())
 	row := r.Rows[0]
-	if row.Verdict != stats.Inconclusive || !row.TooFewForInterval || row.Interval.Lo != nil || row.Interval.Hi != nil || row.CasesNeeded == nil || *row.CasesNeeded != 6 || row.CohenDz != nil || r.Exit.Code != 0 {
+	if row.Verdict != stats.Inconclusive || !row.TooFewForInterval || row.Interval.Lo != nil || row.Interval.Hi != nil || row.CasesNeeded == nil || *row.CasesNeeded != 340 || row.CohenDz != nil || r.Exit.Code != 0 {
 		t.Fatalf("unexpected small-sample report: %+v", row)
 	}
 	data, err := json.Marshal(r)
-	if err != nil || !bytes.Contains(data, []byte(`"interval":{"lo":null,"hi":null}`)) || !bytes.Contains(data, []byte(`"cases_needed":6`)) {
+	if err != nil || !bytes.Contains(data, []byte(`"interval":{"lo":null,"hi":null}`)) || !bytes.Contains(data, []byte(`"cases_needed":340`)) {
 		t.Fatalf("invalid nonfinite JSON convention: %s / %v", data, err)
 	}
 }
@@ -375,7 +375,7 @@ func TestInvalidPolicy(t *testing.T) {
 func TestRequiredCasesFloorMatchesSignFlip(t *testing.T) {
 	t.Parallel()
 	for conf, want := range map[float64]float64{0.75: 4, 0.95: 6, 0.99: 8} {
-		if got := RequiredCases(0, conf, 0.03); got == nil || *got != want {
+		if got := RequiredCases(0, 0, conf, 0.03); got == nil || *got != want {
 			t.Errorf("confidence %g: floor %v, want %g", conf, got, want)
 		}
 	}
@@ -404,8 +404,14 @@ func TestDetectableEffect(t *testing.T) {
 	if d == nil {
 		t.Fatal("400 cases: no detectable effect")
 	}
-	if n := *RequiredCases(DeltaVariance(scores), .95, *d); math.Abs(n-400) > 5 {
+	if n := *RequiredCases(DeltaVariance(scores), 0, .95, *d); math.Abs(n-400) > 5 {
 		t.Fatalf("detects %g, which needs %g cases, want about 400", *d, n)
+	}
+	// The same holds for pass/fail scores, once flips are counted.
+	passes := sample(400, 1, 1)
+	d = DetectableEffect(passes, .95)
+	if n := *RequiredCases(DeltaVariance(passes), FlipNoise(passes), .95, *d); math.Abs(n-400) > 5 {
+		t.Fatalf("pass/fail detects %g, which needs %g cases, want about 400", *d, n)
 	}
 	// Flips add noise to pass/fail scores; repeated trials average it out.
 	once, thrice := DetectableEffect(sample(60, 1, 1), .95), DetectableEffect(sample(60, 3, 1), .95)

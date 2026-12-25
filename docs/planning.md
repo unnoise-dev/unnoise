@@ -21,8 +21,10 @@ demo/correctness/overall: no case has repeated trials on both sides; within-case
 
 `cases@T=1` is the number of cases needed, at one trial each, for an interval tight enough to settle the question at your `min_effect`. At that size:
 
-- when nothing changed, the verdict is `no_meaningful_change` about 80% of the time;
+- when nothing changed, the verdict is `no_meaningful_change` about 80% of the time, or more for pass/fail scores;
 - when the true change is `min_effect`, it is detected about 90% of the time.
+
+Pass/fail scores need more cases than graded scores with the same spread, because a pass rate only moves by flipping cases, and flips add noise. That is why a pilot where every case passes both times can still ask for hundreds of cases.
 
 This is the same number as the hint on an `inconclusive` row. Gating-family rows use their corrected confidence, so gating on more slices needs more cases.
 
