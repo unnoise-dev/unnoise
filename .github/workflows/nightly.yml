@@ -1,5 +1,6 @@
-# Null calibration (PRD 9.2) and planning calibration (PRD 9.3). Too slow for
-# every push, so daily and on demand.
+# Null calibration (PRD 9.2) and planning calibration (PRD 9.3), too slow for
+# every push, and the macOS tests, whose runners are often unavailable. Daily
+# and on demand.
 name: nightly
 on:
   schedule:
@@ -24,3 +25,13 @@ jobs:
         with:
           name: calibration-log
           path: calibration.log
+
+  # The macOS part of the test matrix in ci.yml.
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - run: go test -race -shuffle=on ./...
