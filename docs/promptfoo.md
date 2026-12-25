@@ -22,9 +22,11 @@ unnoise gate --policy ../promptfoo/policy.yaml ../../testdata/promptfoo/base.jso
 ```
 <!-- output (exit 1) -->
 ```text
-unnoise: fail (8 rows, family 4, 2 failures); base: model=[ticket-router] config_hash=[1cda458dfe79]; head: model=[ticket-router] config_hash=[1cda458dfe79]
+unnoise: fail (8 rows, family 4, 2 failures, 2 warnings); base: model=[ticket-router] config_hash=[1cda458dfe79]; head: model=[ticket-router] config_hash=[1cda458dfe79]
 fail: promptfoo/pass/overall regression n=36 delta=-0.278 interval=[-0.474, -0.071]
+warn: promptfoo/pass/category=account inconclusive n=12 delta=+0.000 interval=[+0.000, +0.000]; 12 cases can detect changes of about 0.6 or more; detecting 0.05 (min_effect) needs about 272 in total
 fail: promptfoo/pass/category=refunds regression n=12 delta=-0.833 interval=[-1.000, -0.500]
+warn: promptfoo/pass/category=shipping inconclusive n=12 delta=+0.000 interval=[+0.000, +0.000]; 12 cases can detect changes of about 0.6 or more; detecting 0.05 (min_effect) needs about 272 in total
 ```
 
 ## Gate on a category

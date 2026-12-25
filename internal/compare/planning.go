@@ -22,12 +22,12 @@ func RequiredCases(variance, flips, confidence, minEffect float64) *float64 {
 
 // DetectableEffect is the true change that a fresh sample like cs detects about
 // 90% of the time. Like RequiredCases it ignores the observed delta, which small
-// samples exaggerate. It is nil when cs cannot bound an interval, or shows no
-// variance to judge noise by.
+// samples exaggerate. It is nil when cs cannot bound an interval, or holds
+// graded scores with no variance to judge noise by.
 func DetectableEffect(cs []pair.Case, confidence float64) *float64 {
 	n := float64(len(cs))
-	variance := DeltaVariance(cs)
-	if n < minCases(confidence) || !(variance > 0) {
+	variance, flips := DeltaVariance(cs), FlipNoise(cs)
+	if n < minCases(confidence) || !(variance+flips > 0) {
 		return nil
 	}
 	// Student's t in place of z: a small sample also misjudges its own noise.
@@ -37,8 +37,17 @@ func DetectableEffect(cs []pair.Case, confidence float64) *float64 {
 	// A pass rate only moves by flipping trials, and flips are noise too: a
 	// change of d adds up to (d - d*d) / trials. Solve
 	// d*d = k * (variance + flips*(d - d*d)), with flips = 0 for other scores.
-	f := k * FlipNoise(cs)
+	f := k * flips
 	return finite((f + math.Sqrt(f*f+4*(1+f)*k*variance)) / (2 * (1 + f)))
+}
+
+// rulesOut reports whether cs can show that a change is smaller than minEffect.
+// Pass/fail cases that never flip show no noise, but a change of minEffect
+// would flip some, so assume at least the noise it would cause.
+func rulesOut(cs []pair.Case, delta, confidence, minEffect float64) bool {
+	z := math.Sqrt2 * math.Erfinv(confidence)
+	noise := FlipNoise(cs) * math.Max(0, minEffect-minEffect*minEffect)
+	return math.Abs(delta)+float64(z*math.Sqrt(noise/float64(len(cs)))) < minEffect
 }
 
 // FlipNoise is 1 / (mean head trials per case) for pass/fail scores, else 0.

@@ -196,6 +196,9 @@ func Analyze(pairs pair.Result, p policy.Policy, baseAge *time.Duration) (Report
 		}
 		result := stats.Compare(cs, stats.Config{Seed: rowSeed(p.Seed, row.ID), Confidence: row.Confidence})
 		verdict := stats.Classify(result.Interval, p.MinEffect)
+		if verdict.Kind == stats.NoMeaningfulChange && !rulesOut(rc.Cases, result.Delta, row.Confidence, p.MinEffect) {
+			verdict.Kind = stats.Inconclusive
+		}
 		row.N, row.Method, row.Delta = result.N, result.Method, result.Delta
 		row.Interval = Interval{finite(result.Interval.Lo), finite(result.Interval.Hi)}
 		row.CohenDz = finite(result.CohenDz)
