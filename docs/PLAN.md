@@ -337,8 +337,8 @@ Changes made during review:
   - They're reported in the `flaky` summary, averaged over cases, for k = 1 and for `--k` (default: the smallest trial count among eligible cases). Fixtures come from Python `math.comb` in `gen.py`.
 - **Validation, PRD §9.3:** a `calibration`-tagged simulation. With a true delta of 0, running at `plan`'s predicted n reaches `no_meaningful_change` at about 80% (within simulation error). With a true delta of ±`min_effect`, `no_meaningful_change` comes out at or below the nominal 5%.
 - **CI:**
-  - `ci.yml` test job runs on a matrix: ubuntu (amd64), macos (arm64), windows. The goldens compare bytes exactly, so passing everywhere *is* the cross-platform determinism check (PRD §9.5). `.gitattributes` forces LF so Windows checkouts don't break the goldens.
-  - `nightly.yml` runs the calibration suites daily and on demand (PRD §9.2).
+  - The tests run on ubuntu (amd64) and windows in `ci.yml` on every push, and on macos (arm64) in `nightly.yml`, because GitHub often has no macOS runner free. The goldens compare bytes exactly, so passing everywhere *is* the cross-platform determinism check (PRD §9.5). `.gitattributes` forces LF so Windows checkouts don't break the goldens.
+  - `nightly.yml` also runs the calibration suites daily and on demand (PRD §9.2).
 - **Release:** GoReleaser on a `v*` tag builds static binaries for linux, darwin and windows on amd64 and arm64, plus checksums, as a GitHub release. The Action stays building from source for v0.1 (about 30 s); downloading release binaries comes later.
 - **Docs (PRD §15, Diátaxis):**
   - `README.md` leads with the §10 demo. A test checks that its output blocks are byte-identical to the CLI's demo goldens, so the README can't drift.

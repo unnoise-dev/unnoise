@@ -29,12 +29,13 @@ jobs:
           go -C tools/sitegen run . -root ../.. -out ../../_site
 
   # The goldens compare output bytes exactly, so passing on every platform is
-  # the cross-platform determinism check (PRD 9.5).
+  # the cross-platform determinism check (PRD 9.5). macOS runs in nightly.yml:
+  # GitHub often has no macOS runner free, which failed pushes for no reason.
   test:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
