@@ -24,7 +24,7 @@ func TestPlanningReviewRegressions(t *testing.T) {
 		{"single trial", [][]float64{{.5}, {.5}}, [][]float64{{.5}, {.5}}, [][]int{{0}, {0}}, 0, 0},
 		{"one side repeated", [][]float64{{.5, .5}, {.5}}, [][]float64{{.5}, {.5}}, [][]int{{0}, {0}}, 0, 0},
 		{"head repeated", [][]float64{{.5}, {.5}}, [][]float64{{.5, .5}, {.5}}, [][]int{{0, 1}, {0}}, 0, 0},
-		{"different labels", [][]float64{{0, 1}, {0, 1}}, [][]float64{{0, 1}, {0, 1}}, [][]int{{1, 2}, {1, 2}}, 0, 0},
+		{"different labels", [][]float64{{.4, .6}, {.4, .6}}, [][]float64{{.4, .6}, {.4, .6}}, [][]int{{1, 2}, {1, 2}}, 0, 0},
 		{"partially matching labels", [][]float64{{.2, .4}, {0, 1}}, [][]float64{{.3, .7}, {0, 1}}, [][]int{{0, 1}, {1, 2}}, 1, .02},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

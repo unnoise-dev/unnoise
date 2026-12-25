@@ -418,3 +418,11 @@ An `inconclusive` row used to say only how many cases `min_effect` needs. On a r
 - **Rejected: planning from the observed delta.** Leads in small samples are exaggerated, so it would promise too few cases.
 - **Below the fewest cases with a finite interval** the note says only "too few": any number would be a guess.
 - **Checked nightly** by `TestDetectableEffectCalibration`: scores, pass/fail and pass/fail with 3 trials, at 23, 60 and 200 cases, detect 87% to 94%. With about 8 to 12 cases it is optimistic (70% to 88%).
+
+### Flip noise in `cases_needed`
+
+`cases_needed` had the same gap as the first `detectable_effect` formula: at the planned size, a pass/fail suite found a drop of `min_effect` 72% to 88% of the time instead of 90%.
+
+- **Now** `cases_needed = ceil((z + 1.2816)^2 * (variance + flips) / m^2)`, with `flips = (m - m^2) / trials` for pass/fail scores and 0 for others. `plan` uses the trial count of each column.
+- **Effect:** higher counts for pass/fail only. On the 23-case eval, 2077 becomes 2417 at `min_effect` 0.03, and 187 becomes 282 at 0.10. Verdicts and exit codes do not change.
+- **Checked nightly** by `TestPassFailPlanningCalibration`: with 1 and 3 trials, at `min_effect` 0.05, 0.1 and 0.2, a real drop is found 91% to 93% of the time, and `no_meaningful_change` is reached 88% to 96% of the time when nothing changed.

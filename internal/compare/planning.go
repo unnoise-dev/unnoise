@@ -10,9 +10,11 @@ import (
 // z_0.80 from the original plan instead gives only 60% equivalence at zero.
 const zEquivalence80 = 1.2815515655446004
 
-// RequiredCases uses variance alone, so observed effects cannot bias planning.
-func RequiredCases(variance, confidence, minEffect float64) *float64 {
+// RequiredCases ignores the observed delta, so it cannot bias planning. flips
+// is FlipNoise: a change of minEffect in a pass rate adds noise of its own.
+func RequiredCases(variance, flips, confidence, minEffect float64) *float64 {
 	z := math.Sqrt2 * math.Erfinv(confidence)
+	variance += flips * math.Max(0, minEffect-minEffect*minEffect)
 	ratio := math.Sqrt(variance) / (minEffect / (z + zEquivalence80))
 	// Even zero pilot variance needs enough cases for a finite interval.
 	return finite(math.Max(minCases(confidence), math.Ceil(float64(ratio*ratio))))
@@ -35,12 +37,12 @@ func DetectableEffect(cs []pair.Case, confidence float64) *float64 {
 	// A pass rate only moves by flipping trials, and flips are noise too: a
 	// change of d adds up to (d - d*d) / trials. Solve
 	// d*d = k * (variance + flips*(d - d*d)), with flips = 0 for other scores.
-	f := k * flipNoise(cs)
+	f := k * FlipNoise(cs)
 	return finite((f + math.Sqrt(f*f+4*(1+f)*k*variance)) / (2 * (1 + f)))
 }
 
-// flipNoise is 1 / (mean head trials per case) for pass/fail scores, else 0.
-func flipNoise(cs []pair.Case) float64 {
+// FlipNoise is 1 / (mean head trials per case) for pass/fail scores, else 0.
+func FlipNoise(cs []pair.Case) float64 {
 	trials := 0
 	for _, c := range cs {
 		trials += len(c.Head)

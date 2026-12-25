@@ -235,3 +235,19 @@ func TestPlanningBudgetsUseVarianceNotEffect(t *testing.T) {
 		t.Fatal("overflowed budget should be null")
 	}
 }
+
+func TestPassFailEstimates(t *testing.T) {
+	t.Parallel()
+	// Identical runs show no variance, but a real drop would still flip cases.
+	c := pair.Case{Base: []float64{1, 1}, Head: []float64{1, 1}, BaseTrials: []int{0, 1}, HeadTrials: []int{0, 1}}
+	r, err := Analyze(pilot(c, c), policy.Default())
+	if err != nil {
+		t.Fatal(err)
+	}
+	k := math.Pow(math.Sqrt2*math.Erfinv(.95)+1.2815515655446004, 2)
+	for _, e := range r.Rows[0].Estimates {
+		if want := math.Ceil(k * (.03 - .0009) / float64(e.Trials) / .0009); *e.CasesNeeded != want {
+			t.Errorf("T=%d: got %g, want %g", e.Trials, *e.CasesNeeded, want)
+		}
+	}
+}

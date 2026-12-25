@@ -70,11 +70,14 @@ func Analyze(pairs pair.Result, p policy.Policy) (Report, error) {
 		for _, t := range trials {
 			var n *float64
 			if row.Sigma2B != nil {
-				v := *row.Sigma2B
+				v, flips := *row.Sigma2B, compare.FlipNoise(a.Cases)
 				if row.Sigma2W != nil {
 					v += *row.Sigma2W / float64(t)
+					if flips > 0 {
+						flips = 1 / float64(t)
+					}
 				}
-				n = compare.RequiredCases(v, row.Confidence, p.MinEffect)
+				n = compare.RequiredCases(v, flips, row.Confidence, p.MinEffect)
 			}
 			row.Estimates = append(row.Estimates, Estimate{Trials: t, CasesNeeded: n})
 		}
