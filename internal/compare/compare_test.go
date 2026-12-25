@@ -419,10 +419,18 @@ func TestDetectableEffect(t *testing.T) {
 	if !(*plain < *thrice && *thrice < *once) {
 		t.Fatalf("want scores < 3 trials < 1 trial, got %g, %g, %g", *plain, *thrice, *once)
 	}
+	constant := make([]pair.Case, 60)
+	for i := range constant {
+		constant[i] = pair.Case{Base: []float64{.5}, Head: []float64{.5}}
+	}
+	// Pass/fail cases that never change still say what a change would look like.
+	if got := DetectableEffect(sample(60, 1, 0), .95); got == nil || math.Abs(*got-.1533) > .0005 {
+		t.Errorf("60 unchanged pass/fail cases detect %v, want about 0.153", got)
+	}
 	for name, got := range map[string]*float64{
 		"no cases":                DetectableEffect(nil, .95),
 		"too few for an interval": DetectableEffect(sample(5, 1, .4), .95),
-		"no variance":             DetectableEffect(sample(60, 1, 0), .95),
+		"no variance":             DetectableEffect(constant, .95),
 	} {
 		if got != nil {
 			t.Errorf("%s: got %g, want none", name, *got)
@@ -430,5 +438,37 @@ func TestDetectableEffect(t *testing.T) {
 	}
 	if DetectableEffect(sample(6, 1, .4), .95) == nil {
 		t.Error("6 cases bound the interval at 95% confidence")
+	}
+}
+
+func TestPassFailAllClearNeedsEnoughCases(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct {
+		name             string
+		n                int
+		score, minEffect float64
+		want             string
+	}{
+		{"6 passing cases", 6, 1, .03, stats.Inconclusive},
+		{"124 passing cases", 124, 1, .03, stats.Inconclusive},
+		{"125 passing cases", 125, 1, .03, stats.NoMeaningfulChange},
+		{"125 failing cases", 125, 0, .03, stats.NoMeaningfulChange},
+		{"34 cases, larger effect", 34, 1, .1, stats.Inconclusive},
+		{"35 cases, larger effect", 35, 1, .1, stats.NoMeaningfulChange},
+		{"graded scores", 6, .5, .03, stats.NoMeaningfulChange},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			var records []schema.Record
+			for i := range tc.n {
+				records = append(records, scored(fmt.Sprint(i), tc.score))
+			}
+			p := policy.Default()
+			p.MinEffect = tc.minEffect
+			row := analyze(t, records, records, p).Rows[0]
+			if row.Verdict != tc.want || (row.CasesNeeded != nil) != (tc.want == stats.Inconclusive) {
+				t.Fatalf("got %+v, want %s", row, tc.want)
+			}
+		})
 	}
 }

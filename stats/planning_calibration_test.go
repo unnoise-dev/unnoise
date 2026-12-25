@@ -115,6 +115,50 @@ func TestPassFailPlanningCalibration(t *testing.T) {
 	}
 }
 
+// TestAllClearCalibration drops a suite that always passes by min_effect. Few or
+// no cases flip, which must not be reported as evidence that nothing changed.
+func TestAllClearCalibration(t *testing.T) {
+	const reps = 1000
+	for _, trials := range []int{1, 3} {
+		for _, minEffect := range []float64{.03, .1} {
+			for _, n := range []int{6, 20, 60, 130, 200} {
+				t.Run(fmt.Sprintf("trials=%d/min_effect=%g/n=%d", trials, minEffect, n), func(t *testing.T) {
+					t.Parallel()
+					p := policy.Default()
+					p.MinEffect = minEffect
+					rng := rand.New(rand.NewPCG(uint64(n), uint64(trials)))
+					allClear := 0
+					for rep := range reps {
+						p.Seed = uint64(rep)
+						cs := make([]pair.Case, n)
+						for i := range cs {
+							for range trials {
+								h := 1.
+								if rng.Float64() < minEffect {
+									h = 0
+								}
+								cs[i].Base, cs[i].Head = append(cs[i].Base, 1), append(cs[i].Head, h)
+							}
+						}
+						r, err := compare.Analyze(pair.Result{Groups: []pair.Group{{Suite: "s", Scorer: "pass", Cases: cs}}}, p, nil)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if r.Rows[0].Verdict == stats.NoMeaningfulChange {
+							allClear++
+						}
+					}
+					rate := float64(allClear) / reps
+					t.Logf("false all-clear=%.4f", rate)
+					if limit := .025 + 3*math.Sqrt(.025*.975/reps); rate > limit {
+						t.Errorf("false all-clear rate %.4f exceeds %.4f", rate, limit)
+					}
+				})
+			}
+		}
+	}
+}
+
 // TestDetectableEffectCalibration plants the change a pilot says it can detect
 // in a fresh sample of the same size, and expects to find it about 90% of the time.
 func TestDetectableEffectCalibration(t *testing.T) {

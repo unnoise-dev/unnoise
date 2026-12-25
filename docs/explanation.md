@@ -31,10 +31,16 @@ With interval `[lo, hi]` and `m = min_effect`, the smallest change worth caring 
 |---|---|---|
 | `regressed` | `hi < 0` | Head is worse, beyond reasonable doubt |
 | `improved` | `lo > 0` | Head is better |
-| `no_meaningful_change` | `-m < lo` and `hi < m` | Any change is smaller than `m` in both directions. This is an equivalence test: it is evidence of no meaningful change, not just a lack of evidence of change |
+| `no_meaningful_change` | `-m < lo` and `hi < m`, with enough cases (below) | Any change is smaller than `m` in both directions. This is an equivalence test: it is evidence of no meaningful change, not just a lack of evidence of change |
 | `inconclusive` | otherwise | The data cannot tell a meaningful change from no meaningful change |
 
 A regression whose whole interval lies between `-m` and 0 is real but small. It is reported as `regressed` with `below_min_effect`, and the policy's `on_small_regression` decides whether it gates (by default it warns).
+
+### Why a few passing cases are not an all-clear
+
+When every case passes in both runs, the interval is `[0, 0]`: there is no noise to see. But if a change broke 3% of cases, 6 cases would miss it 83% of the time. So for pass/fail scores, `no_meaningful_change` also needs enough cases that a change of `min_effect` would have shown: at least as much noise is assumed as that change would cause by flipping cases. When nothing changed at all, that takes 125 cases at a `min_effect` of 0.03, or 35 at 0.1. Repeated trials lower it, and gating on more slices raises it. With fewer, the verdict is `inconclusive`.
+
+Graded scores have no such check: a judge that gives every case the same score in both runs still gets `no_meaningful_change`.
 
 ### What `inconclusive` means
 

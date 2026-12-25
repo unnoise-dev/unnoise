@@ -17,7 +17,7 @@ demo/correctness/overall  60  1/1          0               0.95        family  0
 demo/correctness/overall: no case has repeated trials on both sides; within-case variance is unknown, so only T=1 is available.
 ```
 
-`detects` is the smallest true change the pilot's own cases detect about 90% of the time (less often with fewer than about 20 cases, which also misjudge their own noise). Here 60 cases can miss a drop of 0.05. `none` means not even a change from 0 to 1, and `-` means there are too few cases, or no variance, to say.
+`detects` is the smallest true change the pilot's own cases detect about 90% of the time (less often with fewer than about 20 cases, which also misjudge their own noise). Here 60 cases can miss a drop of 0.05. `none` means not even a change from 0 to 1, and `-` means there are too few cases, or graded scores with no variance, to say.
 
 `cases@T=1` is the number of cases needed, at one trial each, for an interval tight enough to settle the question at your `min_effect`. At that size:
 

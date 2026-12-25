@@ -426,3 +426,15 @@ An `inconclusive` row used to say only how many cases `min_effect` needs. On a r
 - **Now** `cases_needed = ceil((z + 1.2816)^2 * (variance + flips) / m^2)`, with `flips = (m - m^2) / trials` for pass/fail scores and 0 for others. `plan` uses the trial count of each column.
 - **Effect:** higher counts for pass/fail only. On the 23-case eval, 2077 becomes 2417 at `min_effect` 0.03, and 187 becomes 282 at 0.10. Verdicts and exit codes do not change.
 - **Checked nightly** by `TestPassFailPlanningCalibration`: with 1 and 3 trials, at `min_effect` 0.05, 0.1 and 0.2, a real drop is found 91% to 93% of the time, and `no_meaningful_change` is reached 88% to 96% of the time when nothing changed.
+
+## All-clear on pass/fail scores
+
+With no flipped cases the interval is `[0, 0]`, so 6 passing cases got `no_meaningful_change`. In simulation, a suite that always passes still got it after a real 3-point drop 83% of the time at 6 cases, 54% at 20 and 16% at 60.
+
+- **Rule:** `no_meaningful_change` on pass/fail scores also needs `|delta| + z * sqrt((m - m^2) / trials / n) < m`; otherwise `inconclusive`. This is the noise a change of `min_effect` would cause, as in `cases_needed`.
+- **Unchanged:** `regressed`, `improved`, the interval shown, and graded scores.
+- **`detectable_effect`** now also has a value for pass/fail cases that never flip.
+- **Rejected: a fixed minimum number of cases** (ignores `min_effect`, trials and flips) and **widening the interval** (could change regression verdicts).
+- **Not covered:** graded scores that are identical in every case. There is no clear noise level to assume.
+- **Compatibility:** small all-passing suites now warn, and fail with `on_inconclusive: fail`. Say so in the release notes.
+- **Checked nightly** by `TestAllClearCalibration`: the false all-clear rate stays within simulation error of 2.5% or below.
