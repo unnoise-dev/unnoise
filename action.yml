@@ -53,10 +53,24 @@ outputs:
 runs:
   using: composite
   steps:
+    # setup-go sets GOTOOLCHAIN=local for the rest of the job, which would stop
+    # the caller's later steps from downloading a newer Go. Put their value back;
+    # empty means Go's default.
+    - name: Save GOTOOLCHAIN
+      id: caller
+      shell: bash
+      run: echo "gotoolchain=$GOTOOLCHAIN" >> "$GITHUB_OUTPUT"
+
     - uses: actions/setup-go@v7
       with:
         go-version: ${{ inputs.go-version }}
         cache-dependency-path: ${{ github.action_path }}/go.sum
+
+    - name: Restore GOTOOLCHAIN
+      shell: bash
+      env:
+        CALLER_GOTOOLCHAIN: ${{ steps.caller.outputs.gotoolchain }}
+      run: echo "GOTOOLCHAIN=$CALLER_GOTOOLCHAIN" >> "$GITHUB_ENV"
 
     - name: Build unnoise
       shell: bash
