@@ -10,7 +10,7 @@ jobs:
   same-job:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Scenario 1 (noise) passes with a warning
         id: s1
         uses: ./
@@ -39,7 +39,7 @@ jobs:
   cached-base:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Gate against the base uploaded on main
         id: cached
         uses: ./
