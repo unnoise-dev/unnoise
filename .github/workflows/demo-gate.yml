@@ -35,11 +35,17 @@ jobs:
         run: |
           echo "scenario1=$S1 scenario2=$S2 ($S2_OUTCOME)"
           [ "$S1" = 0 ] && [ "$S2" = 1 ] && [ "$S2_OUTCOME" = failure ]
+      - name: Later steps can still download a newer Go
+        run: |
+          echo "GOTOOLCHAIN=$(go env GOTOOLCHAIN)"
+          [ "$(go env GOTOOLCHAIN)" = auto ]
 
   cached-base:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Set a toolchain the action must leave alone
+        run: echo "GOTOOLCHAIN=path" >> "$GITHUB_ENV"
       - name: Gate against the base uploaded on main
         id: cached
         uses: ./
@@ -69,3 +75,7 @@ jobs:
         run: |
           echo "cached=$CACHED missing=$MISSING/$MISSING_RESULT ($MISSING_OUTCOME)"
           [ "$CACHED" = 0 ] && [ "$MISSING" = 2 ] && [ "$MISSING_RESULT" = error ] && [ "$MISSING_OUTCOME" = failure ]
+      - name: The job's own GOTOOLCHAIN is kept
+        run: |
+          echo "GOTOOLCHAIN=$GOTOOLCHAIN"
+          [ "$GOTOOLCHAIN" = path ]
