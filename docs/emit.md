@@ -83,24 +83,30 @@ silently lacks cases.
 | Intended value | unnoise value |
 | --- | --- |
 | `run:start.runId` | `run_id`; each start begins a new run |
-| Final `intent:end.id` | `case_id`, with suite `intended` and trial 0 |
+| `intent:end.id` | `case_id`, with suite `intended` |
+| Each attempt under `--repeat` | Its own `trial`, from 0, with its own status and metrics |
 | `tags` | `tags`, including `category:refunds` slices |
 | Status `passed` or `flaky` | Pass-only scorer `pass`, passing |
-| Status `failed` | Pass-only scorer `pass`, failing |
+| Status `failed` | Pass-only scorer `pass`, failing, unless a `given` or `when` step failed |
 | Metric `score.<name>` | Scorer `<name>`, score in [0, 1]; `score.pass` is reserved (exit 2) |
 | Metric `cost_usd` | `cost_usd` on each emitted scorer record |
 | Metric `tokens` | `tokens` on each emitted scorer record |
 | `durationMs` | `latency_ms` on each emitted scorer record |
-| Status `timeout` or `crashed` | Error for `pass` and every `score.*` scorer seen in that run |
+| Status `timeout` or `crashed`, or a failed `given` or `when` step | Error for `pass` and every `score.*` scorer seen in that run |
 | Status `skipped`, `todo`, or `blocked` | No records |
-| Other metrics, steps, logs, non-final attempts | Ignored |
+| Other metrics, other steps, logs, attempts replaced by a retry | Ignored |
 
 Use `t.metric('score.correctness', value)` for quality. Metrics such as
 `t.metric('latencyMs', value)` stay measurements and do not become scorers.
-Intended's final attempt is used for retries and repeats. Multiple recorded
-runs require `--base-run` or `--head-run` for comparison. Keep paths and intent
-titles stable across runs so case IDs pair. Invalid scores name the file and
-intent. Run-level errors fail ingestion.
+With `--repeat 5` each case gets five trials, which `flaky` and `plan` can use.
+With `--retries` only the final attempt counts, as trial 0. A failed `given` or
+`when` step means the setup or the action under test broke (an API error, say),
+so there is no output to score: it is an error, not a failing score. Put quality
+checks in `then`. Errors still score 0 by default; set `errors: exclude` to leave
+them out ([policy file](cli.md#policy-file)).
+Multiple recorded runs require `--base-run` or `--head-run` for comparison. Keep
+paths and intent titles stable across runs so case IDs pair. Invalid scores name
+the file and intent. Run-level errors fail ingestion.
 
 ## Run directories and examples
 

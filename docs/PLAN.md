@@ -244,13 +244,13 @@ Changes made during review:
 - **Intended: read its event stream (resolves PRD OQ1).** Intended has no custom-reporter hook, but `intended --reporter ndjson=FILE` writes its versioned event stream (`events.v1`). unnoise reads that file directly, so Intended needs no changes and no extra npm package.
   - Detection is automatic: a file whose first record is `{"v":1,"type":"run:start",...}` is an Intended stream. `compare`, `gate` and `ingest` accept it like `unnoise/v1` JSONL.
   - Each `run:start` begins a run. `run_id` is its `runId`, so a `--watch` file with several runs hits the existing multiple-run-id rule.
-  - A case is a final `intent:end` event: `suite` is `intended`, `case_id` is the intent `id`, and its `tags` become unnoise tags. `trial` is 0, because Intended's `--repeat` keeps only the final attempt.
+  - A case is an `intent:end` event: `suite` is `intended`, `case_id` is the intent `id`, and its `tags` become unnoise tags. Each `--repeat` attempt is its own `trial`; with `--retries` only the final attempt counts, as trial 0. `run:start.repeat` and `intent:end.attemptStatus` say which is which; for Intended 0.1.3, which has neither, it is inferred.
   - Scorers:
     - Every intent gets a pass-only `pass` scorer: `passed` and `flaky` count as pass, `failed` as fail.
     - A metric named `score.<name>` becomes scorer `<name>`, and its value must be in [0, 1] (otherwise exit 2 naming the intent).
     - `cost_usd` and `tokens` metrics fill the matching fields, and `durationMs` becomes `latency_ms`.
     - Other metrics are ignored, so `t.metric('latencyMs', …)` stays a measurement.
-  - `timeout` and `crashed` intents become error records for `pass` and for every `score.*` scorer seen in that run, so a crash is reported as an error and never as a missing case. `skipped`, `todo` and `blocked` produce no records.
+  - `timeout` and `crashed` intents, and those whose `given` or `when` step failed, become error records for `pass` and for every `score.*` scorer seen in that run, so a crash is reported as an error and never as a missing case. `skipped`, `todo` and `blocked` produce no records.
 - **Go `emit` package** (public, stdlib plus `unnoise.dev/schema`):
   - API: `emit.Record(t testing.TB, emit.Result{Scorer, Score, ...})`.
   - Defaults: `suite` is the top-level test name and `case_id` is the subtest path after it, so `TestRefunds/case_12` becomes suite `TestRefunds`, case `case_12`. `run_id` comes from `$UNNOISE_RUN_ID`, defaulting to `go-test`.
