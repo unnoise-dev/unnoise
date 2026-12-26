@@ -2,6 +2,7 @@ package ingest
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
@@ -153,5 +154,87 @@ func TestNativeRecordWithIntendedLikeFields(t *testing.T) {
 	r, err := Read([]string{file(t, native)}, "")
 	if err != nil || len(r.Records) != 1 || r.Records[0].RunID != "native" {
 		t.Fatalf("%+v %v", r, err)
+	}
+}
+
+// outcomes maps "title/trial/scorer" to pass, fail, a score, or the error.
+func outcomes(t *testing.T, path string) map[string]string {
+	t.Helper()
+	r, err := Read([]string{path}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := map[string]string{}
+	for _, rec := range r.Records {
+		_, title, _ := strings.Cut(rec.CaseID, "::")
+		v := rec.Error
+		switch {
+		case rec.Pass != nil && *rec.Pass:
+			v = "pass"
+		case rec.Pass != nil:
+			v = "fail"
+		case rec.Score != nil:
+			v = fmt.Sprint(*rec.Score)
+		}
+		got[fmt.Sprintf("%s/%d/%s", title, rec.Trial, rec.Scorer)] = v
+	}
+	return got
+}
+
+// The streams are real output of --repeat 3: "repeat-marked" and "repeat-skip"
+// from an Intended that names the repeat count and each attempt's own status,
+// the rest from 0.1.3, which does not. The final event's status covers all
+// repeats, so each trial must get its own outcome.
+func TestIntendedRepeats(t *testing.T) {
+	t.Parallel()
+	const apiErr = "when step failed: API 500"
+	const timedOut = "timeout: intent timed out after 100ms"
+	want := map[string]string{
+		"mixed/0/pass": "pass", "mixed/1/pass": "fail", "mixed/2/pass": "pass",
+		"mixed/0/q": "0.1", "mixed/1/q": "0.2", "mixed/2/q": "0.3",
+		"api/0/pass": "pass", "api/1/pass": apiErr, "api/2/pass": "pass",
+		"api/0/q": "1", "api/1/q": apiErr, "api/2/q": "1",
+		"last fails/0/pass": "pass", "last fails/1/pass": "pass", "last fails/2/pass": "fail",
+		"steady/0/pass": "pass", "steady/1/pass": "pass", "steady/2/pass": "pass",
+	}
+	for name, want := range map[string]map[string]string{
+		"repeat":           want,
+		"repeat-pass-rate": want,
+		"repeat-marked": {
+			"last passes/0/pass": "pass", "last passes/1/pass": "fail", "last passes/2/pass": "pass",
+			"last passes/0/q": "0.1", "last passes/1/q": "0.2", "last passes/2/q": "0.3",
+			"setup breaks/0/pass": "pass", "setup breaks/1/pass": "given step failed: no database", "setup breaks/2/pass": "pass",
+			"setup breaks/1/q":        "given step failed: no database",
+			"fails then skips/0/pass": "fail", "fails then skips/1/pass": "fail",
+			"last times out/0/pass": "pass", "last times out/1/pass": "pass", "last times out/2/pass": timedOut,
+			"last times out/2/q": timedOut,
+		},
+		"repeat-skip":  {"fails then skips/0/pass": "fail", "fails then skips/1/pass": "fail"},
+		"repeat-crash": {"dies/0/pass": "pass", "dies/1/pass": "crashed: worker exited unexpectedly (code 3)"},
+	} {
+		if got := outcomes(t, filepath.Join("..", "..", "testdata", "intended", name+".ndjson")); !maps.Equal(got, want) {
+			t.Errorf("%s:\n got %v\nwant %v", name, got, want)
+		}
+	}
+}
+
+func TestIntendedWhenStep(t *testing.T) {
+	t.Parallel()
+	step := func(kind, status string) string {
+		return fmt.Sprintf(`{"v":1,"type":"step:end","id":"f::c","kind":%q,"status":%q,"error":{"message":"boom"}}`, kind, status) + "\n"
+	}
+	begin := `{"v":1,"type":"intent:start","id":"f::c"}` + "\n"
+	retry := func(s string) string { return strings.Replace(s, `"final":true`, `"final":false`, 1) }
+	for name, tc := range map[string]struct{ body, want string }{
+		"when":  {begin + step("when", "failed") + end("f::c", "failed", `{}`), "when step failed: boom"},
+		"given": {begin + step("given", "failed") + end("f::c", "failed", `{}`), "given step failed: boom"},
+		"then":  {begin + step("when", "passed") + step("then", "failed") + end("f::c", "failed", `{}`), "fail"},
+		// A retry replaces the attempt before it: one trial, judged on its own steps.
+		"retry passes": {begin + step("when", "failed") + retry(end("f::c", "failed", `{}`)) + begin + step("when", "passed") + end("f::c", "flaky", `{}`), "pass"},
+		"retry fails":  {begin + step("then", "failed") + retry(end("f::c", "failed", `{}`)) + begin + step("when", "failed") + end("f::c", "failed", `{}`), "when step failed: boom"},
+	} {
+		if got := outcomes(t, file(t, start+tc.body+stop)); len(got) != 1 || got["c/0/pass"] != tc.want {
+			t.Errorf("%s: %v, want %q", name, got, tc.want)
+		}
 	}
 }
