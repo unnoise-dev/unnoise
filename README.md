@@ -80,7 +80,7 @@ Exit codes: 0 pass, 1 a gated finding failed, 2 usage or input error.
 
 ## Integrations
 
-- **[promptfoo](https://www.promptfoo.dev):** `unnoise compare old.json new.json`, straight from `promptfoo eval -o` ([promptfoo](docs/promptfoo.md)). Newer than v0.1.0.
+- **[promptfoo](https://www.promptfoo.dev):** `unnoise compare old.json new.json`, straight from `promptfoo eval -o` ([promptfoo](docs/promptfoo.md)).
 - **Any runner:** write `unnoise/v1` JSONL ([schema](docs/schema.md)).
 - **Go:** `emit.Record(t, emit.Result{Scorer: "correctness", Score: s})` in your tests ([emit](docs/emit.md)).
 - **[Intended](https://intendedjs.com):** `intended --reporter ndjson=run.ndjson`, then point unnoise at the file. Scores come from `t.metric('score.correctness', s)` ([emit](docs/emit.md#intended)).
@@ -97,6 +97,6 @@ Exit codes: 0 pass, 1 a gated finding failed, 2 usage or input error.
 
 ## Status
 
-v0.1. The statistics are validated against SciPy, statsmodels and the `krippendorff` package, and null calibration runs nightly: on data with no true difference, the false-positive rate measured between 0.4% and 5.9% across every tested sample size and score type, against a nominal 5% (the excess is within simulation error).
+v0.2. The statistics are validated against SciPy, statsmodels and the `krippendorff` package, and null calibration runs nightly: on data with no true difference, the false-positive rate measured between 0.4% and 5.9% across every tested sample size and score type, against a nominal 5% (the excess is within simulation error).
 
 MIT licensed.
