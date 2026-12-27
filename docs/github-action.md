@@ -27,7 +27,7 @@ jobs:
           git checkout -
       - name: Evals on head
         run: ./run-evals --out head.jsonl
-      - uses: unnoise-dev/unnoise@v0.2.0
+      - uses: unnoise-dev/unnoise@v0.2.1
         with:
           base: base.jsonl
           head: head.jsonl
@@ -67,7 +67,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: ./run-evals --out head.jsonl
-      - uses: unnoise-dev/unnoise@v0.2.0
+      - uses: unnoise-dev/unnoise@v0.2.1
         with:
           mode: cached-base
           base-workflow: eval-base.yml
