@@ -10,6 +10,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"testing"
 	"time"
@@ -405,5 +406,26 @@ func TestWorkingDirectoryPaths(t *testing.T) {
 	md, err := os.ReadFile(filepath.Join(dir, "comment.md"))
 	if err != nil || !bytes.Equal(md, invoke(t, []string{"compare", "--policy", policyPath, "--format", "markdown", path, path}, 0)) {
 		t.Fatalf("relative markdown output: %s (%v)", md, err)
+	}
+}
+
+func TestCurrentVersion(t *testing.T) {
+	t.Parallel()
+	for _, tc := range []struct{ name, set, module, want string }{
+		{"release build", "0.2.0", "v9.9.9", "0.2.0"},
+		{"go install", "dev", "v0.2.0", "0.2.0"},
+		{"go run or test", "dev", "(devel)", "dev"},
+		{"no module version", "dev", "", "dev"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			info := &debug.BuildInfo{Main: debug.Module{Version: tc.module}}
+			if got := currentVersion(tc.set, info); got != tc.want {
+				t.Errorf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+	if got := currentVersion("dev", nil); got != "dev" {
+		t.Errorf("without build info: got %q, want dev", got)
 	}
 }

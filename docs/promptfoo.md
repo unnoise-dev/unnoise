@@ -73,7 +73,7 @@ promptfoo exits with code 100 when any test fails. Accept that code so unnoise c
     git checkout -
 - name: Evals on head
   run: npx promptfoo eval --no-cache -o head.json || [ $? -eq 100 ]
-- uses: unnoise-dev/unnoise@v0.2.0
+- uses: unnoise-dev/unnoise@v0.2.1
   with:
     base: base.json
     head: head.json
