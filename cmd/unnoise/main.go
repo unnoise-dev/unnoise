@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"slices"
 	"strings"
 	"time"
@@ -24,6 +25,15 @@ func main() { os.Exit(run(os.Args[1:], ".", os.Stdout, os.Stderr)) }
 
 // version is set by release builds (-X main.version=...).
 var version = "dev"
+
+// currentVersion falls back to the module version that go install records,
+// because go install does not set the version variable.
+func currentVersion(version string, info *debug.BuildInfo) string {
+	if version != "dev" || info == nil || info.Main.Version == "" || info.Main.Version == "(devel)" {
+		return version
+	}
+	return strings.TrimPrefix(info.Main.Version, "v")
+}
 
 const usage = `usage: unnoise compare [flags] BASE HEAD
        unnoise gate [flags] BASE HEAD
@@ -54,7 +64,8 @@ func run(args []string, dir string, stdout, stderr io.Writer) int {
 		fmt.Fprint(stdout, usage)
 		return 0
 	case "version", "--version":
-		fmt.Fprintf(stdout, "unnoise %s\n", version)
+		info, _ := debug.ReadBuildInfo()
+		fmt.Fprintf(stdout, "unnoise %s\n", currentVersion(version, info))
 		return 0
 	case "compare", "gate", "plan":
 		return runCompare(args[0], args[1:], dir, stdout, stderr)
